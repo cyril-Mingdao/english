@@ -460,6 +460,90 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
   .p44-sym figcaption{font-size:11.5px}
   .stat{font-size:13.5px;padding:4px 11px}
 }
+
+/* ===== 學習模式手機一屏：題目頁固定 100dvh，進度／題目／中文／按鈕／繼續鈕不滑動全看見 ===== */
+@media(max-width:640px){
+  #view-learn .lede{display:none}
+  #view-learn .back{margin:12px 0 0;min-height:42px;padding:6px 14px}
+  #view-learn h2{font-size:22px;margin:6px 0 2px}
+  .sp-done .sp-bolt svg{height:58px;width:auto}
+  body.learn-focus{overflow:hidden;padding-bottom:0}
+  body.learn-focus nav{display:none}
+  body.learn-focus .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.learn-focus #view-learn{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  body.learn-focus #view-learn>.back,body.learn-focus #view-learn>h2{display:none}
+  body.learn-focus #learnBody{flex:1 1 auto;min-height:0;display:flex}
+  body.learn-focus .sp-wrap{flex:1 1 auto;min-height:0;margin-top:0;padding:12px;border-radius:20px;
+    display:flex;flex-direction:column}
+  body.learn-focus .sp-top{gap:10px}
+  body.learn-focus .sp-x{width:40px;height:40px;min-height:40px;font-size:17px}
+  body.learn-focus .sp-segs i{height:8px}
+  body.learn-focus .sp-card{flex:1 1 auto;min-height:0;margin-top:10px;padding:16px 16px 14px;border-radius:20px;
+    display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain}
+  body.learn-focus .sp-kind{font-size:12.5px;letter-spacing:.06em;line-height:1.4}
+  body.learn-focus .sp-sent{font-size:clamp(23px,min(7.4vw,4.4dvh),31px);line-height:1.38;margin:10px 0 4px}
+  body.learn-focus .sp-zh{font-size:clamp(16px,4.6vw,18.5px);line-height:1.45;margin:2px 0}
+  body.learn-focus .sp-sub{font-size:13.5px;line-height:1.55;margin:2px 0}
+  body.learn-focus #spTranscript:empty{display:none}
+  body.learn-focus .sp-controls{margin:auto 0 2px;padding-top:12px;gap:16px}
+  body.learn-focus .sp-card:has(.sp-opts) .sp-controls{margin-top:6px;padding-top:0}
+  body.learn-focus .sp-round{width:clamp(54px,9dvh,64px);height:clamp(54px,9dvh,64px);min-height:0;font-size:24px}
+  body.learn-focus .sp-round.main{width:clamp(68px,11.5dvh,82px);height:clamp(68px,11.5dvh,82px);font-size:32px}
+  body.learn-focus .sp-actions{margin-top:10px;gap:10px}
+  body.learn-focus .sp-btn{flex:1 1 130px;min-height:52px;padding:11px 14px;font-size:16px;border-radius:14px}
+  body.learn-focus .sp-opts{gap:8px;margin:auto 0 0;padding-top:12px}
+  body.learn-focus .sp-opts .opt{min-height:50px;padding:10px 14px;font-size:17px;border-radius:13px}
+  body.learn-focus .sp-opts.sym .opt{min-height:86px;padding:8px}
+  body.learn-focus .p44-opts .opt img{width:min(66px,100%)}
+  body.learn-focus .p44-opts .opt img.tall{height:78px;width:auto}
+  /* 作答後：收起操作區與提示，回饋＋繼續鈕錨定卡片底部，題目留在上方對照 */
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-controls,
+  body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-actions,
+  body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-sub,
+  body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-zh,
+  body.learn-focus .sp-card:has(.sp-feedback.show) #spMicHint,
+  body.learn-focus .sp-card:has(.sp-feedback.show) #spTranscript{display:none}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts{margin-top:6px;padding-top:0}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts .opt{min-height:44px;padding:7px 12px;font-size:15.5px}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt{min-height:62px}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .p44-opts .opt img{width:min(46px,100%)}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .p44-opts .opt img.tall{height:54px;width:auto}
+  body.learn-focus .sp-feedback.show{margin-top:auto;padding:14px;border-radius:16px;font-size:14.5px;line-height:1.55}
+  body.learn-focus .sp-check{width:38px;height:38px;font-size:22px;margin-bottom:6px}
+  body.learn-focus .sp-vs{margin:4px 0;font-size:14.5px}
+  body.learn-focus .sp-feedback .sp-sent{font-size:23px!important;margin:2px 0!important;line-height:1.3}
+  body.learn-focus .sp-feedback .sp-zh{font-size:16px}
+  body.learn-focus .sp-feedback .sp-sub{font-size:13.5px!important}
+  body.learn-focus .sp-feedback .sp-actions{margin-top:10px}
+  body.learn-focus .sp-feedback .sp-actions .sp-btn{flex:1 1 120px;min-height:48px;font-size:15px;padding:9px 10px}
+  body.learn-focus .sp-feedback .sp-nextbar{position:static;transform:none;width:auto;margin-top:10px}
+  body.learn-focus .sp-feedback .sp-nextbar .sp-btn{min-height:54px;font-size:17px;box-shadow:none}
+  body.learn-focus .sp-tap{display:none}
+  /* 結算頁同樣一屏 */
+  body.learn-focus .sp-card.sp-done{justify-content:center}
+  body.learn-focus .sp-done h3{font-size:26px!important;margin:6px 0 2px!important}
+  body.learn-focus .sp-mastery{width:100%;margin:8px auto;height:16px}
+  body.learn-focus .sp-xp{font-size:clamp(30px,8vw,40px)}
+}
+@media(max-width:640px) and (max-height:700px){
+  body.learn-focus .sp-card{padding:12px 14px}
+  body.learn-focus .sp-sent{font-size:clamp(21px,min(7vw,4.2dvh),27px);margin:6px 0 2px}
+  body.learn-focus .sp-zh{font-size:16px}
+  body.learn-focus .sp-sub{font-size:13px;line-height:1.5}
+  body.learn-focus .sp-round{width:52px;height:52px;font-size:22px}
+  body.learn-focus .sp-round.main{width:64px;height:64px;font-size:29px}
+  body.learn-focus .sp-btn{min-height:48px}
+  body.learn-focus .sp-opts .opt{min-height:46px;font-size:16px}
+  body.learn-focus .sp-opts.sym .opt{min-height:74px}
+  body.learn-focus .p44-opts .opt img{width:min(56px,100%)}
+  body.learn-focus .p44-opts .opt img.tall{height:66px;width:auto}
+  body.learn-focus .sp-feedback.show{padding:10px 12px}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts .opt{min-height:40px}
+  body.learn-focus .sp-check{width:30px;height:30px;font-size:18px;margin-bottom:4px}
+  body.learn-focus .sp-feedback .sp-zh{font-size:14.5px}
+  body.learn-focus .sp-feedback .sp-nextbar .sp-btn{min-height:50px}
+}
 </style>
 </head>
 <body>
@@ -1637,6 +1721,7 @@ var NAV=[["learn","⚡ 學習模式"],["home","🏠 首頁"],["saved","🔖 收�
 var curView="home";
 function go(view){
   curView=view;
+  if(view!=="learn")document.body.classList.remove("learn-focus");
   document.querySelectorAll(".view").forEach(function(el){el.classList.toggle("on",el.id==="view-"+view)});
   document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===view)});
   window.scrollTo(0,0);
@@ -2562,6 +2647,7 @@ function micPolicyAllowed(){
   }catch(e){}
   return null;
 }
+var MIC_BLOCKED_SHORT="🎤 此頁面未放行麥克風（不用改設定），請大聲唸完按「✓ 我唸完了」。";
 var MIC_BLOCKED_MSG="🎤 目前這個公開分享頁的外層框架沒有放行麥克風，所以瀏覽器不會跳出允許窗——這不是你的設定問題，<b>不用再重設權限、也不用改 Chrome 設定</b>。跟讀請先聽範例、大聲唸出來，再按「✓ 我唸完了」繼續，其他練習不受影響。";
 function micDiag(err){
   var p=micPolicyAllowed(),policy=p===null?"未知":p?"是":"否";
@@ -2570,7 +2656,7 @@ function micDiag(err){
 }
 function micDeniedHtml(err){
   if(micPolicyAllowed()===false)
-    return MIC_BLOCKED_MSG+'<br><span style="font-size:13px;opacity:.75">'+micDiag(err)+"</span>";
+    return MIC_BLOCKED_SHORT+'<br><span style="font-size:12px;opacity:.75">'+micDiag(err)+"</span>";
   return "麥克風權限被拒絕，所以沒有跳出允許窗。請在瀏覽器網站設定把麥克風改為允許後再試一次，或改按「我唸完了」繼續練習，不影響其他功能。<br>"+
   '<span style="font-size:13px;opacity:.75">'+micDiag(err)+"</span>"+
   '<br><button type="button" class="sp-btn" data-mic-retry="1" style="margin-top:10px">🎤 再試一次請求麥克風</button>';
@@ -2600,6 +2686,7 @@ function stopMicStream(stream){
   if(stream)stream.getTracks().forEach(function(t){t.stop()});
 }
 function renderLearnHome(){
+  document.body.classList.remove("learn-focus");
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0};
   var savedN=Object.keys(savedMap()).length;
   var hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -2612,7 +2699,7 @@ function renderLearnHome(){
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
     (micBlocked
       ?'<p class="sp-sub" style="margin-top:14px">'+MIC_BLOCKED_MSG+"</p>"
-      :'<p class="sp-sub" style="margin-top:14px">跟讀題可按麥克風說英文，唸完再按一次麥克風（或停頓一下）就自動辨識比對，唸對的字變綠、唸錯變紅，還可回放自己聲音（錄音只留在這台裝置的記憶體，不儲存上傳；辨識由瀏覽器提供，語音可能依其政策傳送處理）；不支援辨識的瀏覽器可改按「我唸完了」。</p>')+
+      :'<p class="sp-sub" style="margin-top:14px">跟讀題按麥克風說英文，唸完再按一次（或停頓）自動辨識：對的字綠、錯的字紅，可回放自己聲音（錄音只留在裝置記憶體；辨識由瀏覽器提供）。不支援辨識時改按「我唸完了」。</p>')+
     (hasSR&&!micBlocked?'<div class="sp-actions"><button type="button" class="sp-btn" id="learnMic">🎤 先允許麥克風</button></div><p class="sp-sub" id="learnMicHint" aria-live="polite"></p>':"")+
     '</div></div>';
   $("#learnStart").addEventListener("click",function(){startLearn("daily")});
@@ -2643,6 +2730,7 @@ function segsHtml(st){
 }
 function learnShell(kind,inner){
   var st=learnState;
+  document.body.classList.add("learn-focus");window.scrollTo(0,0);
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-top">'+
     '<button type="button" class="sp-x" id="learnQuit" aria-label="結束這一輪">✕</button>'+segsHtml(st)+
     '<button type="button" class="sp-x" id="learnRestart" aria-label="重新開始">↻</button></div>'+
@@ -2687,9 +2775,10 @@ function finishAnswer(ok,xp,fbHtml){
     '<div class="sp-actions sp-nextbar"><button type="button" class="sp-btn primary" id="learnNext">'+(st.i+1>=st.qs.length?"看結算 →":"繼續 →")+"</button></div>"+
     '<p class="sp-tap">點擊任意位置，以繼續</p>';
   $("#learnNext").addEventListener("click",nextLearn);
-  fb.scrollIntoView({behavior:"auto",block:"center"});
+  if(window.innerWidth>640)fb.scrollIntoView({behavior:"auto",block:"center"});
 }
 function finishLearn(){
+  document.body.classList.add("learn-focus");
   var st=learnState,r=persistSession(true);
   var pct=Math.round(st.correct/st.qs.length*100);
   var mode=st.mode,savedIdxs=st.qs.map(function(q){return q.idx});
@@ -2910,11 +2999,11 @@ function renderSpeakQ(q){
   learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風把整句說出來，唸完再按一次麥克風直接辨識比對（停頓一下也會自動辨識；灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
+    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句（灰色挖空，點它看答案）':' · 先聽範例，再大聲唸整句（灰色挖空，點它看答案）')+"</p>"+
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spPlayPause" aria-label="暫停範例">⏸</button>'+
     '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文，唸完再按一次麥克風直接辨識比對")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，唸完再點一次麥克風就直接辨識比對（停頓一下也會自動辨識），不用另外按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始，唸完再點一次（或停頓）自動辨識；唸完可回放自己聲音":"此瀏覽器不支援語音辨識（建議 Chrome），請大聲唸完按「我唸完了」")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
     '<button type="button" class="sp-btn yellow" id="spSaid"'+(micUsable?" hidden":"")+'>✓ 我唸完了</button></div>'+
@@ -2957,7 +3046,7 @@ function renderSpeakQ(q){
   function lockButtons(){mic.disabled=true;revealBtn.disabled=true;saidBtn.hidden=true}
   function showAnswer(){
     stopRecog();reveal(null);markReviewed();learnState.revealed=true;lockButtons();
-    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語已用綠底標出，唸一次再繼續。</p><div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
+    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，唸一次再繼續。</p><div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
     syncOwnPlayButtons();
   }
   revealBtn.addEventListener("click",showAnswer);
@@ -2970,7 +3059,7 @@ function renderSpeakQ(q){
   });
   function completeAsSaid(){
     reveal(null);markReviewed();learnState.spoken++;learnState.revealed=true;lockButtons();
-    finishAnswer(true,10,'<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您（已跟讀）</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，對照看看唸對了沒。</p>'+(micUsable?'<div class="sp-actions">'+ownPlayBtnHtml()+"</div>":""));
+    finishAnswer(true,10,'<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您（已跟讀）</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，對照看看。</p>'+(micUsable?'<div class="sp-actions">'+ownPlayBtnHtml()+"</div>":""));
     syncOwnPlayButtons();
   }
   saidBtn.addEventListener("click",function(){stopRecog();completeAsSaid()});
@@ -3011,7 +3100,7 @@ function renderSpeakQ(q){
         autoStopped=false,sessionDone=false,manualStop=false;
     var wordN=l[3].split(/\s+/).length;
     var maxMs=Math.min(30000,Math.max(14000,wordN*1100+5000));
-    var listeningHint="🔴 正在聽…把整句說出來，唸完再點一次麥克風就直接辨識比對（停頓一下也會自動辨識）。"+(stream?"":"這次沒有錄到聲音，無法回放。");
+    var listeningHint="🔴 正在聽…唸完整句，再點一次麥克風（或停頓）自動辨識。"+(stream?"":"（這次無法回放）");
     function finishRecog(){
       if(sessionDone)return;sessionDone=true;sessionActive=false;stopAndJudge=null;
       recogOn=false;mic.classList.remove("listening");
@@ -3020,24 +3109,24 @@ function renderSpeakQ(q){
       var current=learnState&&learnState.qs[learnState.i]===q&&document.body.contains(sentEl);
       if(!current||learnState.answeredQ)return;
       if(q.transcript){
-        hintEl.textContent="✅ 辨識完成：綠色是唸對的字、紅色是唸錯或沒唸到的字。可按「▶ 回放自己聲音」聽自己唸的。";
+        hintEl.textContent="✅ 辨識完成：綠色唸對、紅色唸錯或沒唸到。";
         lockButtons();
         evaluateSpeak(q,l,keys,reveal,markReviewed);
-        sentEl.scrollIntoView({behavior:"auto",block:"center"});
+        if(window.innerWidth>640)sentEl.scrollIntoView({behavior:"auto",block:"center"});
         return;
       }
       if(manualStop&&q.recogError!=="not-allowed"&&q.recogError!=="service-not-allowed"){
         /* 第 2 次按麥克風＝我唸完了：沒辨識到字也直接完成，不再多按一次按鈕 */
-        hintEl.textContent="✅ 唸完了。可按「▶ 回放自己聲音」聽自己唸的。";
+        hintEl.textContent="✅ 唸完了。";
         completeAsSaid();
-        sentEl.scrollIntoView({behavior:"auto",block:"center"});
+        if(window.innerWidth>640)sentEl.scrollIntoView({behavior:"auto",block:"center"});
         return;
       }
       mic.disabled=false;saidBtn.hidden=false;
       if(q.recogError==="not-allowed"||q.recogError==="service-not-allowed")
         showMicDenied(hintEl,q.micErr||{name:q.recogError},tryMic);
       else
-        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，唸完再點一次麥克風（或停頓一下）就會自動辨識；或按「我唸完了」繼續，之後可回放剛才錄到的聲音確認麥克風。";
+        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，或按「我唸完了」繼續。";
     }
     currentRecogFinish=finishRecog;
     sessionActive=true;
@@ -3230,9 +3319,9 @@ function renderP44Q(q){
   })).slice(0,3);
   var opts=shuffle(distract.concat([x]));
   learnShell("🎴 44 音聽音選卡",
-    '<p class="sp-sub" style="margin-top:14px;font-size:17px">聽例字，目標拼法是 <b class="en" style="color:var(--ink);font-size:22px">'+esc(firstSpell)+"</b>，它是哪個注音符號？</p>"+
+    '<p class="sp-sub" style="font-size:16px">聽例字，目標拼法是 <b class="en" style="color:var(--ink);font-size:20px">'+esc(firstSpell)+"</b>，它是哪個注音符號？</p>"+
     '<div class="sp-controls"><button type="button" class="sp-round main" data-speak="'+esc(x[2])+'" aria-label="播放例字">🔊</button></div>'+
-    '<div class="sp-opts sym p44-opts" style="margin-top:10px">'+opts.map(function(o){
+    '<div class="sp-opts sym p44-opts">'+opts.map(function(o){
       return '<button type="button" class="opt en" data-lp44="'+esc(o[0])+'" aria-label="符號圖選項">'+p44MainSym(o,"",true)+"</button>"}).join("")+"</div>"+
     '<div class="sp-feedback" id="learnFb"></div>');
   speak(x[2]);
