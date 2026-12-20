@@ -464,12 +464,15 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
 @media(max-width:640px){
   body{font-size:16px}
   :root{--shadow:4px 4px 0 #111111}
-  nav{position:static}
-  .nav-bar{padding:8px 8px;gap:4px}
-  .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-  .nav-tools{gap:4px}
-  .fs-btn{width:40px;height:42px;min-height:42px}
-  .nav-in button{font-size:13px;padding:7px 1px;min-height:42px}
+  /* 手機導覽列壓扁並凍結在頂部，把空間讓給內容 */
+  nav{position:sticky;top:0;border-bottom-width:3px}
+  .nav-bar{padding:4px 6px;gap:4px}
+  .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .nav-tools{gap:3px}
+  .fs-btn{width:30px;height:31px;min-height:31px;border-radius:9px}
+  .fs-btn svg{width:16px;height:16px}
+  .home-btn svg{width:17px;height:17px}
+  .nav-in button{font-size:clamp(11.5px,3.4vw,12.5px);line-height:1.25;padding:3px 1px;min-height:32px;border-width:1.5px}
   .hero{margin:12px 0;border-radius:18px;padding:18px 16px}
   .hero h1{font-size:29px}
   .hero p{font-size:15px}
