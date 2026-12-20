@@ -41,7 +41,8 @@ img{max-width:100%}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,24px) 56px}
 /* nav */
 nav{position:sticky;top:0;z-index:50;background:var(--black);color:#fff;border-bottom:4px solid var(--yellow)}
-.nav-bar{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:flex;align-items:flex-start;gap:6px}
+.nav-bar{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:flex;align-items:center;gap:6px}
+.nav-tools{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
 .nav-in{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .fs-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;color:#fff;border:2px solid transparent;border-radius:12px}
 .fs-btn:hover{background:rgba(255,255,255,.14)}
@@ -455,6 +456,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   nav{position:static}
   .nav-bar{padding:8px 8px;gap:4px}
   .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .nav-tools{gap:4px}
   .fs-btn{width:40px;height:42px;min-height:42px}
   .nav-in button{font-size:13px;padding:7px 1px;min-height:42px}
   .hero{margin:12px 0;border-radius:18px;padding:18px 16px}
@@ -596,7 +598,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
 </style>
 </head>
 <body>
-<nav><div class="nav-bar"><div class="nav-in" id="nav"></div><a class="fs-btn home-btn" href="https://sites.google.com/ms.mingdao.edu.tw/tsiam" target="_blank" rel="noopener" aria-label="宗龍的台語課網站" title="宗龍的台語課網站"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a><button type="button" class="fs-btn" id="fsBtn" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></nav>
+<nav><div class="nav-bar"><div class="nav-in" id="nav"></div><div class="nav-tools"><button type="button" class="fs-btn" id="fsBtn" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><a class="fs-btn home-btn" href="https://sites.google.com/ms.mingdao.edu.tw/tsiam" target="_blank" rel="noopener" aria-label="宗龍的台語課網站" title="宗龍的台語課網站"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a></div></div></nav>
 <div class="wrap">
 
 <!-- 首頁 -->
@@ -630,7 +632,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
     <ul>
       <li><b>系列一「英語小貝老師」</b>（Facebook）：115 支逐支觀看整理，學習卡附原影片連結。<br><a href="https://www.facebook.com/share/v/1ZKXgJUQW5/" target="_blank" rel="noopener">https://www.facebook.com/share/v/1ZKXgJUQW5/</a></li>
       <li><b>系列二「SoR 腦科學英文教室」</b>（YouTube）：全影片筆記；講座無字幕，依標題整理。<br><a href="https://www.youtube.com/@SoRTW" target="_blank" rel="noopener">https://www.youtube.com/@SoRTW</a></li>
-      <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支，不重複約 196 標題，逐支觀看整理（進行中，前 60 支已更新學習卡並附原影片連結）；其餘依標題整理，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
+      <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支，不重複約 196 標題，逐支觀看整理（進行中，前 90 支已更新學習卡並附原影片連結）；其餘依標題整理，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
@@ -735,8 +737,8 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
 var CATEGORIES = [
   {id:"split", icon:"✂️", name:"拆字發音", core:true, desc:"核心類別：切音節、判母音、找重音。先在這裡把觀念建立起來，再去「拆字練習」反覆練。"},
   {id:"cards44", icon:"🎴", name:"SoR 44音發音牌卡", desc:"蕭文乾博士臺灣雙語注音符號真實符號圖（經作者同意非營利使用）：子音24＋母音12＋雙母音8＋組合音6，點符號聽真人示範單音，聲母形／韻尾形對照，翻面練習、聽音選卡、還不熟優先重複。"},
-  {id:"combo", icon:"🔡", name:"字母組合家族", desc:"系列三「星想事成的英語學姐」：不重複的全部字母組合，每組一張卡——拼法、發音、同家族單字（點字發音），標還不熟優先複習。前 60 支已逐支觀看更新（標「逐支觀看」附原影片連結），其餘依標題整理。"},
-  {id:"family", icon:"🌳", name:"單詞家族", desc:"系列三「星想事成的英語學姐」：詞根、字尾、短語與主題家族，一次記一串，含例句跟讀與收藏。ness／art／-are／-ain／row／-ter 已逐支觀看更新，其餘依標題整理。"},
+  {id:"combo", icon:"🔡", name:"字母組合家族", desc:"系列三「星想事成的英語學姐」：不重複的全部字母組合，每組一張卡——拼法、發音、同家族單字（點字發音），標還不熟優先複習。前 90 支已逐支觀看更新（標「逐支觀看」附原影片連結），其餘依標題整理。"},
+  {id:"family", icon:"🌳", name:"單詞家族", desc:"系列三「星想事成的英語學姐」：詞根、字尾、短語與主題家族，一次記一串，含例句跟讀與收藏。前 90 支逐支觀看更新的家族卡已標「逐支觀看」附原影片連結，其餘依標題整理。"},
   {id:"roots", icon:"🌱", name:"字根詞塊", desc:"系列四「Lisa Moon」21 支影片全收：每支一字根＋一串衍生字，詞塊節奏記憶。點衍生字開點讀筆，標還不熟優先複習，也會出現在每日課程。"},
   {id:"phonics", icon:"🔤", name:"發音拼讀", desc:"系列一第一章＋補充篇發音進階：字母、音標、不發音字母、字母組合、連讀與重音技巧。"},
   {id:"grammar", icon:"🧩", name:"句型文法", desc:"be 動詞、I like eating、to/for、go home、either/neither 等最容易錯的句型地基。"},
@@ -900,19 +902,19 @@ var LESSONS = [
 ["songs","七首歌學時態","逐支觀看整理：用七首歌學英文時態，聽歌時注意動詞形式怎麼變。","I teach every day. I taught yesterday.","我每天教書。我昨天教了。","https://www.facebook.com/reel/2156316071800195/","逐支觀看"],
 ["songs","SoR 歌曲與語調練習","用唱的練拼讀與語調；「唱盤跳針背單字 both」有 48/72/168 BPM 三種速度，是 Fluency 節奏練習短版。","both, both, both","都是——跟著節拍唸","https://www.youtube.com/watch?v=0LPiOnxxv1U","SoR"],
 ["songs","SoR 節拍器（14 支，各 6 小時）","不同 BPM 的 backing track：開著當背景，依節拍唸單字或句子練速度與穩定度。挑一個順耳的速度收藏即可，不必逐支聽完。連結為 60 BPM 版。","Read with the beat.","跟著節拍唸","https://www.youtube.com/watch?v=TenfAtC298E","SoR"],
-/* ---- 單詞家族（系列三：星想事成的英語學姐；ness／art／-are／-ain／row／-ter 已逐支觀看更新並附原影片連結，其餘依標題整理，例句為一般英文知識補充） ---- */
-["family","me 短語家族","tell me 告訴我、show me 給我看、help me 幫我、call me 打給我、follow me 跟我來——動詞＋me 一串記。","Please tell me the answer.","請告訴我答案。","","依標題整理"],
-["family","up 短語家族","wake up 醒來、get up 起床、stand up 站起來、pick up 撿起／接人、give up 放棄。","Please stand up and read it aloud.","請站起來唸出來。","","依標題整理"],
-["family","time 用法家族","on time 準時、in time 及時、at the same time 同時、take your time 慢慢來、have a good time 玩得開心。","Take your time and say it slowly.","慢慢來，慢慢說。","","依標題整理"],
-["family","old 家族","old 老的／舊的、cold 冷的、hold 握住、gold 金子、sold 賣了——-old 多唸 /oʊld/。","The old man is holding a cold drink.","老人拿著一杯冷飲。","","依標題整理"],
+/* ---- 單詞家族（系列三：星想事成的英語學姐；前 90 支逐支觀看更新的家族卡已標「逐支觀看」並附原影片連結，其餘依標題整理，例句為一般英文知識補充） ---- */
+["family","me 短語家族","remember me 記得我、trust me 相信我、listen to me 聽我說、follow me 跟我來、text me 傳訊息給我、call me 打給我、wait for me 等我、forget me 忘記我——動詞＋me 一串記。","Please wait for me and listen to me.","等我一下，聽我說。","https://www.facebook.com/reel/1135019885608549/","逐支觀看"],
+["family","up 短語家族","wake up 醒來、get up 起床、stand up 站起來、hurry up 快一點、grow up 長大、cheer up 振作起來——up 有「向上／完成」的感覺。","Hurry up, get up and cheer up!","快一點，起床、振作起來！","https://www.facebook.com/reel/1127642356710738/","逐支觀看"],
+["family","time 用法家族","in time 及時、on time 準時、anytime 任何時候、this time 這次、next time 下次、last time 上次。","This time, please be on time.","這次請準時。","https://www.facebook.com/reel/2514546652409228/","逐支觀看"],
+["family","old 家族","cold 冷的、gold 金子、hold 握住、told 告訴了、sold 賣了、bold 大膽的、fold 摺疊——-old 多唸 /oʊld/。","The old man is holding a cold drink.","老人拿著一杯冷飲。","https://www.facebook.com/reel/4578815302395305/","逐支觀看"],
 ["family","-ain 結尾家族","rain 雨、pain 痛、gain 獲得、main 主要的、chain 鏈子、brain 大腦——ain 唸 /eɪn/；again 再一次、mountain 山的 ain 弱化成 /ən/。","Use your brain: rain is coming.","用腦想想：要下雨了。","https://www.facebook.com/reel/2346139346165124/","逐支觀看"],
-["family","-sh 字尾家族","fish 魚、dish 盤子、wish 希望、English 英文、finish 完成——字尾 sh 唸 /ʃ/。","I wish I could finish this English book.","我希望能讀完這本英文書。","","依標題整理"],
+["family","-sh 字尾家族","ash 灰燼、cash 現金、crash 撞毀、fish 魚、dish 盤子、wish 希望、English 英文——字尾 sh 唸 /ʃ/。","I wish I could finish this English book.","我希望能讀完這本英文書。","https://www.facebook.com/reel/2740590396356834/","逐支觀看"],
 ["family","ark 家族","park 公園／停車、market 市場、dark 黑暗的、shark 鯊魚、mark 記號——ark 唸 /ɑrk/。","We parked near the market after dark.","天黑後我們把車停在市場附近。","","依標題整理"],
 ["family","mit 詞根（送）","admit 承認、permit 允許、submit 提交、limit 限制、transmit 傳送——mit 有「送出」的意思。","Please submit your homework before Friday.","請在星期五前交作業。","","依標題整理"],
 ["family","cess 詞根","success 成功、process 過程、access 取得／通道、necessary 必要的——cess／ceed 有「走、進行」的意思。","Practice is necessary for success.","練習是成功所必需的。","","依標題整理"],
 ["family","fer 詞根（攜帶）","prefer 比較喜歡、refer 提到／參考、transfer 轉移／轉乘、different 不同的、offer 提供。","I prefer tea, but coffee is fine too.","我比較喜歡茶，但咖啡也可以。","","依標題整理"],
 ["family","view 詞根（看）","view 景色／觀看、review 複習、interview 面試／訪談、preview 預覽——view 就是「看」。","Let us review the lesson before the test.","考試前我們來複習這一課。","","依標題整理"],
-["family","air 詞根家族","air 空氣、chair 椅子、hair 頭髮、repair 修理、fair 公平的／市集——air 多唸 /er/。","The chair by the window needs repair.","窗邊的椅子需要修理。","","依標題整理"],
+["family","air 家族","hair 頭髮、chair 椅子、pair 一對、lair 巢穴、stair 樓梯、fair 公平的、unfair 不公平的——air 唸 /er/。","Please sit on the chair by the stairs.","請坐在樓梯旁的椅子上。","https://www.facebook.com/reel/1175964081539032/","逐支觀看"],
 ["family","ness 公式：形容詞＋ness＝名詞","happy→happiness 幸福、sad→sadness 悲傷、fit→fitness 健康、ill→illness 疾病、kind→kindness 善良、dark→darkness 黑暗、bright→brightness 光明；y 結尾先改 i 再加 ness。","Kindness brings happiness to everyone.","善良為每個人帶來快樂。","https://www.facebook.com/reel/3002980696735055/","逐支觀看"],
 ["family","ack 家族","back 後面／回來、black 黑色的、snack 點心、track 軌道／追蹤、pack 包裝——ack 唸 /æk/。","The black cat came back for a snack.","黑貓回來吃點心。","","依標題整理"],
 ["family","each 家族","each 每個、teach 教、reach 到達、beach 海灘、peach 桃子——each 唸 /itʃ/。","I teach each student to read aloud.","我教每個學生唸出聲。","","依標題整理"],
@@ -920,11 +922,11 @@ var LESSONS = [
 ["family","after 家族","after 在…之後、sister 姊妹、water 水、waiter 服務生、winter 冬天——字尾 -ter 弱化唸 /tər/。","After winter, my sister drinks more water.","冬天過後，我姊妹喝更多水。","https://www.facebook.com/reel/1150370160915655/","逐支觀看"],
 ["family","mark 家族","mark 記號／分數、market 市場、bookmark 書籤、remark 評論、landmark 地標。","Please mark the new words in your book.","請把書裡的新單字標記起來。","","依標題整理"],
 ["family","out 家族","out 外面、outside 在外面、without 沒有、about 關於、shout 喊——ou 多唸 /aʊ/。","Let us go outside and talk about it.","我們去外面談談這件事。","","依標題整理"],
-["family","go 家族","go 去、ago 以前、mango 芒果、logo 標誌、cargo 貨物；gone 是 go 的過去分詞。","Two years ago, we went to a mango farm.","兩年前我們去了一座芒果園。","","依標題整理"],
+["family","go 家族","ago 以前、logo 標誌、ego 自我、mango 芒果、tango 探戈——字尾 -go 唸 /ɡoʊ/。","Two years ago, we went to a mango farm.","兩年前我們去了一座芒果園。","https://www.facebook.com/reel/1714748366646058/","逐支觀看"],
 ["family","part 家族","part 部分、party 派對、partner 夥伴、department 部門、apart 分開。","Reading aloud is part of my daily practice.","朗讀是我每日練習的一部分。","","依標題整理"],
 ["family","day 與星期家族","Monday 星期一到 Sunday 星期日；today 今天、yesterday 昨天、weekday 平日、weekend 週末。","We have English class on Monday and Wednesday.","我們星期一和星期三有英文課。","","依標題整理"],
 ["family","berry 家族","strawberry 草莓、blueberry 藍莓、raspberry 覆盆子、blackberry 黑莓——-berry 結尾就是莓果。","I like strawberry and blueberry yogurt.","我喜歡草莓和藍莓優格。","","依標題整理"],
-["family","low 家族","low 低的、slow 慢的、below 在下面、follow 跟隨、yellow 黃色的——ow 唸 /oʊ/。","Please speak slowly and follow me.","請慢慢說，跟著我唸。","","依標題整理"],
+["family","low 家族","slow 慢的、blow 吹、flow 流動、glow 發光、follow 跟隨——low 唸 /loʊ/。","Please speak slowly and follow me.","請慢慢說，跟著我唸。","https://www.facebook.com/reel/1801993814421421/","逐支觀看"],
 ["family","art 家族","art 美術、part 部分、cart 手推車、dart 飛鏢、chart 圖表、smart 聰明——-art 唸 /ɑrt/。","I put the chart in the cart.","我把圖表放進手推車。","https://www.facebook.com/reel/1722062732823274/","逐支觀看"],
 ["family","water 家族","water 水、waterfall 瀑布、watermelon 西瓜、waterproof 防水的。","Drink some water before you exercise.","運動前喝點水。","","依標題整理"],
 ["family","over 家族","over 在上方／結束、overnight 過夜、overcome 克服、all over 到處。","With practice, you can overcome your fear.","透過練習，你可以克服恐懼。","","依標題整理"],
@@ -935,7 +937,10 @@ var LESSONS = [
 ["family","be 動詞搭配","I am／you are／he is；be careful 小心、be quiet 安靜、be ready 準備好——祈使句直接用 be 開頭。","Be quiet and listen to the teacher.","安靜，聽老師說。","","依標題整理"],
 ["family","介詞家族","in 裡面、on 上面、at 在（某點）、under 下面、next to 旁邊、between 之間、behind 後面；at＋時間點、on＋日期、in＋月份。","The meeting is at three on Monday.","會議在星期一下午三點。","","依標題整理"],
 ["family","身體部位家族","head 頭、shoulder 肩膀、knee 膝蓋（k 不唸）、toe 腳趾、eye 眼睛、ear 耳朵、nose 鼻子、mouth 嘴巴、hand 手、foot 腳。","Touch your head and then your shoulders.","摸你的頭，然後摸肩膀。","","依標題整理"],
-["family","交通工具家族","bus 公車、train 火車、car 車、bike 腳踏車、plane 飛機、boat 船；by bus 搭公車、on foot 走路。","I go to school by bus every day.","我每天搭公車上學。","","依標題整理"],
+["family","酸甜苦辣：味道家族","sour 酸、sweet 甜、bitter 苦、spicy 辣——四種味道一次記。","The soup is sour and spicy, not sweet.","這湯又酸又辣，不甜。","https://www.facebook.com/reel/1869252171161801/","逐支觀看"],
+["family","交通工具家族","by car 搭車、by bus 搭公車、by plane 搭飛機、by train 搭火車、by boat 搭船——交通工具前面用 by。","We go by train, not by car.","我們搭火車，不開車。","https://www.facebook.com/reel/1709540150802436/","逐支觀看"],
+["family","比較級：tall／short／fat／thin","tall 高的→taller 更高、short 矮的→shorter 更矮、fat 胖的→fatter 更胖（雙寫 t）、thin 瘦的→thinner 更瘦（雙寫 n）；比較級後面常接 than。","He is taller and thinner than me.","他比我高、比我瘦。","https://www.facebook.com/reel/4732860357003716/","逐支觀看"],
+["family","left／right 方向家族","left 左邊、right 右邊——影片用兔子舞練左右方向；go left 向左走、go right 向右走。","Go left, then go right.","先向左，再向右。","https://www.facebook.com/reel/1823481615236054/","逐支觀看"],
 ["family","take 家族","take a break 休息、take a photo 拍照、take care 保重、take notes 做筆記、take your time 慢慢來。","Let us take a break and drink some water.","我們休息一下，喝點水。","","依標題整理"],
 ["family","in 字首家族","inside 裡面、into 進入、in front of 在前面、instead 代替；in- 也表否定：incorrect 不正確的、invisible 看不見的。","Please come inside and sit in front of me.","請進來，坐在我前面。","","依標題整理"],
 ["family","-ass 結尾家族","class 課堂／班級、pass 通過、glass 玻璃／杯子、grass 草——ass 唸 /æs/。","Our class will pass the test together.","我們班會一起通過考試。","","依標題整理"],
@@ -1030,7 +1035,7 @@ var PHONEMES = [
 ];
 var P44_TYPE = {consonant:"子音", vowel:"母音", diphthong:"雙母音", combo:"組合音"};
 /* 字母組合家族（系列三：星想事成的英語學姐，306 支 Reel 不重複的全部組合；
-   逐支觀看整理進行中，前 60 支已更新為影片實際單字與中文並附原影片連結（第 5 欄），
+   逐支觀看整理進行中，前 90 支已更新為影片實際單字與中文並附原影片連結（第 5 欄），
    其餘依標題整理、發音與同家族單字為一般英文知識補充）: [組合, 發音IPA, 說明, [[單字,中文],...], 原影片連結(逐支觀看者)] */
 var COMBOS = [
 ["less","/ləs/","字尾 -less 表示「沒有…」",[["homeless","無家"],["hopeless","無望"],["helpless","無助"],["endless","無盡"],["useless","無用"],["fearless","無畏"]],"https://www.facebook.com/reel/1483776566533167/"],
@@ -1093,27 +1098,28 @@ var COMBOS = [
 ["dle","/dəl/","字尾 -dle 唸 /dəl/",[["noodle","麵條"],["needle","針"],["candle","蠟燭"],["handle","把手／處理"],["middle","中間"],["riddle","謎語"],["puddle","水窪"]],"https://www.facebook.com/reel/1955980705811271/"],
 ["y","/aɪ/","單音節字尾 y 這串唸 /aɪ/；多音節字尾 y 唸 /i/（happy、city）",[["my","我的"],["by","在…旁邊"],["shy","害羞的"],["why","為什麼"],["fly","飛"],["cry","哭"]],"https://www.facebook.com/reel/1172067255749845/"],
 ["ea","/i/","ea 這串唸 /i/；head、bread 的 ea 唸 /ɛ/，要逐字確認",[["sea","海"],["tea","茶"],["pea","豌豆"],["flea","跳蚤"],["eat","吃"],["east","東方"],["easy","容易的"]],"https://www.facebook.com/reel/3286052051585253/"],
-["est","/ɪst/・/ɛst/","最高級 -est 唸 /ɪst/",[["biggest","最大的"],["fastest","最快的"],["forest","森林"],["honest","誠實的"]]],
-["ad","/æd/","ad 多唸 /æd/（said 是例外唸 /sɛd/）",[["sad","難過的"],["bad","壞的"],["glad","高興的"],["add","增加"]]],
-["ny","/ni/","字尾 -ny 唸 /ni/",[["many","許多"],["funny","有趣的"],["sunny","晴朗的"],["company","公司"]]],
-["ver","/vər/","字尾 -ver 弱化唸 /vər/",[["never","從不"],["river","河"],["over","在…上方／結束"],["cover","覆蓋"]]],
-["sh","/ʃ/","sh 唸 /ʃ/，嘴唇嘟起",[["she","她"],["fish","魚"],["shop","商店"],["English","英文"]]],
-["ow","/oʊ/・/aʊ/","ow 兩種唸法：/oʊ/ 與 /aʊ/",[["snow","雪"],["window","窗戶"],["now","現在"],["cow","牛"]]],
-["ry","/ri/","字尾 -ry 唸 /ri/",[["very","很"],["story","故事"],["library","圖書館"],["sorry","對不起"]]],
-["ill","/ɪl/","ill 唸 /ɪl/",[["ill","生病的"],["hill","山丘"],["still","仍然"],["will","將會"]]],
-["go","/ɡoʊ/","go 唸 /ɡoʊ/，藏在很多單字裡",[["go","去"],["ago","以前"],["mango","芒果"],["logo","標誌"]]],
-["ay","/eɪ/","ay 唸 /eɪ/，多在字尾",[["day","天"],["say","說"],["play","玩"],["way","方法／路"]]],
-["tion","/ʃən/","-tion 唸 /ʃən/（像「神」），重音在前一音節",[["station","車站"],["information","資訊"],["education","教育"],["action","行動"]]],
-["ture","/tʃər/","字尾 -ture 唸 /tʃər/",[["picture","圖畫"],["nature","自然"],["future","未來"],["culture","文化"]]],
-["ble","/bəl/","字尾 -ble 唸 /bəl/",[["table","桌子"],["able","能夠的"],["possible","可能的"],["trouble","麻煩"]]],
-["ice","/aɪs/","ice 唸 /aɪs/，i 唸長音",[["rice","米飯"],["nice","好的"],["price","價格"],["practice","練習"]]],
-["low","/loʊ/","low 唸 /loʊ/（allow 是例外唸 /aʊ/）",[["low","低的"],["slow","慢的"],["below","在下面"],["follow","跟隨"]]],
-["air","/er/","air 唸 /er/",[["air","空氣"],["chair","椅子"],["hair","頭髮"],["repair","修理"]]],
-["ake","/eɪk/","ake 唸 /eɪk/，magic e 拉長 a",[["cake","蛋糕"],["make","做"],["take","拿"],["wake","醒來"]]],
-["ook","/ʊk/","ook 多唸短音 /ʊk/",[["book","書"],["look","看"],["cook","煮"],["took","拿了（過去式）"]]],
-["ee","/i/","ee 唸長音 /i/",[["see","看見"],["tree","樹"],["meet","見面"],["green","綠色的"]]],
-["at","/æt/","at 唸 /æt/（弱讀唸 /ət/）",[["cat","貓"],["hat","帽子"],["at","在"],["flat","公寓／平的"]]],
-["igh","/aɪ/","igh 唸 /aɪ/，gh 不發音",[["high","高的"],["night","夜晚"],["light","光／輕的"],["right","對的／右邊"]]],
+["est","/ɛst/","-est 在這串唸 /ɛst/（最高級 -est 也唸 /ɪst/，如 biggest）",[["best","最好"],["rest","休息"],["test","測驗"],["west","西"],["nest","鳥巢"],["chest","胸部／箱子"],["pest","害蟲"]],"https://www.facebook.com/reel/1685972762876856/"],
+["ad","/æd/","ad 唸 /æd/",[["dad","爸爸"],["bad","壞的"],["sad","難過的"],["mad","生氣的"],["had","有（過去式）"],["pad","墊子"]],"https://www.facebook.com/reel/29147562474902156/"],
+["ny","/ni/","字尾 -ny 唸 /ni/",[["any","任何"],["many","許多"],["rainy","下雨的"],["sunny","晴朗的"],["funny","有趣的"],["bunny","小兔子"]],"https://www.facebook.com/reel/1816087072843549/"],
+["ver","/vər/","字尾 -ver 弱化唸 /vər/",[["over","在上方／結束"],["ever","曾經"],["never","從不"],["clever","聰明的"],["river","河流"],["liver","肝臟"]],"https://www.facebook.com/reel/1934236347740959/"],
+["sh","/ʃ/","sh 唸 /ʃ/，嘴唇嘟起",[["ash","灰燼"],["cash","現金"],["crash","撞毀"],["fish","魚"],["dish","盤子"],["wish","希望"],["English","英文"]],"https://www.facebook.com/reel/2740590396356834/"],
+["ow","/aʊ/","ow 在這串唸 /aʊ/（snow、window 的 ow 才唸 /oʊ/）",[["now","現在"],["cow","牛"],["how","如何"],["wow","哇"],["bow","鞠躬"],["brow","眉毛"]],"https://www.facebook.com/reel/2552883255202723/"],
+["ry","/ri/","字尾 -ry 唸 /ri/",[["sorry","抱歉"],["lorry","卡車（英式）"],["carry","攜帶"],["marry","結婚"],["very","很"],["angry","生氣的"],["hungry","餓的"]],"https://www.facebook.com/reel/2080070296016729/"],
+["ill","/ɪl/","ill 唸 /ɪl/",[["will","將會"],["hill","小山"],["fill","填滿"],["kill","殺"],["bill","帳單"]],"https://www.facebook.com/reel/1167265545754813/"],
+["go","/ɡoʊ/","字尾 -go 唸 /ɡoʊ/",[["ago","以前"],["logo","標誌"],["ego","自我"],["mango","芒果"],["tango","探戈"]],"https://www.facebook.com/reel/1714748366646058/"],
+["ay","/eɪ/","ay 多在字尾，唸 /eɪ/",[["day","天"],["say","說"],["May","五月"],["way","方法／路"],["pay","付錢"]],"https://www.facebook.com/reel/4582293992013455/"],
+["tion","/ʃən/","-tion 唸 /ʃən/（像「神」），重音在它前一個音節",[["lotion","乳液"],["ration","配給"],["mention","提及"],["caution","小心"],["fiction","小說"],["section","部分"],["attention","注意"]],"https://www.facebook.com/reel/1693209012341177/"],
+["ture","/tʃər/","字尾 -ture 唸 /tʃər/",[["future","未來"],["nature","自然"],["feature","特色"],["torture","折磨"],["picture","圖畫"],["pasture","牧場"],["mixture","混合物"]],"https://www.facebook.com/reel/1866548001012970/"],
+["ble","/bəl/","字尾 -ble 唸 /bəl/",[["able","能夠的"],["table","桌子"],["label","標籤"],["fable","寓言"],["cable","電纜"],["sable","黑貂"]],"https://www.facebook.com/reel/29109768955389135/"],
+["ice","/aɪs/","ice 唸 /aɪs/，i 唸長音",[["mice","老鼠（複數）"],["nice","好的"],["rice","米飯"],["dice","骰子"],["slice","薄片"],["twice","兩次"]],"https://www.facebook.com/reel/1893825331650539/"],
+["low","/loʊ/","low 唸 /loʊ/",[["slow","慢的"],["blow","吹"],["flow","流動"],["glow","發光"],["follow","跟隨"]],"https://www.facebook.com/reel/1801993814421421/"],
+["air","/er/","air 唸 /er/",[["hair","頭髮"],["chair","椅子"],["pair","一對"],["lair","巢穴"],["stair","樓梯"],["fair","公平的"],["unfair","不公平的"]],"https://www.facebook.com/reel/1175964081539032/"],
+["ake","/eɪk/","ake 唸 /eɪk/，magic e 拉長 a",[["make","做"],["take","拿"],["bake","烘焙"],["cake","蛋糕"],["lake","湖"],["wake","醒來"],["snake","蛇"]],"https://www.facebook.com/reel/1421219726443039/"],
+["ook","/ʊk/","ook 多唸短音 /ʊk/",[["look","看"],["book","書"],["cook","煮"],["took","拿了（過去式）"],["hook","鉤子"],["nook","角落"]],"https://www.facebook.com/reel/1686145036188129/"],
+["ee","/i/","ee 唸長音 /i/",[["bee","蜜蜂"],["see","看見"],["knee","膝蓋（k 不唸）"],["tree","樹"],["free","自由的"],["flee","逃跑"],["agree","同意"]],"https://www.facebook.com/reel/1105748418963428/"],
+["at","/æt/","at 唸 /æt/（弱讀唸 /ət/）",[["hat","帽子"],["fat","胖的"],["cat","貓"],["rat","老鼠"],["bat","蝙蝠／球棒"],["mat","墊子"],["pat","輕拍"]],"https://www.facebook.com/reel/1662742178675462/"],
+["all","/ɔl/","-all 唸 /ɔl/",[["tall","高的"],["ball","球"],["wall","牆"],["fall","落下／秋天"],["call","打電話／叫"],["mall","購物中心"]],"https://www.facebook.com/reel/29449268168026398/"],
+["ight","/aɪt/","-ight 唸 /aɪt/，gh 不發音",[["night","夜晚"],["light","光／輕的"],["fight","打架"],["right","對的／右邊"],["might","可能"],["sight","視力"]],"https://www.facebook.com/reel/2138572486797160/"],
 ["py","/pi/","字尾 -py 唸 /pi/",[["happy","快樂的"],["copy","複製"],["puppy","小狗"],["sleepy","想睡的"]]],
 ["ock","/ɑk/","ock 唸 /ɑk/",[["clock","時鐘"],["rock","岩石"],["lock","鎖"],["sock","襪子"]]],
 ["it","/ɪt/","it 唸 /ɪt/",[["it","它"],["sit","坐"],["visit","拜訪"],["limit","限制"]]],
@@ -1133,7 +1139,7 @@ var COMBOS = [
 ["oa","/oʊ/","oa 唸 /oʊ/",[["oat","燕麥"],["boat","小船"],["coat","外套"],["goat","山羊"],["moat","護城河"],["float","漂浮"]],"https://www.facebook.com/reel/1183601924177659/"],
 ["ent","/ɛnt/・/ənt/","ent 重讀唸 /ɛnt/（tent、rent），字尾弱化唸 /ənt/（parent、student）",[["tent","帳篷"],["rent","租借"],["sent","發送"],["went","去"],["lent","借出"],["dent","凹痕"],["parent","父母"],["student","學生"]],"https://www.facebook.com/reel/2657656914697357/"],
 ];
-var COMBO_SRC_NOTE = "來源：星想事成的英語學姐（Facebook，306 支 Reel，不重複約 196 個標題）；逐支觀看整理進行中，前 60 支已更新為影片實際單字與中文、每卡附原影片連結並標「逐支觀看」，其餘依標題整理、發音與同家族單字為一般英文知識補充。原連結：";
+var COMBO_SRC_NOTE = "來源：星想事成的英語學姐（Facebook，306 支 Reel，不重複約 196 個標題）；逐支觀看整理進行中，前 90 支已更新為影片實際單字與中文、每卡附原影片連結並標「逐支觀看」，其餘依標題整理、發音與同家族單字為一般英文知識補充。原連結：";
 /* 字根詞塊（系列四：Lisa Moon，Facebook 21 支 Reels 逐支觀看整理；
    中譯繁體化）: [字根, 中文義, 說明, [[衍生字,中文],...], 近義字根(可空), 原影片連結] */
 var ROOTS = [
