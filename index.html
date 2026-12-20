@@ -444,6 +444,17 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   background:linear-gradient(transparent,var(--bg) 30%)}
 .sp-sticky .sp-btn{width:100%;max-width:none}
 .btn.saved{background:var(--black);color:var(--yellow)}
+/* 電腦版：導覽列壓扁（全螢幕／房子圖示改同一列）、內容填滿寬度不留白邊 */
+@media(min-width:641px){
+  .wrap{max-width:none;padding:0 clamp(16px,2.2vw,40px) 56px}
+  .nav-bar{max-width:none;padding:6px clamp(12px,2.2vw,40px);gap:10px}
+  .nav-tools{flex-direction:row;gap:4px}
+  .fs-btn{width:38px;height:38px;min-height:38px;border-radius:10px}
+  .fs-btn svg{width:20px;height:20px}
+  .home-btn svg{width:21px;height:21px}
+  .nav-in button{min-height:38px;padding:5px 10px}
+  .hero{margin:12px 0 14px}
+}
 @media(max-width:900px) and (min-width:641px){
   .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
