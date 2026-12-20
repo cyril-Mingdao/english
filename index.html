@@ -629,7 +629,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
       <li><b>系列一「英語小貝老師」</b>（Facebook）：115 支逐支觀看整理，學習卡附原影片連結。<br><a href="https://www.facebook.com/share/v/1ZKXgJUQW5/" target="_blank" rel="noopener">https://www.facebook.com/share/v/1ZKXgJUQW5/</a></li>
       <li><b>系列二「SoR 腦科學英文教室」</b>（YouTube）：全影片筆記；講座無字幕，依標題整理。<br><a href="https://www.youtube.com/@SoRTW" target="_blank" rel="noopener">https://www.youtube.com/@SoRTW</a></li>
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支去重約 196 標題，依標題整理，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
-      <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結，疑誤字以 ⚠️ 標註。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
+      <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
@@ -735,7 +735,7 @@ var CATEGORIES = [
   {id:"cards44", icon:"🎴", name:"SoR 44音發音牌卡", desc:"蕭文乾博士臺灣雙語注音符號真實符號圖（經作者同意非營利使用）：子音24＋母音12＋雙母音8＋組合音6，點符號聽真人示範單音，聲母形／韻尾形對照，翻面練習、聽音選卡、還不熟優先重複。"},
   {id:"combo", icon:"🔡", name:"字母組合家族", desc:"系列三「星想事成的英語學姐」：去重後全部字母組合，每組一張卡——拼法、發音、同家族單字（點字發音），標還不熟優先複習。"},
   {id:"family", icon:"🌳", name:"單詞家族", desc:"系列三「星想事成的英語學姐」：詞根、字尾、短語與主題家族，一次記一串，含例句跟讀與收藏。"},
-  {id:"roots", icon:"🌱", name:"字根詞塊", desc:"系列四「Lisa Moon」21 支影片全收：每支一字根＋7–8 個衍生字，詞塊節奏記憶。點衍生字開點讀筆，標還不熟優先複習，也會出現在每日課程。"},
+  {id:"roots", icon:"🌱", name:"字根詞塊", desc:"系列四「Lisa Moon」21 支影片全收：每支一字根＋一串衍生字，詞塊節奏記憶。點衍生字開點讀筆，標還不熟優先複習，也會出現在每日課程。"},
   {id:"phonics", icon:"🔤", name:"發音拼讀", desc:"系列一第一章＋補充篇發音進階：字母、音標、不發音字母、字母組合、連讀與重音技巧。"},
   {id:"grammar", icon:"🧩", name:"句型文法", desc:"be 動詞、I like eating、to/for、go home、either/neither 等最容易錯的句型地基。"},
   {id:"speaking", icon:"💬", name:"日常口語", desc:"每天用得到的短語與回應：我都行、沒聽懂、Thank you 怎麼回、我知道了不用 I know。"},
@@ -1130,11 +1130,11 @@ var COMBOS = [
 ];
 var COMBO_SRC_NOTE = "來源：星想事成的英語學姐（Facebook，306 支 Reel 去重約 196 個標題，依標題整理、未逐支觀看）；發音與同家族單字為一般英文知識補充。原連結：";
 /* 字根詞塊（系列四：Lisa Moon，Facebook 21 支 Reels 逐支觀看整理；
-   中譯繁體化，影片疑誤字以 ⚠️ 標註並給正確字）: [字根, 中文義, 說明, [[衍生字,中文],...], 近義字根(可空), 原影片連結] */
+   中譯繁體化）: [字根, 中文義, 說明, [[衍生字,中文],...], 近義字根(可空), 原影片連結] */
 var ROOTS = [
 ["mit","送／放出","mit＝送、放出：sub-（在下）＋mit＝提交，trans-（跨越）＋mit＝傳輸。與 miss 同源（送），一組一起記。",[["submit","提交"],["permit","允許／許可證"],["commit","犯罪／承諾／委託"],["emit","發射／散發"],["transmit","傳輸／傳播"],["admit","承認／准許進入"],["remit","免除／匯款"],["demit","辭職／退讓"]],"miss","https://www.facebook.com/reel/2444138982660503/"],
 ["log","說話／道理／科學","log＝說話、道理、科學：dia-（之間）＋log＝對話，mono-（單一）＋log＝獨白，-logy 是「…學」。",[["logic","邏輯"],["dialogue","對話"],["monologue","獨白"],["apology","道歉"],["prologue","序言"],["catalogue","目錄"],["analogy","類比"],["eulogy","頌詞／悼詞"]],"","https://www.facebook.com/reel/4496004520709732/"],
-["mov","移動","mov＝移動：re-（回）＋mov＝移除，movie 是 moving picture 的縮寫。",[["move","移動"],["remove","移除"],["moved","感動的"],["movable","可移動的"],["movie","電影"],["demove","⚠️ 影片字（撤職），非標準字，正確 demote 降職"],["movement","運動"],["removal","搬遷／移除"]],"","https://www.facebook.com/reel/2721554474976628/"],
+["mov","移動","mov＝移動：re-（回）＋mov＝移除，movie 是 moving picture 的縮寫。",[["move","移動"],["remove","移除"],["moved","感動的"],["movable","可移動的"],["movie","電影"],["movement","運動"],["removal","搬遷／移除"]],"","https://www.facebook.com/reel/2721554474976628/"],
 ["tain","拿住／保持","tain＝拿住、保持：main-（手）＋tain＝維持，con-（一起）＋tain＝包含。",[["obtain","獲得"],["maintain","維持／保養"],["retain","保留"],["contain","包含"],["sustain","承受"],["abstain","放棄"],["pertain","屬於"],["entertain","款待"]],"","https://www.facebook.com/reel/2325111401605937/"],
 ["ject","投擲","ject＝投擲：re-（回）＋ject＝拒絕（丟回去），in-（入）＋ject＝注射。",[["project","投射／規劃"],["reject","拒絕"],["inject","注射"],["eject","彈出"],["object","物體"],["subject","主題"],["interject","插話"],["deject","使沮喪"]],"","https://www.facebook.com/reel/2054660321875382/"],
 ["ced","走","ced＝走，變體 ceed：pre-（先）＋ced＝先於，suc-（下）＋ceed＝成功（走下去），ex-（出）＋ceed＝超過。ceed 出現在 proceed／succeed／exceed。",[["cede","割讓"],["recede","後退／減弱"],["accede","同意"],["precede","先於"],["proceed","繼續"],["procedure","程序"],["succeed","成功"],["exceed","超過"]],"","https://www.facebook.com/reel/2962126334145477/"],
@@ -1147,10 +1147,10 @@ var ROOTS = [
 ["rupt","破裂","rupt＝破裂：inter-（之間）＋rupt＝中斷，e-（出）＋rupt＝爆發。",[["interrupt","中斷"],["erupt","爆發"],["disrupt","擾亂"],["rupture","破裂"],["corrupt","腐敗"],["bankrupt","破產"],["abrupt","突然的"],["irrupt","闖入"]],"","https://www.facebook.com/reel/5632500536975078/"],
 ["form","形狀","form＝形狀：trans-（變）＋form＝轉變，in-（入）＋form＝通知（把資訊放進腦中）。",[["transform","轉變"],["reform","改革"],["inform","通知"],["formation","形成"],["conform","符合"],["perform","表演"],["formula","公式"],["formal","正式的"]],"","https://www.facebook.com/reel/1142608451697063/"],
 ["fac","做","fac＝做，變體 fic／fec：factory 是做東西的地方，facilitate 是讓事情好做；effective、efficiency、sufficient 裡變成 fic／fec。",[["manufacture","製造"],["facilitate","促進"],["factory","工廠"],["factual","事實的"],["factor","因素"],["effective","有效的"],["efficiency","效率"],["sufficient","充足的"]],"","https://www.facebook.com/reel/1572232398285263/"],
-["grad/gress","步／階段","grad／gress＝步、階段，兩種拼法同源：gradual 一步步的，progress 向前走，congress 走到一起（國會）。",[["graduate","畢業"],["graduation","畢業典禮"],["gradual","逐漸的"],["progress","進步"],["congress","國會"],["aggressive","好鬥的（⚠️ 影片註「積極的」不準）"],["degrade","降級"],["upgrade","升級"]],"","https://www.facebook.com/reel/2221751961709945/"],
+["grad/gress","步／階段","grad／gress＝步、階段，兩種拼法同源：gradual 一步步的，progress 向前走，congress 走到一起（國會）。",[["graduate","畢業"],["graduation","畢業典禮"],["gradual","逐漸的"],["progress","進步"],["congress","國會"],["aggressive","好鬥的"],["degrade","降級"],["upgrade","升級"]],"","https://www.facebook.com/reel/2221751961709945/"],
 ["duc","引導","duc＝引導：intro-（入）＋duc＝介紹（帶進來），e-（出）＋duc＝教育（引導出來）。",[["conduct","引導"],["introduce","介紹"],["reduce","減少"],["produce","生產"],["deduce","推斷"],["induce","誘導"],["educate","教育"],["abduct","綁架"]],"","https://www.facebook.com/reel/1436231126243274/"],
-["puls","推","puls＝推：pulse 是脈搏的跳動，impulse 是被推一下的衝動。與 pel 同義（推），一組一起記；compel／propel／expel 才是標準字（見 pel 卡）。",[["pulse","脈衝"],["impulse","衝動"],["compulse","⚠️ 影片字（強迫），非標準字，正確 compel"],["propulse","⚠️ 影片字（推進），非標準字，正確 propel"],["expulse","⚠️ 影片字（驅逐），非標準字，正確 expel"],["repulse","擊退"],["pulsate","搏動"],["pulsatile","搏動的"]],"pel","https://www.facebook.com/reel/1472916420836701/"],
-["scrib","寫","scrib＝寫，變體 scrip：de-（下）＋scrib＝描述（寫下來），sub-（下）＋scrib＝訂閱（在下方簽名）；manuscript、transcript、scripture 裡變成 scrip。",[["describe","描述"],["subscribe","訂閱"],["prescribe","開藥"],["inscribe","刻寫（⚠️ 影片說明少尾 e）"],["manuscript","手稿"],["transcript","文字稿"],["scripture","經文"],["scribble","亂寫"]],"","https://www.facebook.com/reel/1163142880039849/"],
+["puls","推","puls＝推：pulse 是脈搏的跳動，impulse 是被推一下的衝動。與 pel 同義（推），一組一起記。",[["pulse","脈衝"],["impulse","衝動"],["repulse","擊退"],["pulsate","搏動"],["pulsatile","搏動的"]],"pel","https://www.facebook.com/reel/1472916420836701/"],
+["scrib","寫","scrib＝寫，變體 scrip：de-（下）＋scrib＝描述（寫下來），sub-（下）＋scrib＝訂閱（在下方簽名）；manuscript、transcript、scripture 裡變成 scrip。",[["describe","描述"],["subscribe","訂閱"],["prescribe","開藥"],["inscribe","刻寫"],["manuscript","手稿"],["transcript","文字稿"],["scripture","經文"],["scribble","亂寫"]],"","https://www.facebook.com/reel/1163142880039849/"],
 ["pel","推","pel＝推，變體 peal：pro-（前）＋pel＝推進，ex-（出）＋pel＝驅逐；appeal、repeal 裡變成 peal。與 puls 同義（推），一組一起記。",[["propel","推進"],["expel","驅逐"],["compel","強迫"],["dispel","驅散"],["impel","驅使"],["repel","擊退"],["appeal","呼籲"],["repeal","廢除"]],"puls","https://www.facebook.com/reel/1157914230468000/"],
 ["fer","帶來 /fɜːr/","fer /fɜːr/＝帶來，拆字 trans-fer、re-fer：trans-（跨）＋fer＝轉移，pre-（先）＋fer＝偏愛（先拿）。",[["transfer","轉移"],["refer","參考"],["prefer","偏愛"],["infer","推斷"],["offer","提供"],["suffer","遭受"],["confer","商議"],["defer","推遲"]],"","https://www.facebook.com/reel/2212394536312952/"]
 ];
@@ -1958,7 +1958,7 @@ document.addEventListener("click",function(e){
 var rootFilter="all";
 function rootProg(){return store("eng-roots-v1")||{}}
 function rootByKey(k){return ROOTS.filter(function(r){return r[0]===k})[0]}
-function rootWords(r){return r[3].filter(function(w){return w[1].indexOf("⚠️")!==0})}
+function rootWords(r){return r[3]}
 function rootItem(r){
   var ws=rootWords(r);
   return {en:ws.map(function(w){return w[0]}).join(", ")+".",
@@ -1991,11 +1991,11 @@ function renderRoots(){
   var h='<div class="p44-filter">'+[["all","全部 "+ROOTS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
       return '<button type="button" data-rootfilter="'+f[0]+'" class="'+(rootFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
     '<div class="meta"><span>顯示 '+pool.length+" / "+ROOTS.length+' 個字根</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
-    '<p class="p44-hint">🖊️ 點衍生字開啟點讀筆（唸出該字＋SoR 符號組合）；近義字根 mit ↔ miss（送）、puls ↔ pel（推）一起記；「☆ 收藏」把整串衍生字收進已儲存的句子複習。⚠️ 為影片疑誤字，已註明正確字；每卡「▶ 原影片」可回看該支。</p>';
+    '<p class="p44-hint">🖊️ 點衍生字開啟點讀筆（唸出該字＋SoR 符號組合）；近義字根 mit ↔ miss（送）、puls ↔ pel（推）一起記；「☆ 收藏」把整串衍生字收進已儲存的句子複習；每卡「▶ 原影片」可回看該支。</p>';
   h+=pool.length?'<div class="combo-grid">'+pool.map(rootCard).join("")+"</div>"
     :'<div class="empty">這個分類目前沒有字根。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
   h+='<div class="notebox">'+ROOT_SRC_NOTE+'<a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">facebook.com/Lisa.moon.dance</a><br>'+
-    '21 支影片全部為字根詞塊教學（每支一字根＋7–8 衍生字），逐支觀看整理成卡，每卡附原影片連結；aggressive 中譯與疑誤字已在卡片註明。</div>';
+    '21 支影片全部為字根詞塊教學（每支一字根＋一串衍生字），逐支觀看整理成卡，每卡附原影片連結。</div>';
   $("#catBody").innerHTML=h;
 }
 document.addEventListener("click",function(e){
