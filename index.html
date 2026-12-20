@@ -2912,8 +2912,7 @@ function renderSpeakQ(q){
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
     '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風把整句說出來，唸完再按一次麥克風直接辨識比對（停頓一下也會自動辨識；灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
     '<div class="sp-controls">'+
-    '<button type="button" class="sp-round" id="spReplay" aria-label="重播範例">↻</button>'+
-    '<button type="button" class="sp-round" id="spPause" aria-label="暫停或繼續播放">⏸</button>'+
+    '<button type="button" class="sp-round" id="spPlayPause" aria-label="暫停範例">⏸</button>'+
     '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文，唸完再按一次麥克風直接辨識比對")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
     '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，唸完再點一次麥克風就直接辨識比對（停頓一下也會自動辨識），不用另外按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
@@ -2922,13 +2921,27 @@ function renderSpeakQ(q){
     '<div class="sp-feedback" id="learnFb"></div>');
   var sentEl=$("#spSent"),hintEl=$("#spMicHint"),transEl=$("#spTranscript"),
       mic=$("#spMic"),saidBtn=$("#spSaid"),revealBtn=$("#spReveal");
-  speak(l[3],0.82);
-  $("#spReplay").addEventListener("click",function(){stopOwnPlayback();speak(l[3],0.82);$("#spPause").textContent="⏸"});
-  $("#spPause").addEventListener("click",function(){
+  /* 重播與暫停合併成一顆播放/暫停鈕：播放中顯示 ⏸（點了暫停），
+     暫停顯示 ▶（點了續播），播完顯示 ▶（點了從頭重聽）。 */
+  var playBtn=$("#spPlayPause"),sawSpeaking=false;
+  function syncPlayBtn(){
     try{
-      if(speechSynthesis.paused){speechSynthesis.resume();this.textContent="⏸"}
-      else if(speechSynthesis.speaking){speechSynthesis.pause();this.textContent="▶"}
-      else speak(l[3],0.82);
+      if(speechSynthesis.paused){playBtn.textContent="▶";playBtn.setAttribute("aria-label","繼續播放範例")}
+      else if(speechSynthesis.speaking){sawSpeaking=true;playBtn.textContent="⏸";playBtn.setAttribute("aria-label","暫停範例")}
+      else if(sawSpeaking){playBtn.textContent="▶";playBtn.setAttribute("aria-label","重聽範例")}
+    }catch(e){}
+  }
+  speak(l[3],0.82);
+  var playTimer=setInterval(function(){
+    if(!document.contains(playBtn)){clearInterval(playTimer);return}
+    syncPlayBtn();
+  },300);
+  playBtn.addEventListener("click",function(){
+    try{
+      if(speechSynthesis.paused){speechSynthesis.resume()}
+      else if(speechSynthesis.speaking){speechSynthesis.pause()}
+      else{stopOwnPlayback();sawSpeaking=false;speak(l[3],0.82);playBtn.textContent="⏸";playBtn.setAttribute("aria-label","暫停範例");return}
+      syncPlayBtn();
     }catch(e){}
   });
   var shownBlanks={};
