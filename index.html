@@ -2918,7 +2918,6 @@ function renderSpeakQ(q){
     '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，說完停頓一下就會自動辨識比對，不用再按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
-    (micUsable?'<button type="button" class="sp-btn" data-own-play="1" id="spPlayback" disabled>▶ 回放自己聲音</button>':"")+
     '<button type="button" class="sp-btn yellow" id="spSaid"'+(micUsable?" hidden":"")+'>✓ 我唸完了</button></div>'+
     '<div class="sp-feedback" id="learnFb"></div>');
   var sentEl=$("#spSent"),hintEl=$("#spMicHint"),transEl=$("#spTranscript"),
@@ -3014,7 +3013,7 @@ function renderSpeakQ(q){
       if(q.recogError==="not-allowed"||q.recogError==="service-not-allowed")
         showMicDenied(hintEl,q.micErr||{name:q.recogError},tryMic);
       else
-        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，說完停頓一下會自動辨識；也可以回放剛才錄到的聲音確認麥克風，或按「我唸完了」繼續。";
+        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，說完停頓一下會自動辨識；或按「我唸完了」繼續，之後可回放剛才錄到的聲音確認麥克風。";
     }
     currentRecogFinish=finishRecog;
     recog.onresult=function(ev){
