@@ -351,6 +351,9 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
 .sp-hl{background:#c9f2d8;color:#0b6b34;border-radius:8px;padding:0 .18em}
 @media(prefers-color-scheme:dark){.sp-hl{background:#14532d;color:#a7f3c4}}
 .sp-matched{color:var(--good)}
+.sp-word-ok{color:var(--good);background:var(--good-bg);border-radius:8px;padding:0 .14em}
+.sp-word-bad{color:var(--bad);background:var(--bad-bg);border-radius:8px;padding:0 .14em;text-decoration:underline dotted var(--bad) 2px;text-underline-offset:4px}
+.sp-btn[hidden]{display:none}
 .sp-zh{text-align:center;font-size:19px;font-weight:700;margin:6px 0 4px;overflow-wrap:break-word}
 .sp-sub{text-align:center;color:var(--muted);font-size:15px;margin:4px 0}
 .sp-controls{display:flex;justify-content:center;align-items:center;gap:14px;margin:22px 0 6px;flex-wrap:wrap}
@@ -1617,6 +1620,7 @@ function speak(text,rate){
   try{
     var clean=text.replace(/（[^）]*）/g," ").replace(/\//g," ").trim();
     if(!clean)return;
+    try{stopOwnPlayback()}catch(e){} /* 範例 TTS 與回放自己聲音不重疊 */
     if(typeof p44StopAudio==="function")p44StopAudio(); /* 整字/例字 TTS 與單音音檔不重疊 */
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(clean);
@@ -2608,7 +2612,7 @@ function renderLearnHome(){
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
     (micBlocked
       ?'<p class="sp-sub" style="margin-top:14px">'+MIC_BLOCKED_MSG+"</p>"
-      :'<p class="sp-sub" style="margin-top:14px">跟讀題可按麥克風說英文，瀏覽器即時辨識比對（本站不儲存錄音；辨識由瀏覽器提供，語音可能依其政策傳送處理）；不支援辨識的瀏覽器可改按「我唸完了」。</p>')+
+      :'<p class="sp-sub" style="margin-top:14px">跟讀題可按麥克風說英文，說完停頓一下自動辨識比對，唸對的字變綠、唸錯變紅，還可回放自己聲音（錄音只留在這台裝置的記憶體，不儲存上傳；辨識由瀏覽器提供，語音可能依其政策傳送處理）；不支援辨識的瀏覽器可改按「我唸完了」。</p>')+
     (hasSR&&!micBlocked?'<div class="sp-actions"><button type="button" class="sp-btn" id="learnMic">🎤 先允許麥克風</button></div><p class="sp-sub" id="learnMicHint" aria-live="polite"></p>':"")+
     '</div></div>';
   $("#learnStart").addEventListener("click",function(){startLearn("daily")});
@@ -2644,7 +2648,7 @@ function learnShell(kind,inner){
     '<button type="button" class="sp-x" id="learnRestart" aria-label="重新開始">↻</button></div>'+
     '<div class="sp-card" id="learnCard"><div class="sp-kind">'+kind+" · 第 "+(st.i+1)+" / "+st.qs.length+' 題</div>'+inner+"</div></div>";
   $("#learnQuit").addEventListener("click",quitLearn);
-  $("#learnRestart").addEventListener("click",function(){savePartial();startLearn(st.mode,st.mode==="saved"?st.qs.map(function(q){return q.idx}):null)});
+  $("#learnRestart").addEventListener("click",function(){stopRecog();clearOwnVoice();savePartial();startLearn(st.mode,st.mode==="saved"?st.qs.map(function(q){return q.idx}):null)});
   $("#learnCard").addEventListener("click",function(e){
     if(learnState&&learnState.revealed&&!e.target.closest("button,a"))nextLearn();
   });
@@ -2665,12 +2669,12 @@ function persistSession(completed){
 }
 function quitLearn(){
   try{speechSynthesis.cancel()}catch(e){}
-  stopRecog();savePartial();learnState=null;go("home");
+  stopRecog();clearOwnVoice();savePartial();learnState=null;go("home");
 }
 function nextLearn(){
   var st=learnState;if(!st)return;
   try{speechSynthesis.cancel()}catch(e){}
-  stopRecog();
+  stopRecog();clearOwnVoice();
   st.i++;
   if(st.i>=st.qs.length)finishLearn();else renderLearnQ();
 }
@@ -2710,6 +2714,7 @@ function finishLearn(){
   window.scrollTo(0,0);
 }
 function renderLearnQ(){
+  clearOwnVoice();
   var st=learnState,q=st.qs[st.i];
   st.answeredQ=false;st.revealed=false;
   if(q.type==="speak")renderSpeakQ(q);
@@ -2720,35 +2725,206 @@ function renderLearnQ(){
   else renderQuizQ(q);
 }
 /* ---- 跟讀句 ---- */
-function sentenceHtml(sentence,keys,reveal,matched,shown){
+/* ---- 跟讀錄音回放：MediaRecorder 錄下使用者聲音，只存瀏覽器記憶體
+   （Blob URL），不儲存、不上傳；換題／離開即釋放 ---- */
+var ownVoiceUrl=null,ownAudio=null,ownAudioSrc="",ownRecorder=null,ownChunks=[],
+    ownRecToken=0,ownRecState="none",currentRecogFinish=null;
+var recMonitorTimer=null,recAudioCtx=null,recSource=null,recAnalyser=null,recRmsBuf=null;
+function syncOwnPlayButtons(){
+  var playing=!!(ownAudio&&!ownAudio.paused&&!ownAudio.ended);
+  document.querySelectorAll("[data-own-play]").forEach(function(b){
+    b.disabled=!ownVoiceUrl;
+    b.textContent=playing?"⏸ 播放中，點一下暫停":
+      ownRecState==="unavailable"?"▶ 回放自己聲音（這次沒錄到）":"▶ 回放自己聲音";
+  });
+}
+function stopOwnPlayback(){
+  if(ownAudio&&!ownAudio.paused)ownAudio.pause();
+  syncOwnPlayButtons();
+}
+function clearOwnVoice(){
+  ownRecToken++;
+  stopOwnPlayback();
+  if(ownAudio){ownAudio.removeAttribute("src");ownAudioSrc="";try{ownAudio.load()}catch(e){}}
+  if(ownVoiceUrl)URL.revokeObjectURL(ownVoiceUrl);
+  ownVoiceUrl=null;ownRecState="none";
+  syncOwnPlayButtons();
+}
+function playOwnVoice(){
+  if(!ownVoiceUrl)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  if(!ownAudio){
+    ownAudio=new Audio();
+    ownAudio.onplay=syncOwnPlayButtons;
+    ownAudio.onpause=syncOwnPlayButtons;
+    ownAudio.onended=syncOwnPlayButtons;
+  }
+  if(ownAudioSrc!==ownVoiceUrl){ownAudio.src=ownVoiceUrl;ownAudioSrc=ownVoiceUrl}
+  if(!ownAudio.paused){ownAudio.pause();return}
+  if(ownAudio.ended)ownAudio.currentTime=0;
+  var pr=ownAudio.play();
+  if(pr&&pr.catch)pr.catch(function(){syncOwnPlayButtons()});
+  syncOwnPlayButtons();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-own-play]"):null;
+  if(b&&!b.disabled)playOwnVoice();
+});
+function startOwnRecording(stream){
+  clearOwnVoice();
+  var token=++ownRecToken;
+  if(!window.MediaRecorder){ownRecState="unavailable";syncOwnPlayButtons();return}
+  var mime="";
+  ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].forEach(function(m){
+    if(!mime){try{if(MediaRecorder.isTypeSupported(m))mime=m}catch(e){}}
+  });
+  var rec;
+  try{rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream)}
+  catch(e){ownRecState="unavailable";syncOwnPlayButtons();return}
+  ownRecorder=rec;ownChunks=[];ownRecState="recording";
+  var recMime=rec.mimeType||mime||"audio/webm";
+  rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)ownChunks.push(ev.data)};
+  rec.onstop=function(){
+    if(ownRecorder===rec)ownRecorder=null;
+    if(token!==ownRecToken)return;
+    if(!ownChunks.length){ownRecState="unavailable";syncOwnPlayButtons();return}
+    ownVoiceUrl=URL.createObjectURL(new Blob(ownChunks,{type:recMime}));
+    ownRecState="ready";
+    syncOwnPlayButtons();
+  };
+  try{rec.start(250)}catch(e){
+    if(ownRecorder===rec)ownRecorder=null;
+    ownRecState="unavailable";syncOwnPlayButtons();
+  }
+}
+function stopOwnRecording(){
+  if(ownRecorder&&ownRecorder.state!=="inactive"){
+    try{ownRecorder.stop()}catch(e){}
+  }
+}
+function ownPlayBtnHtml(){
+  return '<button type="button" class="sp-btn" data-own-play="1"'+(ownVoiceUrl?"":" disabled")+'>'+
+    (ownRecState==="unavailable"?"▶ 回放自己聲音（這次沒錄到）":"▶ 回放自己聲音")+"</button>";
+}
+/* ---- 說完自動偵測：WebAudio 音量監測（有聲→靜默約 1.8 秒）＋
+   辨識文字不再更新約 2.4 秒，任一成立就自動停止辨識並比對，
+   不用再按「我唸完了」；辨識器本身的 onspeechend／onend 也會收尾 ---- */
+function primeRecAudioCtx(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!recAudioCtx)recAudioCtx=new AC();
+    if(recAudioCtx.state==="suspended")recAudioCtx.resume();
+  }catch(e){}
+}
+function stopRecMonitor(){
+  if(recMonitorTimer){clearInterval(recMonitorTimer);recMonitorTimer=null}
+  if(recSource){try{recSource.disconnect()}catch(e){}recSource=null}
+  recAnalyser=null;
+}
+function startRecMonitor(stream,tick){
+  stopRecMonitor();
+  if(stream){
+    try{
+      primeRecAudioCtx();
+      if(recAudioCtx){
+        recSource=recAudioCtx.createMediaStreamSource(stream);
+        recAnalyser=recAudioCtx.createAnalyser();
+        recAnalyser.fftSize=2048;
+        recSource.connect(recAnalyser);
+      }
+    }catch(e){recAnalyser=null}
+  }
+  recMonitorTimer=setInterval(function(){tick(recAnalyser)},100);
+}
+function analyserRms(analyser){
+  try{
+    if(!recRmsBuf||recRmsBuf.length!==analyser.fftSize)recRmsBuf=new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(recRmsBuf);
+    var sum=0;
+    for(var i=0;i<recRmsBuf.length;i++)sum+=recRmsBuf[i]*recRmsBuf[i];
+    return Math.sqrt(sum/recRmsBuf.length);
+  }catch(e){return 0}
+}
+/* ---- 逐字比對：唸對變綠、唸錯／沒唸到變紅（縮寫展開也算對） ---- */
+var WORD_ALIAS={"don't":["do","not"],"can't":["can","not"],"won't":["will","not"],
+  "i'm":["i","am"],"it's":["it","is"],"that's":["that","is"],"let's":["let","us"],
+  "i've":["i","have"],"i'll":["i","will"],"you're":["you","are"],"we're":["we","are"],
+  "they're":["they","are"],"isn't":["is","not"],"aren't":["are","not"],
+  "didn't":["did","not"],"doesn't":["does","not"],"couldn't":["could","not"],
+  "wouldn't":["would","not"],"what's":["what","is"],"there's":["there","is"],
+  "here's":["here","is"]};
+function heardCounts(text){
+  var counts={};
+  String(text||"").split(/\s+/).forEach(function(w){
+    var n=normWord(w);if(!n)return;
+    counts[n]=(counts[n]||0)+1;
+    var al=WORD_ALIAS[n];
+    if(al)al.forEach(function(x){counts[x]=(counts[x]||0)+1});
+  });
+  return counts;
+}
+function consumeWord(n,counts){
+  if(!n)return false;
+  if(counts[n]>0){counts[n]--;return true}
+  var al=WORD_ALIAS[n];
+  if(al&&al.every(function(x){return counts[x]>0})){
+    al.forEach(function(x){counts[x]--});return true;
+  }
+  return false;
+}
+function judgeSentence(sentence,counts){
+  var pool={},k;for(k in counts)pool[k]=counts[k];
+  var judged=[],ok=0,total=0;
+  sentence.split(/\s+/).forEach(function(tok){
+    var n=normWord(tok);
+    if(!n){judged.push(null);return}
+    total++;
+    var hit=consumeWord(n,pool);
+    if(hit)ok++;
+    judged.push(hit);
+  });
+  return {judged:judged,ok:ok,total:total};
+}
+function sentenceHtml(sentence,keys,reveal,counts,shown,judged){
+  var pool=null,k;
+  if(counts){pool={};for(k in counts)pool[k]=counts[k]}
   return sentence.split(/\s+/).map(function(tok,i){
+    if(judged&&judged[i]!==null&&judged[i]!==undefined)
+      return '<span class="'+(judged[i]?"sp-word-ok":"sp-word-bad")+'">'+penWrap(tok)+"</span>";
+    if(pool&&consumeWord(normWord(tok),pool))
+      return '<span class="sp-matched">'+penWrap(tok)+"</span>";
     if(keys.indexOf(i)>-1&&!reveal&&!(shown&&shown[i]))
       return '<button type="button" class="sp-blank" data-blank="'+i+'" title="點灰色方塊看答案" aria-label="挖空的關鍵字，點灰色方塊看答案">'+esc(tok)+"</button>";
     if(keys.indexOf(i)>-1&&(reveal||(shown&&shown[i])))return '<span class="sp-hl">'+penWrap(tok)+"</span>";
-    if(matched&&matched[normWord(tok)])return '<span class="sp-matched">'+penWrap(tok)+"</span>";
     return penWrap(tok);
   }).join(" ");
 }
+
 function renderSpeakQ(q){
   var l=speakLesson(q.idx),keys=keyPositions(l[3]);
-  q.keys=keys;q.transcript="";
+  q.keys=keys;q.transcript="";q.recogError=null;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var micBlocked=micPolicyAllowed()===false;
+  var micUsable=!!SR&&!micBlocked;
   learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+esc(l[1])+(micBlocked?' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再按麥克風把整句說出來（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
+    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風把整句說出來，說完停頓一下自動辨識比對（灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spReplay" aria-label="重播範例">↻</button>'+
     '<button type="button" class="sp-round" id="spPause" aria-label="暫停或繼續播放">⏸</button>'+
-    '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文")+'"'+(SR&&!micBlocked?"":" disabled")+'>🎤</button></div>'+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:SR?"點麥克風開始說，再點一次停止；辨識由瀏覽器提供，本站不儲存錄音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
+    '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文，說完停頓一下自動辨識")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，說完停頓一下就會自動辨識比對，不用再按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
-    '<button type="button" class="sp-btn yellow" id="spSaid">✓ 我唸完了</button></div>'+
+    (micUsable?'<button type="button" class="sp-btn" data-own-play="1" id="spPlayback" disabled>▶ 回放自己聲音</button>':"")+
+    '<button type="button" class="sp-btn yellow" id="spSaid"'+(micUsable?" hidden":"")+'>✓ 我唸完了</button></div>'+
     '<div class="sp-feedback" id="learnFb"></div>');
+  var sentEl=$("#spSent"),hintEl=$("#spMicHint"),transEl=$("#spTranscript"),
+      mic=$("#spMic"),saidBtn=$("#spSaid"),revealBtn=$("#spReveal");
   speak(l[3],0.82);
-  $("#spReplay").addEventListener("click",function(){speak(l[3],0.82);$("#spPause").textContent="⏸"});
+  $("#spReplay").addEventListener("click",function(){stopOwnPlayback();speak(l[3],0.82);$("#spPause").textContent="⏸"});
   $("#spPause").addEventListener("click",function(){
     try{
       if(speechSynthesis.paused){speechSynthesis.resume();this.textContent="⏸"}
@@ -2756,54 +2932,91 @@ function renderSpeakQ(q){
       else speak(l[3],0.82);
     }catch(e){}
   });
-  function reveal(matched){
-    $("#spSent").innerHTML=sentenceHtml(l[3],keys,true,matched);
+  var shownBlanks={};
+  function reveal(judged){
+    sentEl.innerHTML=sentenceHtml(l[3],keys,true,null,null,judged);
+  }
+  function renderLive(counts){
+    sentEl.innerHTML=sentenceHtml(l[3],keys,false,counts,shownBlanks,null);
   }
   function markReviewed(){
     var m=savedMap();if(m[q.idx]){m[q.idx].reviewed=1;store("eng-saved-v1",m)}
   }
+  function lockButtons(){mic.disabled=true;revealBtn.disabled=true;saidBtn.hidden=true}
   function showAnswer(){
-    stopRecog();reveal(null);markReviewed();learnState.revealed=true;
-    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語已用綠底標出，唸一次再繼續。</p><div class="sp-actions"><button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
+    stopRecog();reveal(null);markReviewed();learnState.revealed=true;lockButtons();
+    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語已用綠底標出，唸一次再繼續。</p><div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
+    syncOwnPlayButtons();
   }
-  $("#spReveal").addEventListener("click",showAnswer);
-  var shownBlanks={};
-  $("#spSent").addEventListener("click",function(e){
+  revealBtn.addEventListener("click",showAnswer);
+  sentEl.addEventListener("click",function(e){
     var b=e.target.closest("[data-blank]");
     if(!b||learnState.answeredQ)return;
     shownBlanks[b.dataset.blank]=1;
     if(keys.every(function(i){return shownBlanks[i]})){showAnswer();return}
-    $("#spSent").innerHTML=sentenceHtml(l[3],keys,false,null,shownBlanks);
+    renderLive(null);
   });
-  $("#spSaid").addEventListener("click",function(){
-    stopRecog();reveal(null);markReviewed();learnState.spoken++;learnState.revealed=true;
-    finishAnswer(true,10,'<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您（已跟讀）</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，對照看看唸對了沒。</p>');
+  saidBtn.addEventListener("click",function(){
+    stopRecog();reveal(null);markReviewed();learnState.spoken++;learnState.revealed=true;lockButtons();
+    finishAnswer(true,10,'<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您（已跟讀）</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，對照看看唸對了沒。</p>'+(micUsable?'<div class="sp-actions">'+ownPlayBtnHtml()+"</div>":""));
+    syncOwnPlayButtons();
   });
-  var mic=$("#spMic"),micBusy=false,micStream=null;
+  var micBusy=false,micStream=null;
   function tryMic(){
-    if(micBusy)return;
+    if(micBusy||learnState.answeredQ)return;
     micBusy=true;
     try{speechSynthesis.cancel()}catch(e){}
-    $("#spMicHint").textContent="正在請求麥克風權限，請在跳出的詢問選「允許」…";
+    stopOwnPlayback();primeRecAudioCtx();
+    hintEl.textContent="正在請求麥克風權限，請在跳出的詢問選「允許」…";
     requestMic(function(stream){
-      micBusy=false;micStream=stream;startRecog();
+      micBusy=false;micStream=stream;q.micErr=null;startRecog(stream);
     },function(err){
       micBusy=false;mic.classList.remove("listening");
-      if(micPolicyAllowed()===false){showMicDenied($("#spMicHint"),err,tryMic);return}
+      if(micPolicyAllowed()===false){saidBtn.hidden=false;showMicDenied(hintEl,err,tryMic);return}
       /* getUserMedia 被擋下時，改直接啟動語音辨識走另一條權限路徑；
-         若辨識也回 not-allowed，onerror 會顯示拒絕說明與診斷碼。 */
+         這條路徑拿不到錄音串流，無法回放自己聲音。 */
       q.micErr=err;
-      $("#spMicHint").textContent="麥克風請求被擋，改用語音辨識再請求一次，請在跳出的詢問選「允許」…";
-      startRecog();
+      hintEl.textContent="麥克風請求被擋，改用語音辨識再請求一次，請在跳出的詢問選「允許」…";
+      startRecog(null);
     });
   }
   if(SR)mic.addEventListener("click",function(){
-    if(recogOn){stopRecog();return}
+    if(recogOn){hintEl.textContent="⏳ 辨識比對中…";stopRecog();return}
     tryMic();
   });
-  function startRecog(){
-    recog=new SR();recog.lang="en-US";recog.interimResults=true;recog.maxAlternatives=1;
-    var finalText="";
+  function startRecog(stream){
+    q.transcript="";q.recogError=null;transEl.textContent="";renderLive(null);
+    if(stream)startOwnRecording(stream);
+    else{clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons()}
+    recog=new SR();recog.lang="en-US";recog.continuous=false;
+    recog.interimResults=true;recog.maxAlternatives=1;
+    var finalText="",startedTs=Date.now(),lastResultTs=startedTs,
+        heardVoice=false,voiceFrames=0,lastVoiceTs=0,
+        autoStopped=false,sessionDone=false;
+    var wordN=l[3].split(/\s+/).length;
+    var maxMs=Math.min(30000,Math.max(14000,wordN*1100+5000));
+    var listeningHint="🔴 正在聽…把整句說出來，說完停頓一下就會自動辨識比對（也可再點麥克風停止）。"+(stream?"":"這次沒有錄到聲音，無法回放。");
+    function finishRecog(){
+      if(sessionDone)return;sessionDone=true;
+      recogOn=false;mic.classList.remove("listening");
+      stopRecMonitor();stopOwnRecording();stopMicStream(micStream);micStream=null;
+      if(currentRecogFinish===finishRecog)currentRecogFinish=null;
+      var current=learnState&&learnState.qs[learnState.i]===q&&document.body.contains(sentEl);
+      if(!current||learnState.answeredQ)return;
+      if(q.transcript){
+        hintEl.textContent="✅ 辨識完成：綠色是唸對的字、紅色是唸錯或沒唸到的字。可按「▶ 回放自己聲音」聽自己唸的。";
+        lockButtons();
+        evaluateSpeak(q,l,keys,reveal,markReviewed);
+        sentEl.scrollIntoView({behavior:"auto",block:"center"});
+        return;
+      }
+      saidBtn.hidden=false;
+      if(q.recogError==="not-allowed"||q.recogError==="service-not-allowed")
+        showMicDenied(hintEl,q.micErr||{name:q.recogError},tryMic);
+      else
+        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，說完停頓一下會自動辨識；也可以回放剛才錄到的聲音確認麥克風，或按「我唸完了」繼續。";
+    }
+    currentRecogFinish=finishRecog;
     recog.onresult=function(ev){
       var interim="";
       for(var i=ev.resultIndex;i<ev.results.length;i++){
@@ -2811,47 +3024,72 @@ function renderSpeakQ(q){
         else interim+=ev.results[i][0].transcript;
       }
       q.transcript=(finalText+interim).trim();
-      $("#spTranscript").textContent="您說的："+q.transcript;
+      lastResultTs=Date.now();
+      transEl.textContent=q.transcript?"您說的："+q.transcript:"";
+      if(q.transcript)renderLive(heardCounts(q.transcript));
     };
     recog.onerror=function(ev){
-      recogOn=false;mic.classList.remove("listening");
-      stopMicStream(micStream);micStream=null;
-      if(ev.error==="not-allowed"||ev.error==="service-not-allowed")
-        showMicDenied($("#spMicHint"),q.micErr||{name:ev.error},tryMic);
-      else $("#spMicHint").textContent="辨識中斷（"+ev.error+"），可再點麥克風重試，或按「我唸完了」。";
+      q.recogError=ev.error;
+      setTimeout(function(){if(!sessionDone&&currentRecogFinish===finishRecog)finishRecog()},900);
     };
-    recog.onend=function(){
-      recogOn=false;mic.classList.remove("listening");
-      stopMicStream(micStream);micStream=null;
-      if(q.transcript&&!learnState.answeredQ)evaluateSpeak(q,l,keys,reveal,markReviewed);
+    recog.onend=finishRecog;
+    recog.onspeechend=function(){
+      if(sessionDone||autoStopped)return;
+      autoStopped=true;
+      hintEl.textContent="⏳ 偵測到你說完了，辨識比對中…";
+      setTimeout(function(){if(recogOn)stopRecog()},700);
     };
-    recog.onstart=function(){
-      q.micErr=null;
-      $("#spMicHint").textContent="🔴 正在聽…把整句說出來，說完再點麥克風停止。";
-    };
+    recog.onstart=function(){hintEl.textContent=listeningHint};
     recogOn=true;mic.classList.add("listening");
-    if(!q.micErr)$("#spMicHint").textContent="🔴 正在聽…把整句說出來，說完再點麥克風停止。";
-    try{recog.start()}catch(e){recogOn=false;mic.classList.remove("listening")}
+    hintEl.textContent=listeningHint;
+    startRecMonitor(stream,function(analyser){
+      if(sessionDone||autoStopped)return;
+      var now=Date.now(),elapsed=now-startedTs;
+      if(analyser){
+        var rms=analyserRms(analyser);
+        if(rms>0.015){voiceFrames++;if(voiceFrames>=2){heardVoice=true;lastVoiceTs=now}}
+        else if(heardVoice&&rms>0.01)lastVoiceTs=now;
+        else voiceFrames=0;
+      }
+      var voiceDone=heardVoice&&lastVoiceTs&&now-lastVoiceTs>1800&&elapsed>1500;
+      var textDone=!!q.transcript&&now-lastResultTs>2400&&elapsed>1500;
+      var voiceNoText=heardVoice&&!q.transcript&&lastVoiceTs&&now-lastVoiceTs>3000&&elapsed>4000;
+      var noSpeech=!heardVoice&&!q.transcript&&elapsed>10000;
+      if(voiceDone||textDone||voiceNoText||noSpeech||elapsed>maxMs){
+        autoStopped=true;
+        hintEl.textContent=noSpeech?"⏳ 還沒有聽到聲音，停止聆聽…":"⏳ 偵測到你說完了，辨識比對中…";
+        stopRecog();
+      }
+    });
+    try{recog.start()}catch(e){
+      q.recogError="start-failed";
+      finishRecog();
+    }
   }
 }
+
 function stopRecog(){
+  stopRecMonitor();stopOwnRecording();
   if(recog&&recogOn){try{recog.stop()}catch(e){}}
   recogOn=false;
+  var f=currentRecogFinish;
+  if(f)setTimeout(function(){if(currentRecogFinish===f)f()},3000);
 }
 function evaluateSpeak(q,l,keys,reveal,markReviewed){
-  var heard={};q.transcript.split(/\s+/).forEach(function(w){heard[normWord(w)]=1});
-  var toks=l[3].split(/\s+/).map(normWord).filter(function(w){return w.length>=2});
-  var hit=toks.filter(function(w){return heard[w]}).length;
-  var score=toks.length?hit/toks.length:0;
+  var res=judgeSentence(l[3],heardCounts(q.transcript));
+  var score=res.total?res.ok/res.total:0;
   var ok=score>=0.6;
-  reveal(heard);markReviewed();learnState.spoken++;learnState.revealed=true;
+  reveal(res.judged);markReviewed();learnState.spoken++;learnState.revealed=true;
   finishAnswer(ok,ok?16:6,
     '<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您</span></div>'+
     '<p class="sp-sub">您說的：「'+esc(q.transcript)+'」</p>'+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+(ok?"唸得很好！關鍵字都到位（比對 "+Math.round(score*100)+"%）。":"比對 "+Math.round(score*100)+"%，綠色是唸對的字、綠底是關鍵片語，再聽一次範例跟讀。")+"</p>"+
-    '<div class="sp-actions"><button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽範例</button></div>');
+    '<p class="sp-sub">'+(ok?"唸得很好！":"再聽一次範例跟讀。")+"比對 "+Math.round(score*100)+"%（唸對 "+res.ok+" / "+res.total+' 個字）：<b style="color:var(--good)">綠色唸對</b>、<b style="color:var(--bad)">紅色唸錯或沒唸到</b>。</p>'+
+    '<div class="sp-actions">'+ownPlayBtnHtml()+
+    '<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽範例</button></div>');
+  syncOwnPlayButtons();
 }
+
 
 /* ---- 字母組合題 ---- */
 function renderComboQ(q){
