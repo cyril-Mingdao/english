@@ -2612,7 +2612,7 @@ function renderLearnHome(){
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
     (micBlocked
       ?'<p class="sp-sub" style="margin-top:14px">'+MIC_BLOCKED_MSG+"</p>"
-      :'<p class="sp-sub" style="margin-top:14px">跟讀題可按麥克風說英文，說完停頓一下自動辨識比對，唸對的字變綠、唸錯變紅，還可回放自己聲音（錄音只留在這台裝置的記憶體，不儲存上傳；辨識由瀏覽器提供，語音可能依其政策傳送處理）；不支援辨識的瀏覽器可改按「我唸完了」。</p>')+
+      :'<p class="sp-sub" style="margin-top:14px">跟讀題可按麥克風說英文，唸完再按一次麥克風（或停頓一下）就自動辨識比對，唸對的字變綠、唸錯變紅，還可回放自己聲音（錄音只留在這台裝置的記憶體，不儲存上傳；辨識由瀏覽器提供，語音可能依其政策傳送處理）；不支援辨識的瀏覽器可改按「我唸完了」。</p>')+
     (hasSR&&!micBlocked?'<div class="sp-actions"><button type="button" class="sp-btn" id="learnMic">🎤 先允許麥克風</button></div><p class="sp-sub" id="learnMicHint" aria-live="polite"></p>':"")+
     '</div></div>';
   $("#learnStart").addEventListener("click",function(){startLearn("daily")});
@@ -2910,12 +2910,12 @@ function renderSpeakQ(q){
   learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風把整句說出來，說完停頓一下自動辨識比對（灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
+    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風把整句說出來，唸完再按一次麥克風直接辨識比對（停頓一下也會自動辨識；灰色是挖空的關鍵字，點灰色方塊看答案）':' · 先聽範例，再大聲把整句唸出來，唸完按「✓ 我唸完了」（灰色是挖空的關鍵字，點灰色方塊看答案）')+"</p>"+
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spReplay" aria-label="重播範例">↻</button>'+
     '<button type="button" class="sp-round" id="spPause" aria-label="暫停或繼續播放">⏸</button>'+
-    '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文，說完停頓一下自動辨識")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，說完停頓一下就會自動辨識比對，不用再按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
+    '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，請按我唸完了":"按麥克風說英文，唸完再按一次麥克風直接辨識比對")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_MSG:micUsable?"點麥克風開始說，唸完再點一次麥克風就直接辨識比對（停頓一下也會自動辨識），不用另外按「我唸完了」；錄音只留在這台裝置的記憶體，唸完可回放自己聲音":"這個瀏覽器不支援語音辨識（建議用 Chrome），請大聲唸完後按「我唸完了」")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
     '<button type="button" class="sp-btn yellow" id="spSaid"'+(micUsable?" hidden":"")+'>✓ 我唸完了</button></div>'+
@@ -2955,12 +2955,13 @@ function renderSpeakQ(q){
     if(keys.every(function(i){return shownBlanks[i]})){showAnswer();return}
     renderLive(null);
   });
-  saidBtn.addEventListener("click",function(){
-    stopRecog();reveal(null);markReviewed();learnState.spoken++;learnState.revealed=true;lockButtons();
+  function completeAsSaid(){
+    reveal(null);markReviewed();learnState.spoken++;learnState.revealed=true;lockButtons();
     finishAnswer(true,10,'<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您（已跟讀）</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，對照看看唸對了沒。</p>'+(micUsable?'<div class="sp-actions">'+ownPlayBtnHtml()+"</div>":""));
     syncOwnPlayButtons();
-  });
-  var micBusy=false,micStream=null;
+  }
+  saidBtn.addEventListener("click",function(){stopRecog();completeAsSaid()});
+  var micBusy=false,micStream=null,sessionActive=false,stopAndJudge=null;
   function tryMic(){
     if(micBusy||learnState.answeredQ)return;
     micBusy=true;
@@ -2980,7 +2981,10 @@ function renderSpeakQ(q){
     });
   }
   if(SR)mic.addEventListener("click",function(){
-    if(recogOn){hintEl.textContent="⏳ 辨識比對中…";stopRecog();return}
+    /* 錄音中再按一次麥克風（第 2 次觸發）＝「我唸完了」：
+       立即停止錄音並辨識比對，不讓使用者再多按一次按鈕。
+       「沒有聽到聲音」備援狀態（session 已結束）按麥克風則是重新錄音。 */
+    if(sessionActive){if(stopAndJudge)stopAndJudge();return}
     tryMic();
   });
   function startRecog(stream){
@@ -2991,12 +2995,12 @@ function renderSpeakQ(q){
     recog.interimResults=true;recog.maxAlternatives=1;
     var finalText="",startedTs=Date.now(),lastResultTs=startedTs,
         heardVoice=false,voiceFrames=0,lastVoiceTs=0,
-        autoStopped=false,sessionDone=false;
+        autoStopped=false,sessionDone=false,manualStop=false;
     var wordN=l[3].split(/\s+/).length;
     var maxMs=Math.min(30000,Math.max(14000,wordN*1100+5000));
-    var listeningHint="🔴 正在聽…把整句說出來，說完停頓一下就會自動辨識比對（也可再點麥克風停止）。"+(stream?"":"這次沒有錄到聲音，無法回放。");
+    var listeningHint="🔴 正在聽…把整句說出來，唸完再點一次麥克風就直接辨識比對（停頓一下也會自動辨識）。"+(stream?"":"這次沒有錄到聲音，無法回放。");
     function finishRecog(){
-      if(sessionDone)return;sessionDone=true;
+      if(sessionDone)return;sessionDone=true;sessionActive=false;stopAndJudge=null;
       recogOn=false;mic.classList.remove("listening");
       stopRecMonitor();stopOwnRecording();stopMicStream(micStream);micStream=null;
       if(currentRecogFinish===finishRecog)currentRecogFinish=null;
@@ -3009,13 +3013,30 @@ function renderSpeakQ(q){
         sentEl.scrollIntoView({behavior:"auto",block:"center"});
         return;
       }
-      saidBtn.hidden=false;
+      if(manualStop&&q.recogError!=="not-allowed"&&q.recogError!=="service-not-allowed"){
+        /* 第 2 次按麥克風＝我唸完了：沒辨識到字也直接完成，不再多按一次按鈕 */
+        hintEl.textContent="✅ 唸完了。可按「▶ 回放自己聲音」聽自己唸的。";
+        completeAsSaid();
+        sentEl.scrollIntoView({behavior:"auto",block:"center"});
+        return;
+      }
+      mic.disabled=false;saidBtn.hidden=false;
       if(q.recogError==="not-allowed"||q.recogError==="service-not-allowed")
         showMicDenied(hintEl,q.micErr||{name:q.recogError},tryMic);
       else
-        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，說完停頓一下會自動辨識；或按「我唸完了」繼續，之後可回放剛才錄到的聲音確認麥克風。";
+        hintEl.textContent="沒有聽到聲音…再點麥克風大聲說一次，唸完再點一次麥克風（或停頓一下）就會自動辨識；或按「我唸完了」繼續，之後可回放剛才錄到的聲音確認麥克風。";
     }
     currentRecogFinish=finishRecog;
+    sessionActive=true;
+    stopAndJudge=function(){
+      if(sessionDone||manualStop)return;
+      manualStop=true;autoStopped=true;
+      mic.disabled=true;
+      hintEl.textContent="⏳ 唸完了，辨識比對中…";
+      stopRecog();
+      /* 給辨識器短暫時間送回最後結果，隨即收尾比對（不等 3 秒備援） */
+      setTimeout(function(){if(currentRecogFinish===finishRecog)finishRecog()},800);
+    };
     recog.onresult=function(ev){
       var interim="";
       for(var i=ev.resultIndex;i<ev.results.length;i++){
