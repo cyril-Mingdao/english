@@ -41,7 +41,13 @@ img{max-width:100%}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,24px) 56px}
 /* nav */
 nav{position:sticky;top:0;z-index:50;background:var(--black);color:#fff;border-bottom:4px solid var(--yellow)}
-.nav-in{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.nav-bar{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:flex;align-items:flex-start;gap:6px}
+.nav-in{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.fs-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;color:#fff;border:2px solid transparent;border-radius:12px}
+.fs-btn:hover{background:rgba(255,255,255,.14)}
+.fs-btn svg{width:22px;height:22px;display:block}
+.fs-btn[aria-pressed="true"]{color:var(--yellow)}
+.fs-hint{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:200;background:var(--black);color:#fff;border:2px solid var(--yellow);border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow)}
 .nav-in button{min-width:0;background:transparent;color:#fff;border:2px solid transparent;border-radius:999px;
   padding:8px 10px;font-weight:700;font-size:16px;min-height:44px;white-space:nowrap}
 .nav-in button.on{background:var(--yellow);color:#111;border-color:var(--yellow)}
@@ -444,8 +450,10 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   body{font-size:16px}
   :root{--shadow:4px 4px 0 #111111}
   nav{position:static}
-  .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px}
-  .nav-in button{font-size:14.5px;padding:7px 2px;min-height:42px}
+  .nav-bar{padding:8px 8px;gap:4px}
+  .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .fs-btn{width:40px;height:42px;min-height:42px}
+  .nav-in button{font-size:13px;padding:7px 1px;min-height:42px}
   .hero{margin:12px 0;border-radius:18px;padding:18px 16px}
   .hero h1{font-size:29px}
   .hero p{font-size:15px}
@@ -585,7 +593,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
 </style>
 </head>
 <body>
-<nav><div class="nav-in" id="nav"></div></nav>
+<nav><div class="nav-bar"><div class="nav-in" id="nav"></div><button type="button" class="fs-btn" id="fsBtn" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></nav>
 <div class="wrap">
 
 <!-- 首頁 -->
@@ -1777,6 +1785,38 @@ function go(view){
   if(view==="home")renderHomeLearn();
 }
 $("#nav").innerHTML=NAV.map(function(n){return '<button type="button" data-go="'+n[0]+'">'+n[1]+"</button>"}).join("");
+/* 全螢幕鈕（導覽列右側四角框，點了進全螢幕、再點退出） */
+var FS_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+var FS_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+(function(){
+  var btn=$("#fsBtn");if(!btn)return;
+  var root=document.documentElement;
+  var req=root.requestFullscreen||root.webkitRequestFullscreen;
+  var exit=document.exitFullscreen||document.webkitExitFullscreen;
+  var enabled=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+  if(!req||!exit||enabled===false){btn.style.display="none";return}
+  function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+  function sync(){
+    var on=isFs();
+    btn.innerHTML=on?FS_ICON_OUT:FS_ICON_IN;
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");
+    btn.title=on?"退出全螢幕":"全螢幕";
+  }
+  function hint(){
+    var h=document.createElement("div");h.className="fs-hint";h.textContent="此環境不支援全螢幕";
+    document.body.appendChild(h);setTimeout(function(){h.remove()},2200);
+  }
+  btn.addEventListener("click",function(){
+    try{
+      var p=isFs()?exit.call(document):req.call(root);
+      if(p&&p.catch)p.catch(hint);
+    }catch(e){hint()}
+  });
+  document.addEventListener("fullscreenchange",sync);
+  document.addEventListener("webkitfullscreenchange",sync);
+  sync();
+})();
 document.addEventListener("click",function(e){
   var g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   var s=e.target.closest("[data-speak]");if(s){speak(s.dataset.speak);return}
