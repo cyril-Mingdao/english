@@ -47,6 +47,8 @@ nav{position:sticky;top:0;z-index:50;background:var(--black);color:#fff;border-b
 .fs-btn:hover{background:rgba(255,255,255,.14)}
 .fs-btn svg{width:22px;height:22px;display:block}
 .fs-btn[aria-pressed="true"]{color:var(--yellow)}
+.home-btn{text-decoration:none;cursor:pointer}
+.home-btn svg{width:24px;height:24px}
 .fs-hint{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:200;background:var(--black);color:#fff;border:2px solid var(--yellow);border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow)}
 .nav-in button{min-width:0;background:transparent;color:#fff;border:2px solid transparent;border-radius:999px;
   padding:8px 10px;font-weight:700;font-size:16px;min-height:44px;white-space:nowrap}
@@ -594,7 +596,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
 </style>
 </head>
 <body>
-<nav><div class="nav-bar"><div class="nav-in" id="nav"></div><button type="button" class="fs-btn" id="fsBtn" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></nav>
+<nav><div class="nav-bar"><div class="nav-in" id="nav"></div><a class="fs-btn home-btn" href="https://sites.google.com/ms.mingdao.edu.tw/tsiam" target="_blank" rel="noopener" aria-label="宗龍的台語課網站" title="宗龍的台語課網站"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a><button type="button" class="fs-btn" id="fsBtn" aria-label="全螢幕" aria-pressed="false" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></nav>
 <div class="wrap">
 
 <!-- 首頁 -->
