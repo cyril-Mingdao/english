@@ -314,6 +314,10 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pen-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pen-kicker{color:var(--muted);font-weight:900;font-size:13px;letter-spacing:.1em}
 .pen-big{font-family:"Archivo",sans-serif;font-size:clamp(32px,9vw,44px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.pen-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-width:0}
+.pen-zh{font-size:clamp(20px,5.5vw,25px);font-weight:900;line-height:1.35;color:var(--ink);
+  background:var(--yellow-soft);border:2.5px solid var(--line);border-radius:999px;padding:1px 14px;
+  overflow-wrap:anywhere;min-width:0}
 .pen-close{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);
   background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;line-height:1}
 .pen-split{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:20px;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere}
@@ -2559,6 +2563,199 @@ var PEN_LETTERS={a:["eɪ"],b:["b","i"],c:["s","i"],d:["d","i"],e:["i"],f:["e","f
 /* 標題裡的字母組合與縮寫（ch／sh／th／ck／vs／TV）也給符號組合 */
 var PEN_FRAG={ch:["tʃ"],sh:["ʃ"],th:["θ"],ck:["k"],ng:["ŋ"],ph:["f"],wh:["w"],qu:["k","w"],
   vs:["v","ɝ","s","ə","s"],tv:["t","i","v","i"]};
+/* 點讀筆中文翻譯：優先用卡片既有中文（拆字詞表／44音代表字／字母組合／字根衍生字／
+   例句詞表對齊），缺的用 extra 補常用翻譯；多義詞用 fix 補齊卡片裡出現的意思。
+   字母組合／字尾／音節片段誠實標示類別，不假裝是單字翻譯；查不到留空不造假。 */
+var PEN_ZH={};
+(function(){
+  function add(w,z){w=String(w||"").toLowerCase();if(w&&z&&!PEN_ZH[w])PEN_ZH[w]=z}
+  SPLIT_WORDS.forEach(function(x){add(x[0],x[5])});
+  PHONEMES.forEach(function(x){add(x[2],x[3])});
+  COMBOS.forEach(function(c){c[3].forEach(function(w){add(w[0],w[1])})});
+  ROOTS.forEach(function(r){r[3].forEach(function(w){add(w[0],w[1])})});
+  LESSONS.forEach(function(l){
+    var en=String(l[3]).split(/[,\/]/).map(function(x){return x.trim()}),
+        zz=String(l[4]).split(/[、，\/]/).map(function(x){return x.trim()});
+    if(en.length===zz.length&&en.length>1&&
+       en.every(function(x){return /^[A-Za-z][A-Za-z']*$/.test(x)})&&
+       zz.every(function(x){return x&&x.length<=8}))
+      en.forEach(function(x,i){add(x,zz[i])});
+  });
+  var extra={
+"the":"這／那（定冠詞）","a":"一個；字母 A","an":"一個","i":"我；字母 I","am":"是","are":"是","is":"是","be":"是／成為",
+"been":"曾經是（be 的過去分詞）","was":"是（過去式）","were":"是（過去式）","and":"和","or":"或","at":"在","for":"為了／給","from":"從",
+"in":"在…裡","of":"的／屬於","on":"在…上","to":"到／給","with":"和／用","than":"比","that":"那／那個","there":"那裡／有","what":"什麼",
+"all":"全部","any":"任何","each":"每個","every":"每個","some":"一些","one":"一","two":"二","three":"三","five":"五",
+"once":"一次／曾經","again":"再一次","too":"也／太","please":"請","okay":"好／可以","whatever":"隨便／無所謂","anything":"任何事",
+"anytime":"隨時","everyone":"每個人","together":"一起","he":"他","her":"她／她的","it":"它","me":"我（受詞）","us":"我們（受詞）",
+"you":"你／你們","your":"你的","our":"我們的","here":"這裡","inside":"在裡面","front":"前面","back":"後面／回來","down":"向下",
+"either":"兩者任一","neither":"兩者都不","both":"兩者都","could":"可以（過去式／禮貌說法）","would":"會（過去式／禮貌說法）","do":"做",
+"does":"做（第三人稱）","done":"做完了","has":"有（第三人稱）","have":"有","had":"有（過去式）","vs":"對／與…相對","can't":"不能",
+"didn't":"沒有（過去式否定）","don't":"不／不要","isn't":"不是","it's":"它是／這是","i'm":"我是","i've":"我已經","i'd":"我會／我曾",
+"he'll":"他將會","you're":"你是","let's":"我們來…","wanna":"想要（口語）","aren't":"不是","couldn't":"不能（過去式）",
+"doesn't":"不（第三人稱）","hasn't":"還沒有","haven't":"還沒有","shouldn't":"不應該","wasn't":"不是（過去式）","weren't":"不是（過去式）",
+"won't":"將不會","wouldn't":"不會","gonna":"將要（口語）","gotta":"必須（口語）","today":"今天","afternoon":"下午","friday":"星期五",
+"tuesday":"星期二","monday":"星期一","daily":"每日的","time":"時間／次","minute":"分鐘；細微的","years":"年（複數）","days":"天（複數）",
+"month":"月份","january":"一月","february":"二月","july":"七月","tonight":"今晚","later":"之後","finally":"終於",
+"already":"已經","early":"早的／提早","often":"經常","usually":"通常","sometimes":"有時","activities":"活動（複數）","baked":"烤好的",
+"boiled":"水煮的","brings":"帶來","broke":"打破了","coming":"來／即將來臨","crows":"烏鴉（複數）","dancing":"跳舞","doing":"做",
+"drinks":"飲料／喝","eggs":"蛋（複數）","felt":"感覺到","getting":"得到／變得","goes":"去","gone":"去了／不見了","hands":"手（複數）",
+"happily":"快樂地","holding":"拿著","jumping":"跳","learned":"學會了","letters":"字母／信（複數）","missed":"想念了／錯過了",
+"monsters":"怪物（複數）","numbers":"數字（複數）","persons":"人（複數）","plants":"植物（複數）","points":"重點／分數","reading":"閱讀",
+"refreshed":"神清氣爽的","seats":"座位（複數）","serves":"服務","shows":"表演／顯示","sleeps":"睡覺","sounds":"聲音（複數）",
+"stairs":"樓梯","starts":"開始","stayed":"停留了","students":"學生（複數）","swimming":"游泳","talked":"談話了","taught":"教了",
+"teaching":"教／教學","thinner":"更瘦的","fatter":"更胖的","taller":"更高的","words":"單字（複數）","working":"工作",
+"writing":"寫／寫作","fluently":"流利地","smoothly":"平順地","slowly":"慢慢地","really":"真的","cried":"哭了","died":"死了",
+"eyes":"眼睛（複數）","given":"給予的","heard":"聽到了","knew":"知道（過去式）","lied":"說謊了","longer":"更長的／更久",
+"shoulders":"肩膀（複數）","stood":"站了","stronger":"更強壯的","tied":"綁住了","tried":"試了","younger":"更年輕的","busily":"忙碌地",
+"angrily":"生氣地","carefully":"小心地","easily":"容易地","heavily":"沉重地／大量地","luckily":"幸運地","quickly":"快速地",
+"alphabet":"字母表","comprehension":"理解","diligent":"勤奮的","fluency":"流暢度","grammar":"文法","homework":"作業",
+"kindergarten":"幼稚園","lesson":"課","phonics":"自然拼讀","phrase":"片語","practice":"練習","sentence":"句子",
+"silent":"安靜的／不發音的","spell":"拼寫","stages":"階段（複數）","understanding":"理解","understand":"了解","episode":"集",
+"review":"複習","repeat":"重複","learn":"學習","teach":"教","speak":"說","talk":"談話","word":"單字","name":"名字",
+"class":"班級／課","desk":"書桌","printer":"印表機","phone":"電話","photo":"照片","idea":"想法","point":"重點／指",
+"present":"禮物／報告／出席的","record":"紀錄／錄音","success":"成功","foundation":"基礎／基金會","poetry":"詩","position":"位置",
+"rhythm":"節奏","treatment":"治療／對待","manipulation":"操控","pua":"精神操控（中文語境用法）","sor":"閱讀科學（Science of Reading）",
+"pa":"音素覺識（Phonemic Awareness）","ep":"集","mr":"先生","mrs":"太太","dr":"醫生／博士","st":"街道","absolutely":"絕對地／當然",
+"accident":"意外","advice":"建議","agony":"痛苦","alive":"活著的","alone":"獨自的","aloud":"出聲地","amazing":"令人驚豔的",
+"attract":"吸引","average":"平均的／一般的","bag":"袋子","beach":"海灘","bear":"熊／忍受","because":"因為","become":"變成",
+"berry":"莓果","better":"更好的","black":"黑色的","blueberry":"藍莓","break":"打破／休息","breakfast":"早餐","brother":"兄弟",
+"brown":"棕色的","calm":"冷靜的","came":"來了","caramel":"焦糖","carsick":"暈車的","caught":"抓住了／搭上了","change":"改變／零錢",
+"chase":"追逐","cheek":"臉頰","chick":"小雞","chicken":"雞／雞肉","clean":"乾淨的／清理","coffee":"咖啡","cold":"冷的／感冒",
+"color":"顏色","come":"來","comfortable":"舒服的","common":"常見的","customer":"顧客","dark":"黑暗的","door":"門",
+"drink":"喝／飲料","face":"臉","farm":"農場","fast":"快的","fear":"害怕","feel":"感覺","feeling":"感覺","finish":"完成",
+"flap":"拍動","flush":"沖水／臉紅","foot":"腳","foreigner":"外國人","giant":"巨人／巨大的","give":"給","glad":"高興的","goal":"目標",
+"good":"好的","grande":"大杯（星巴克尺寸）","grey":"灰色的","half":"一半","head":"頭","high":"高的","hold":"拿著／舉行","hum":"哼唱",
+"hurry":"趕快","inch":"英吋","join":"加入","juicy":"多汁的","kiss":"親吻","kite":"風箏","leave":"離開／留下","long":"長的",
+"lunch":"午餐","macchiato":"瑪奇朵咖啡","made":"製作了","magic":"魔法的／魔術","market":"市場","meeting":"會議","milk":"牛奶",
+"mouse":"老鼠／滑鼠","music":"音樂","necessary":"必要的","new":"新的","next":"下一個","normal":"正常的","nun":"修女","old":"老的／舊的",
+"orange":"橘子／橘色的","ordinary":"普通的","outdoor":"戶外的","outstanding":"傑出的","overcome":"克服","pack":"包裹／打包",
+"parked":"停好車的","pass":"通過","pee":"尿尿","peel":"剝皮","person":"人","piece":"一片／一塊","pig":"豬","ponytail":"馬尾",
+"potato":"馬鈴薯","pretty":"漂亮的／相當","put":"放","rabbit":"兔子","raise":"舉起／養育","rather":"相當／寧可","ready":"準備好的",
+"regular":"規律的／一般的","row":"划船／一排","said":"說了","salt":"鹽","sat":"坐了","sauce":"醬汁","shopping":"購物","site":"地點／網站",
+"sixish":"六點左右","snack":"點心","soft":"柔軟的","soup":"湯","sour":"酸的","spaghetti":"義大利麵","spicy":"辣的",
+"split":"拆開／分開","stay":"停留／保持","strawberry":"草莓","swamped":"忙翻了","swap":"交換","exchange":"交換","decide":"決定",
+"difference":"差別","excuse":"藉口／原諒","exercise":"練習／運動","extraordinary":"非凡的","fantastic":"太棒的","sweater":"毛衣",
+"swim":"游泳","taste":"味道／嚐","tender":"溫柔的／嫩的","through":"穿過／透過","toilet":"馬桶／廁所","tomato":"番茄","touch":"碰觸",
+"traffic":"交通","trip":"旅行","try":"試","unable":"無法","use":"使用","view":"景色／看法","walk":"走路","want":"想要",
+"watch":"看／手錶","watermelon":"西瓜","wear":"穿戴","welcome":"歡迎","white":"白色的","yellow":"黃色的","yogurt":"優格",
+"jeans":"牛仔褲","turn":"轉／輪到","mingdao":"明道（校名）","peppa":"佩佩（佩佩豬）","starbucks":"星巴克","rome":"羅馬","romans":"羅馬人",
+"taiwanese":"台灣的／台灣人","supercalifragilisticexpialidocious":"棒極了（電影《歡樂滿人間》的超長字）","americano":"美式咖啡",
+"fettuccine":"義大利寬麵","mangosteen":"山竹","ass":"驢子；屁股（粗話）","shit":"屎；該死（粗話）","mit":"詞根：送／放出","fer":"詞根：攜帶",
+"cess":"詞根：走、進行","ack":"字尾","ain":"字尾","ish":"字尾","ness":"字尾","sion":"字尾","tion":"字尾","ble":"字尾","ea":"字母組合",
+"ee":"字母組合","oo":"字母組合","oa":"字母組合","oi":"字母組合","oy":"字母組合","ou":"字母組合","ow":"字母組合","ai":"字母組合","ay":"字母組合",
+"ar":"字母組合","er":"字母組合","ch":"字母組合","sh":"字母組合","th":"字母組合","ck":"字母組合","ark":"字母組合","cher":"音節片段","stu":"音節片段",
+"pu":"音節片段","com":"音節片段","ma":"音節片段","ca":"音節片段","vo":"音節片段","du":"音節片段","ci":"音節片段","lar":"音節片段","ter":"音節片段",
+"der":"音節片段","gar":"音節片段","kin":"音節片段","comf":"音節片段","sa":"音標片段","fr":"音標片段","above":"在…上方","absolute":"絕對的",
+"ache":"疼痛","across":"穿過／橫跨","active":"活躍的","actually":"其實","advise":"建議","afraid":"害怕的","against":"反對／靠著",
+"alley":"巷子","allow":"允許","along":"沿著","among":"在…之中","anchor":"錨","another":"另一個","anxious":"焦慮的",
+"apart":"分開的","apply":"申請／應用","area":"地區","arrive":"到達","asleep":"睡著的","away":"離開／不在","baby":"嬰兒",
+"bargain":"便宜貨／討價還價","bathroom":"浴室／廁所","begin":"開始","being":"存在／生物","believe":"相信","below":"在…下方",
+"between":"在…之間","bible":"聖經","blood":"血","bookmark":"書籤","bread":"麵包","breath":"呼吸（名詞）","breathe":"呼吸（動詞）",
+"bull":"公牛","business":"生意","busy":"忙碌的","buy":"買","bye":"再見","cabin":"小木屋／機艙","calendar":"日曆","camera":"相機",
+"capable":"有能力的","captain":"隊長／機長","careful":"小心的","carrot":"胡蘿蔔","ceiling":"天花板","certain":"確定的／某個",
+"character":"角色／性格","chef":"主廚","chemistry":"化學","chocolate":"巧克力","choose":"選擇","chorus":"副歌／合唱",
+"christmas":"聖誕節","climate":"氣候","collect":"收集","comic":"漫畫","company":"公司","complete":"完整的／完成","connect":"連接",
+"conscious":"有意識的","consonant":"子音","continue":"繼續","control":"控制","correct":"正確的","country":"國家",
+"couple":"一對／幾個","cousin":"堂表兄弟姊妹","cover":"蓋子／涵蓋","crazy":"瘋狂的","create":"創造","culture":"文化","cure":"治癒",
+"curtain":"窗簾","cycle":"循環／騎車","damage":"損害","dangerous":"危險的","dead":"死的","debt":"債務","delicious":"美味的",
+"depart":"離開／出發","department":"部門／系所","design":"設計","determine":"決定／確定","diary":"日記","differ":"不同",
+"different":"不同的","difficult":"困難的","disable":"使失效","discover":"發現","doll":"洋娃娃","double":"雙倍的","doubt":"懷疑",
+"dozen":"一打（十二個）","dragon":"龍","drive":"開車","dye":"染料／染色","earth":"地球","echo":"回音","eight":"八",
+"element":"元素／要素","elephant":"大象","enable":"使能夠","enemy":"敵人","engage":"參與／訂婚","engine":"引擎","engineer":"工程師",
+"enough":"足夠的","even":"甚至／平坦的","event":"活動／事件","exact":"確切的","exam":"考試","examine":"檢查","example":"例子",
+"excellent":"優秀的","exit":"出口／離開","expensive":"昂貴的","experience":"經驗／體驗","eye":"眼睛","father":"父親",
+"favorite":"最喜歡的","favourite":"最喜歡的","few":"很少的／幾個","flood":"洪水","flower":"花","fluent":"流利的","foreign":"外國的",
+"forget":"忘記","fountain":"噴泉","friend":"朋友","full":"滿的","general":"一般的／將軍","generous":"慷慨的","ghost":"鬼",
+"gift":"禮物","glory":"榮耀","glove":"手套","government":"政府","great":"很棒的／偉大的","group":"群體","guest":"客人",
+"guide":"嚮導／指南","guitar":"吉他","guy":"傢伙／男生","habit":"習慣","happen":"發生","heart":"心臟／心","heavy":"重的",
+"height":"高度","heir":"繼承人","hello":"你好","his":"他的","holiday":"假期","honey":"蜂蜜／親愛的","honor":"榮譽","horror":"恐怖",
+"hospital":"醫院","hotel":"旅館","house":"房子","however":"然而","human":"人類／人的","idiom":"成語／慣用語","idle":"閒置的",
+"imagine":"想像","impossible":"不可能的","income":"收入","initial":"最初的","instead":"反而／取而代之","intelligent":"聰明的",
+"interesting":"有趣的","interview":"面試／訪談","iron":"鐵／熨斗","jungle":"叢林","lamb":"小羊","language":"語言","laugh":"笑",
+"lazy":"懶惰的","lemon":"檸檬","level":"程度","library":"圖書館","limit":"限制","lion":"獅子","live":"住／活的","lose":"失去／輸",
+"love":"愛","machine":"機器","magazine":"雜誌","manage":"管理／設法","manager":"經理","marriage":"婚姻","medicine":"藥／醫學",
+"melody":"旋律","melon":"瓜","memory":"記憶","message":"訊息","mirror":"鏡子","mistake":"錯誤","modern":"現代的",
+"modest":"謙虛的","moment":"片刻","money":"錢","mother":"母親","mountain":"山","national":"國家的","natural":"自然的",
+"navy":"海軍／深藍色","neighbor":"鄰居","neighbour":"鄰居","nervous":"緊張的","noise":"噪音","none":"沒有一個","notable":"顯著的",
+"nothing":"沒有什麼","notice":"注意到／通知","nowhere":"無處","number":"數字／號碼","obvious":"明顯的","office":"辦公室","off":"離開／關閉",
+"open":"打開／開的","other":"其他的","oven":"烤箱","overnight":"過夜的／一夜之間","oxygen":"氧氣","package":"包裹","palace":"宮殿",
+"parrot":"鸚鵡","pastry":"糕點","patient":"病人／有耐心的","pear":"梨子","perfect":"完美的","perhaps":"也許","piano":"鋼琴",
+"planet":"行星","pleasure":"愉快","poem":"詩","police":"警察","polish":"擦亮","poll":"民調／投票","popular":"受歡迎的",
+"possible":"可能的","possibly":"可能地","power":"力量","prepare":"準備","president":"總統／校長","previous":"先前的",
+"primary":"主要的／小學的","princess":"公主","private":"私人的","probably":"大概","problem":"問題","process":"過程／處理",
+"product":"產品","profit":"利潤","program":"節目／程式","proper":"適當的","prove":"證明","pull":"拉","pupil":"學生／瞳孔",
+"pure":"純的","push":"推","quarter":"四分之一／一刻鐘","radio":"收音機／廣播","reason":"理由","receive":"收到","regret":"後悔",
+"remember":"記得","repair":"修理","reply":"回覆","restaurant":"餐廳","restroom":"洗手間","result":"結果","return":"回來／歸還",
+"roll":"捲／滾","rough":"粗糙的","safety":"安全","salad":"沙拉","salary":"薪水","says":"說（第三人稱）","scene":"場景",
+"scheme":"計畫／陰謀","scholar":"學者","science":"科學","search":"搜尋","season":"季節","second":"第二／秒","secretary":"秘書",
+"seeing":"看見","serious":"嚴肅的／嚴重的","service":"服務","seven":"七","several":"幾個","shadow":"影子","shoe":"鞋子",
+"should":"應該","shoulder":"肩膀","shower":"淋浴","signal":"訊號","similar":"相似的","singer":"歌手","single":"單一的／單身的",
+"smooth":"平滑的","social":"社交的／社會的","solid":"固體的／堅固的","somewhere":"某處","sorrow":"悲傷","soul":"靈魂","special":"特別的",
+"spread":"散播／塗抹","steak":"牛排","stomach":"胃／肚子","story":"故事","straight":"直的／直接","subtle":"細微的","sudden":"突然的",
+"sugar":"糖","suggest":"建議","supply":"供應","suppose":"假設／認為","sure":"確定的","surface":"表面","surprise":"驚喜",
+"sword":"劍","tasty":"美味的","taxi":"計程車","tech":"科技","technique":"技巧","television":"電視","terrible":"糟糕的",
+"them":"他們（受詞）","therefore":"因此","they":"他們","though":"雖然","thought":"想法／想了","thus":"因此","title":"標題／頭銜",
+"topic":"主題","tough":"堅韌的／困難的","toward":"朝向","towards":"朝向","tower":"塔","town":"城鎮","travel":"旅行",
+"treasure":"寶藏","trouble":"麻煩","unique":"獨特的","unit":"單位","upon":"在…之上","usual":"通常的","vacation":"假期",
+"valley":"山谷","valuable":"有價值的","value":"價值","various":"各種的","vegetable":"蔬菜","video":"影片","vision":"視力／願景",
+"visit":"拜訪","war":"戰爭","warm":"溫暖的","wash":"洗","waterfall":"瀑布","weather":"天氣","weight":"重量","whenever":"每當",
+"whether":"是否","who":"誰","whole":"整個的","whom":"誰（受詞）","whose":"誰的","wind":"風","window":"窗戶","woman":"女人",
+"women":"女人（複數）","wonderful":"精彩的","wood":"木頭","work":"工作","world":"世界","worse":"更糟的","worth":"值得","wound":"傷口",
+"wrong":"錯誤的","young":"年輕的","yours":"你的（所有格）","as":"作為／像…一樣","ate":"吃了","car":"車","going":"去／進行中","iced":"冰的",
+"left":"左邊／離開了","like":"喜歡／像","low":"低的","mark":"記號／標記","need":"需要","not":"不","pot":"鍋子","short":"短的／矮的",
+"up":"向上／起來","when":"當…時／什麼時候","where":"在哪裡","model":"模型／模特兒","toll":"通行費","cord":"音節片段","re":"音節片段",
+"pro":"音節片段","news":"新聞","series":"系列","species":"物種","always":"總是","run":"跑","play":"玩／戲劇","show":"表演／顯示",
+"letter":"字母／信","room":"房間","order":"順序／點餐／命令","check":"檢查／帳單","form":"形狀／表格","miss":"想念／錯過","lead":"帶領",
+"bass":"低音／鱸魚","content":"內容／滿足的","refuse":"拒絕","desert":"沙漠／遺棄","invalid":"無效的","get":"得到","got":"得到（過去式）",
+"say":"說","take":"拿／帶","make":"製作","look":"看","find":"找到","tell":"告訴","ask":"問","seem":"似乎","keep":"保持",
+"let":"讓","help":"幫助","start":"開始","might":"可能","hear":"聽見","bring":"帶來","provide":"提供","stand":"站","pay":"付錢",
+"meet":"遇見／開會","set":"設定／一組","follow":"跟隨","stop":"停止","add":"加","spend":"花費／度過","grow":"成長／種植","win":"贏",
+"consider":"考慮","appear":"出現","wait":"等待","serve":"服務","die":"死","send":"送","expect":"期待","build":"建造",
+"cut":"切","reach":"到達／伸手","kill":"殺","remain":"保持／剩下","sell":"賣","require":"需要","report":"報告","offer":"提供",
+"hope":"希望","wish":"希望／祝願","thank":"謝謝","sorry":"抱歉","yes":"是","no":"不","now":"現在","then":"然後","very":"很",
+"just":"只是／剛剛","also":"也","only":"只有","well":"好地／健康的","way":"方法／路","day":"天","man":"男人","thing":"東西／事情",
+"life":"生活／生命","child":"孩子","school":"學校","state":"狀態／州","family":"家庭","student":"學生","hand":"手","part":"部分",
+"place":"地方","case":"情況／案例","week":"星期／週","system":"系統","question":"問題","night":"夜晚","home":"家","water":"水",
+"fact":"事實","lot":"很多","right":"右邊／正確的","study":"學習／研究","book":"書","job":"工作","issue":"議題／問題","side":"邊／側面",
+"kind":"種類；善良的","hour":"小時","game":"遊戲／比賽","line":"線／隊伍","end":"結束／末端","member":"成員","law":"法律","city":"城市",
+"community":"社區","team":"隊伍","kid":"小孩","body":"身體","information":"資訊","parent":"父母","others":"其他人",
+"health":"健康","art":"美術","history":"歷史","party":"派對／政黨","morning":"早晨","research":"研究","girl":"女孩","boy":"男孩",
+"air":"空氣","teacher":"老師","force":"力量／強迫","education":"教育"};
+  Object.keys(extra).forEach(function(k){add(k,extra[k])});
+  var fix={
+"match":"比賽；火柴；相配","spring":"春天；彈簧","tear":"眼淚；撕","fair":"公平的；市集","object":"物體；反對","subject":"主題；科目",
+"light":"光／燈；輕的","close":"關閉；靠近的","right":"右邊；正確的","kind":"種類；善良的","date":"日期；約會","fall":"秋天；落下",
+"call":"打電話；稱呼","present":"禮物／報告／出席的","record":"紀錄／錄音","minute":"分鐘；細微的"};
+  Object.keys(fix).forEach(function(k){PEN_ZH[k]=fix[k]});
+})();
+function penZh(word){
+  var w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(!w)return "";
+  if(PEN_ZH[w])return PEN_ZH[w];
+  if(w.length===1)return "字母 "+w.toUpperCase();
+  var m,base;
+  if((m=w.match(/^(.+?)'s$/))&&PEN_ZH[m[1]])return PEN_ZH[m[1]]+"的";
+  var contr=[[/n't$/,"（否定）"],[/'re$/,"（是）"],[/'ve$/,"（已經）"],[/'ll$/,"（將會）"],[/'d$/,"（會／曾）"],[/'m$/,"（是）"]];
+  for(var i=0;i<contr.length;i++){
+    if(contr[i][0].test(w)){base=w.replace(contr[i][0],"");
+      if(PEN_ZH[base])return PEN_ZH[base]+contr[i][1]}
+  }
+  var rules=[[/ies$/,"y","（複數）"],[/ied$/,"y","（過去式）"],[/es$/,"","（複數）"],[/s$/,"","（複數）"],
+    [/ed$/,"","（過去式）"],[/ed$/,"e","（過去式）"],[/ing$/,"","（進行式）"],[/ing$/,"e","（進行式）"],
+    [/er$/,"","（比較級）"],[/est$/,"","（最高級）"],[/ly$/,"","（副詞）"]];
+  for(var j=0;j<rules.length;j++){
+    if(!rules[j][0].test(w))continue;
+    base=w.replace(rules[j][0],rules[j][1]);
+    var cands=[base];
+    if(base.length>2&&base[base.length-1]===base[base.length-2])cands.push(base.slice(0,-1));
+    for(var k=0;k<cands.length;k++){
+      var z=PEN_ZH[cands[k]];
+      if(z&&!/片段|字母組合|^字尾$/.test(z))return z+rules[j][2];
+    }
+  }
+  return "";
+}
 function penTile(ph,pos){
   var sym=PEN_SYM[ph]||{},exact=pos==="vowel"?sym.vowel:sym[pos],
     file=exact||(pos==="onset"?sym.coda:pos==="coda"?sym.onset:null);
@@ -2613,8 +2810,10 @@ function openPen(word){
       }
     }
   }
+  var zh=penZh(display);
   var h='<div class="pen-head"><div><div class="pen-kicker">🖊️ 點讀筆 · SoR 字卡組合</div>'+
-    '<div class="pen-big">'+esc(display)+"</div></div>"+
+    '<div class="pen-title"><div class="pen-big">'+esc(display)+"</div>"+
+    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":"")+"</div></div>"+
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
   if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
