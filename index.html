@@ -35,49 +35,51 @@ img{max-width:100%}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,24px) 56px}
 /* nav */
 nav{position:sticky;top:0;z-index:50;background:var(--black);color:#fff;border-bottom:4px solid var(--yellow)}
-.nav-in{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:flex;gap:6px;flex-wrap:wrap}
-.nav-in button{flex:1 1 auto;min-width:0;background:transparent;color:#fff;border:2px solid transparent;border-radius:999px;
+.nav-in{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.nav-in button{min-width:0;background:transparent;color:#fff;border:2px solid transparent;border-radius:999px;
   padding:8px 10px;font-weight:700;font-size:16px;min-height:44px;white-space:nowrap}
 .nav-in button.on{background:var(--yellow);color:#111;border-color:var(--yellow)}
 /* hero */
 .hero{background:var(--black);color:#fff;border:3px solid var(--line);border-radius:20px;
-  padding:clamp(20px,5vw,28px);margin:20px 0;box-shadow:var(--shadow)}
+  padding:clamp(18px,4vw,26px);margin:16px 0 14px;box-shadow:var(--shadow)}
 .hero .kicker{color:var(--yellow);font-weight:900;letter-spacing:.12em;font-size:13px}
-.hero h1{margin:6px 0 8px;font-size:clamp(29px,6vw,46px);line-height:1.22;font-weight:900;overflow-wrap:break-word}
+.hero h1{margin:4px 0 6px;font-size:clamp(28px,6vw,42px);line-height:1.22;font-weight:900;overflow-wrap:break-word}
 .hero h1 .y{color:var(--yellow)}
-.hero p{margin:0;color:#e8e8e0;max-width:44em;font-size:16px}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
-.step{background:#1e1e1e;border:2px solid #3a3a3a;border-radius:14px;padding:12px;min-width:0}
-.step b{display:block;color:var(--yellow);font-size:18px;line-height:1.4}
-.step span{font-size:14px;color:#d8d8d0;line-height:1.55;display:block;margin-top:2px}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.stat{background:var(--yellow);color:#111;font-weight:900;border-radius:999px;padding:5px 13px;font-size:14.5px;line-height:1.5}
+.hero p{margin:0;color:#e8e8e0;font-size:16px}
 /* search */
-.searchbar{display:flex;gap:8px;margin:22px 0 6px}
+.searchbar{display:flex;gap:8px;margin:14px 0 6px}
 .searchbar input{flex:1 1 auto;min-width:0;font:inherit;font-size:16px;padding:12px 16px;border:3px solid var(--line);
   border-radius:14px;background:var(--surface);color:var(--ink);min-height:52px}
 .searchbar button{flex:0 0 auto;background:var(--yellow);color:#111;border:3px solid var(--line);border-radius:14px;
   padding:0 18px;font-weight:900}
-h2.sec{font-size:24px;font-weight:900;margin:32px 0 4px;line-height:1.35}
-p.sub{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+h2.sec{font-size:23px;font-weight:900;margin:28px 0 4px;line-height:1.35;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";flex:0 0 auto;width:10px;height:24px;background:var(--yellow);border:2.5px solid var(--line);border-radius:3px}
+p.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
 /* category grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
-.cat{text-align:left;background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:18px;
-  padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-height:150px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cat{text-align:left;background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:4px 4px 0 var(--line);display:flex;flex-direction:column;gap:4px;min-height:122px;min-width:0}
 .cat:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
-.cat .ic{font-size:28px;line-height:1.15}
-.cat b{font-size:20px;font-weight:900;line-height:1.4;overflow-wrap:break-word}
-.cat span{color:var(--muted);font-size:15px;line-height:1.6}
-.cat .n{margin-top:auto;padding-top:6px;font-weight:900;color:var(--ink)}
+.cat .ic{font-size:25px;line-height:1.15}
+.cat b{font-size:17.5px;font-weight:900;line-height:1.4;overflow-wrap:break-word}
+.cat .n{margin-top:auto;padding-top:6px;font-weight:900;color:var(--ink);font-size:14px}
 .cat .n i{font-style:normal;display:inline-block;background:var(--yellow);color:#111;border-radius:6px;padding:1px 8px}
 .cat.core{background:var(--yellow);color:#111}
 .cat.core span{color:#3d3d33}
 /* practice entries */
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
-.prac{text-align:left;background:var(--black);color:#fff;border:3px solid var(--line);border-radius:18px;
-  padding:18px;box-shadow:var(--shadow);min-width:0}
-.prac b{font-size:19px;color:var(--yellow);display:block;line-height:1.4}
-.prac span{font-size:15px;color:#e0e0d8;line-height:1.6;display:block;margin-top:4px}
+.group-label{font-size:16px;font-weight:900;margin:18px 0 10px;color:var(--ink)}
+.group-label:first-child{margin-top:2px}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.prac{text-align:left;background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:4px 4px 0 var(--line);min-width:0;min-height:148px;
+  display:flex;flex-direction:column;gap:3px}
+.prac:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.prac .ic{font-size:25px;line-height:1.15}
+.prac b{font-size:17.5px;font-weight:900;display:block;line-height:1.4;overflow-wrap:break-word}
+.prac .d{font-size:13.5px;color:var(--muted);line-height:1.55;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prac .n{margin-top:auto;padding-top:6px;font-weight:900;font-size:14px}
+.prac .n i{font-style:normal;display:inline-block;background:var(--yellow);color:#111;border-radius:6px;padding:1px 8px}
 /* views */
 .view{display:none;min-width:0}
 .view.on{display:block}
@@ -322,12 +324,15 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-top:2px solid var(--line-soft);
   padding-top:16px;overflow-wrap:break-word}
 /* ===== 學習模式（參考 Speak 介面：淺灰底、白卡、挖空、綠色高亮；主色用黑黃） ===== */
-.sp-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-.sp-start{flex:1 1 260px;background:var(--yellow);color:#111;border:3px solid var(--yellow);border-radius:16px;
+.sp-cta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.sp-saved-btn{background:transparent;color:#fff;border:3px solid #666;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:900;min-height:64px;line-height:1.4}
+.sp-start{background:var(--yellow);color:#111;border:3px solid var(--yellow);border-radius:16px;
   padding:16px 20px;font-size:20px;font-weight:900;min-height:64px;line-height:1.4}
 .sp-start:active{transform:translate(2px,2px)}
 .sp-chips{display:flex;flex-wrap:wrap;gap:8px}
+#homeLearn .sp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .sp-chip{background:#2a2a2a;color:#fff;border:2px solid #444;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14.5px}
+#homeLearn .sp-chip{border-radius:12px;padding:7px 6px;text-align:center;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
 .sp-chip b{color:var(--yellow)}
 .sp-wrap{background:var(--soft);border:3px solid var(--line);border-radius:22px;padding:clamp(14px,3.5vw,22px);margin-top:14px;min-width:0}
 .sp-top{display:flex;align-items:center;gap:12px}
@@ -413,6 +418,11 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
   background:linear-gradient(transparent,var(--bg) 30%)}
 .sp-sticky .sp-btn{width:100%;max-width:none}
 .btn.saved{background:var(--black);color:var(--yellow)}
+@media(max-width:900px) and (min-width:641px){
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nav-in{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 /* 手機版面 */
 @media(max-width:640px){
   body{font-size:16px}
@@ -420,14 +430,27 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
   nav{position:static}
   .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px}
   .nav-in button{font-size:14.5px;padding:7px 2px;min-height:42px}
-  .hero{margin:16px 0;border-radius:18px}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-  .step{padding:10px 11px}
-  .step b{font-size:16.5px}
-  .step span{font-size:13.5px}
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .cat{min-height:0;padding:16px}
-  .cat b{font-size:19px}
+  .hero{margin:12px 0;border-radius:18px;padding:18px 16px}
+  .hero h1{font-size:29px}
+  .hero p{font-size:15px}
+  .sp-cta{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;margin-top:14px}
+  .sp-start{font-size:17.5px;padding:13px 10px;min-height:58px}
+  .sp-saved-btn{font-size:15px;padding:13px 8px;min-height:58px}
+  #homeLearn .sp-chip{font-size:13px;padding:6px 3px}
+  h2.sec{font-size:21px;margin:24px 0 4px}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .prac{min-height:136px;padding:12px;box-shadow:3px 3px 0 var(--line)}
+  .prac .ic{font-size:23px}
+  .prac b{font-size:16.5px}
+  .prac .d{font-size:13px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cat{min-height:108px;padding:12px;box-shadow:3px 3px 0 var(--line)}
+  .cat .ic{font-size:23px}
+  .cat b{font-size:16.5px}
+  .sp-statgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .sp-statgrid .sp-stat:last-child{grid-column:span 2}
+  .sp-stat{padding:13px 14px}
+  .sp-stat .n{font-size:27px}
   .lessons{grid-template-columns:minmax(0,1fr)}
   .lesson{padding:15px 16px}
   .stage{border-radius:18px}
@@ -458,7 +481,6 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
 @media(max-width:380px){
   .p44-actions button{font-size:13px;padding:6px 2px}
   .p44-sym figcaption{font-size:11.5px}
-  .stat{font-size:13.5px;padding:4px 11px}
 }
 
 /* ===== 學習模式手機一屏：題目頁固定 100dvh，進度／題目／中文／按鈕／繼續鈕不滑動全看見 ===== */
@@ -555,14 +577,7 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
   <div class="hero">
     <div class="kicker">四個系列 · 一個練習場</div>
     <h1>拆開單字，<span class="y">自己唸出來</span></h1>
-    <p>系列一「英语小贝老师」＋系列二「SoR 腦科學英文教室」＋系列三「星想事成的英语学姐」（字母組合／單詞家族）＋系列四「Lisa Moon」（字根詞塊），依類別整理成學習卡與互動練習。核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
-    <div class="steps">
-      <div class="step"><b>1 找母音</b><span>a e i o u（有時 y），幾個母音音大概就幾個音節</span></div>
-      <div class="step"><b>2 切音節</b><span>子音通常跟後面的母音走：tea-cher，不是 teach-er</span></div>
-      <div class="step"><b>3 判長短音</b><span>cake 唸長音、cat 唸短音；沒重音的母音弱化成 /ə/</span></div>
-      <div class="step"><b>4 找重音</b><span>重音音節大聲拉長，其他輕輕帶過</span></div>
-    </div>
-    <div class="stats" id="stats"></div>
+    <p>核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
     <div id="homeLearn"></div>
   </div>
 
@@ -572,15 +587,15 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:44px;border-
   </div>
   <div id="results"></div>
 
-  <h2 class="sec">互動練習</h2>
+  <h2 class="sec">練習入口</h2>
   <p class="sub">可以反覆練，練到熟為止。進度只存在這台裝置的瀏覽器裡，換裝置不會同步。</p>
-  <div class="pgrid" id="pracGrid"></div>
+  <div id="pracGrid"></div>
+
+  <h2 class="sec">學習卡類別</h2>
+  <p class="sub">點進去看學習卡：重點、例句（可按 🔊 聽發音）、原影片連結。🖊️ 點任一英文單字開啟點讀筆，看 SoR 注音符號組合輔助發音。</p>
+  <div class="grid" id="catGrid"></div>
 
   <div id="homeStats"></div>
-
-  <h2 class="sec">學習類別</h2>
-  <p class="sub">點進去看學習卡：重點、例句（可按 🔊 聽發音）、原影片連結。🖊️ 點任一英文單字開啟點讀筆，看 SoR 注音符號組合輔助發音。之後新增的系列也會加在這裡。</p>
-  <div class="grid" id="catGrid"></div>
 
   <footer>內容來源：系列一 Facebook 創作者「英语小贝老师」影片筆記（補充篇依影片標題整理、無逐支連結）；系列二 YouTube「SoR 腦科學英文教室」全影片筆記（講座無字幕，依標題與 SoR 理論整理）。標「依標題整理」的主題，實際講法請點原影片確認。系列三「星想事成的英语学姐」（Facebook，306 支 Reel 去重約 196 個標題，依標題整理、未逐支觀看，例句為一般英文知識補充）：<a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">原連結</a>；其中兒童啟蒙／兒歌／宣傳約 69 支與非教學約 3% 僅在類別頁尾索引，不做學習卡。系列四「Lisa Moon」（Facebook，21 支 Reels 全部為字根詞塊教學，依標題整理、未逐支觀看）：<a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">facebook.com/Lisa.moon.dance</a>；標題疑誤字已在卡片以 ⚠️ 標註。「SoR 44音發音牌卡」符號圖引自公開網頁「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」與「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」（formosa-life.vercel.app），系統為蕭文乾博士臺灣雙語注音符號／SoR 美語，經作者同意非營利使用；44 音真人單音音檔剪輯自臺灣雙母語研究學會 YouTube「英語44音線上課程」：<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a>。學習進度（學習模式 XP／連續天數、收藏句、閃卡、44音牌卡、字母組合、字根詞塊、14 天計畫、EP 完成標記）只存這台裝置的瀏覽器 localStorage；跟讀辨識由瀏覽器提供，語音可能依瀏覽器政策傳送處理，本站不儲存錄音，不登入、不收集個資，換裝置或清除瀏覽資料後不會同步保留。</footer>
 </section>
@@ -1742,32 +1757,33 @@ document.addEventListener("click",function(e){
 
 /* ============ 首頁 ============ */
 function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:LESSONS.filter(function(l){return l[0]===id}).length}
-$("#stats").innerHTML=
-  '<span class="stat">'+CATEGORIES.length+' 個類別</span>'+
-  '<span class="stat">'+LESSONS.length+' 張學習卡</span>'+
-  '<span class="stat">拆字題庫 '+SPLIT_WORDS.length+' 字</span>'+
-  '<span class="stat">測驗 '+QUIZ.length+' 題</span>'+
-  '<span class="stat">SoR 44音牌卡</span>'+
-  '<span class="stat">字母組合 '+COMBOS.length+' 組</span>'+
-  '<span class="stat">字根詞塊 '+ROOTS.length+' 組</span>'+
-  '<span class="stat">EP01–EP60</span>';
-$("#pracGrid").innerHTML=[
-  ["learn","⚡ 學習模式（每日課程）","一輪 10 題混合練習：跟讀說出來、拆字、44 音、選擇題，結算 XP 與連續天數。"],
-  ["saved","🔖 已儲存的句子","收藏的例句集中複習：聽發音、開始跟讀複習。"],
-  ["split","✂️ 拆字練習","選出正確音節拆法，答完唸給你聽。核心練習，反覆練到反射。"],
-  ["cards44","🎴 SoR 44音發音牌卡","44 音＋組合音 6 張真實注音符號牌卡：點符號聽真人示範單音，翻面練習、聽音選卡，標還不熟優先重複。"],
-  ["cat:combo","🔡 字母組合家族","學姐系列全部字母組合：看組合想發音、點同家族單字聽音，標還不熟優先複習。"],
-  ["cat:family","🌳 單詞家族","詞根、字尾、短語一次記一串：例句可收藏、跟讀，也會出現在每日課程。"],
-  ["cat:roots","🌱 字根詞塊","Lisa Moon 21 個字根：mit 送、port 搬運、aud 聽…一字根帶一串衍生字，點字開點讀筆。"],
-  ["flash","🃏 閃卡複習","翻卡對答案，標「還不熟」的優先重複出現，進度自動保存。"],
-  ["quiz","📝 選擇題測驗","to/for、go home、either/neither…即時解說＋計分。"],
-  ["plan","📅 每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾保存。"]
-].map(function(p){var attr=p[0].indexOf("cat:")===0?'data-cat="'+p[0].slice(4)+'"':'data-go="'+p[0]+'"';return '<button type="button" class="prac" '+attr+'><b>'+p[1]+"</b><span>"+p[2]+"</span></button>"}).join("");
-$("#catGrid").innerHTML=CATEGORIES.map(function(c){
+var PRAC_GROUPS=[
+  ["發音與拆字",[
+    ["cards44","🎴","SoR 44音發音牌卡","點符號聽真人示範單音，翻面練習、聽音選卡。",PHONEMES.length+" 張牌卡"],
+    ["split","✂️","拆字練習","選出正確音節拆法，答完唸給你聽。",SPLIT_WORDS.length+" 字題庫"],
+    ["cat:combo","🔡","字母組合家族","看組合想發音，點同家族單字聽音。",COMBOS.length+" 組組合"],
+    ["cat:roots","🌱","字根詞塊","一字根帶一串衍生字，點字開點讀筆。",ROOTS.length+" 個字根"]
+  ]],
+  ["複習與測驗",[
+    ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
+    ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",LESSONS.length+" 張學習卡"],
+    ["quiz","📝","選擇題測驗","to/for、go home、either/neither…即時解說。",QUIZ.length+" 題"],
+    ["plan","📅","每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾。","14 天"]
+  ]]
+];
+$("#pracGrid").innerHTML=PRAC_GROUPS.map(function(g){
+  return '<h3 class="group-label">'+g[0]+'</h3><div class="pgrid">'+g[1].map(function(p){
+    var attr=p[0].indexOf("cat:")===0?'data-cat="'+p[0].slice(4)+'"':'data-go="'+p[0]+'"';
+    return '<button type="button" class="prac" '+attr+'><span class="ic">'+p[1]+'</span><b>'+p[2]+
+      '</b><span class="d">'+p[3]+'</span><span class="n"><i>'+p[4]+'</i></span></button>';
+  }).join("")+"</div>";
+}).join("");
+$("#catGrid").innerHTML=CATEGORIES.filter(function(c){
+  return ["cards44","combo","family","roots"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
+}).map(function(c){
   return '<button type="button" class="cat'+(c.core?" core":"")+'" data-cat="'+c.id+'">'+
     '<span class="ic">'+c.icon+"</span><b>"+esc(c.name)+(c.core?' <span class="tag">核心</span>':"")+"</b>"+
-    "<span>"+esc(c.desc)+"</span>"+
-    '<span class="n"><i>'+catCount(c.id)+(c.id==="ep"?" 支影片":c.id==="cards44"?" 張牌卡":c.id==="combo"?" 組組合":c.id==="roots"?" 個字根":" 張學習卡")+"</i></span></button>";
+    '<span class="n"><i>'+catCount(c.id)+(c.id==="ep"?" 支影片":" 張學習卡")+"</i></span></button>";
 }).join("");
 
 /* ============ 學習卡 ============ */
@@ -2553,12 +2569,12 @@ function renderHomeLearn(){
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0},v=vocabCounts();
   var savedN=Object.keys(savedMap()).length;
   $("#homeLearn").innerHTML='<div class="sp-cta"><button type="button" class="sp-start" id="homeStartLearn">⚡ 開始今日學習（10 題）</button>'+
-    '<button type="button" class="btn" data-go="saved" style="background:transparent;color:#fff;border-color:#666">🔖 已儲存的句子（'+savedN+'）</button></div>'+
-    '<div class="sp-chips" style="margin-top:12px"><span class="sp-chip">🔥 連續學習 <b>'+streakOf(st)+' 天</b></span>'+
-    '<span class="sp-chip">累計 <b>'+st.xp+' XP</b></span><span class="sp-chip">今日已說 <b>'+today.spoken+' 句</b></span>'+
-    '<span class="sp-chip">今日 <b>'+Math.round(today.sec/60)+' 分鐘</b></span></div>';
+    '<button type="button" class="sp-saved-btn" data-go="saved">🔖 收藏句（'+savedN+'）</button></div>'+
+    '<div class="sp-chips" style="margin-top:12px"><span class="sp-chip">🔥 連續<b>'+streakOf(st)+' 天</b></span>'+
+    '<span class="sp-chip">累計<b>'+st.xp+' XP</b></span><span class="sp-chip">今日已說<b>'+today.spoken+' 句</b></span>'+
+    '<span class="sp-chip">今日學習<b>'+Math.round(today.sec/60)+' 分鐘</b></span></div>';
   $("#homeStartLearn").addEventListener("click",function(){go("learn");startLearn("daily")});
-  $("#homeStats").innerHTML='<h2 class="sec">學習統計</h2><p class="sub">累計成績存在這台裝置的瀏覽器，跨日累計連續學習天數。</p>'+
+  $("#homeStats").innerHTML='<h2 class="sec">學習統計</h2><p class="sub">累計成績存在這台裝置的瀏覽器。</p>'+
     '<div class="sp-statgrid">'+
     '<div class="sp-stat"><div class="n">'+st.spoken+'</div><div class="t">💬 已說的句子（累計）</div></div>'+
     '<div class="sp-stat"><div class="n">'+Math.round(st.sec/60)+' 分鐘</div><div class="t">🕐 學習時間（累計）</div></div>'+
