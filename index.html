@@ -1405,6 +1405,83 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   #view-learn .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt img.tall{
     max-width:88%;max-height:92%}
 }
+
+/* ===== 等級系統：等級徽章＋稱號＋經驗進度條（首頁／測驗／學習模式／結算） ===== */
+.lv-card{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid var(--line);
+  border-radius:18px;padding:12px 16px;background:var(--soft);color:var(--ink);min-width:0}
+.lv-card.dark{background:#2a2a2a;border-color:#555;color:#fff}
+.lv-badge{flex:0 0 auto;width:74px;height:74px;border-radius:50%;background:var(--yellow);color:#111;
+  border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  line-height:1.15;box-shadow:3px 3px 0 var(--line)}
+.lv-card.dark .lv-badge{border-color:#111;box-shadow:3px 3px 0 #000}
+.lv-badge .lv-icon{font-size:24px;line-height:1.1}
+.lv-badge b{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:17px;font-weight:900}
+.lv-main{flex:1 1 auto;min-width:0}
+.lv-top{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between}
+.lv-top b{font-size:clamp(18px,2.4vw,23px);font-weight:900;line-height:1.35}
+.lv-top span{font-weight:800;color:var(--muted);font-size:14.5px;white-space:nowrap}
+.lv-card.dark .lv-top span{color:#d8d8cc}
+.lv-bar{height:16px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;
+  background:var(--surface);margin:7px 0 5px}
+.lv-card.dark .lv-bar{border-color:#111;background:#444}
+.lv-bar i{display:block;height:100%;background:var(--yellow);min-width:0;transition:width .45s}
+.lv-sub{font-size:14px;font-weight:700;color:var(--muted);line-height:1.5}
+.lv-card.dark .lv-sub{color:#d8d8cc}
+#homeLearn .lv-card{margin-top:16px}
+.sp-card .lv-card{max-width:760px;margin:16px auto 0}
+.quiz-result .lv-card,#splitStage .lv-card,#flashStage .lv-card{
+  width:min(760px,100%);margin:14px auto 0}
+.xp-gain{display:inline-block;background:var(--yellow);color:#111;border:2px solid var(--line);
+  border-radius:999px;padding:0 10px;font-weight:900;white-space:nowrap;line-height:1.55}
+/* 升級提示：浮在底部導覽上方，點一下關閉 */
+.lv-toast{position:fixed;left:50%;transform:translateX(-50%);z-index:300;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(560px,calc(100% - 28px));display:flex;align-items:center;gap:14px;
+  background:var(--black);color:#fff;border:3px solid var(--yellow);border-radius:18px;
+  padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;
+  animation:lvPop .35s ease-out}
+.lv-toast .lv-toast-icon{flex:0 0 auto;font-size:38px;line-height:1}
+.lv-toast b{display:block;font-size:19px;line-height:1.4;color:var(--yellow)}
+.lv-toast span{display:block;font-size:14.5px;font-weight:700;color:#e8e8e0;line-height:1.5}
+@keyframes lvPop{from{opacity:0;transform:translate(-50%,16px) scale(.96)}
+  to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.lv-toast{animation:none}.lv-bar i{transition:none}}
+/* ===== 測驗起始畫面：選題數（10/20/30/50/全部）＋題庫來源＋等級 ===== */
+.quiz-start{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+  justify-content:center;gap:clamp(8px,1.8dvh,16px);width:100%}
+.quiz-start .bigword{margin:0}
+.quiz-start .prompt{margin:0}
+.quiz-src{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.quiz-src span{background:var(--yellow-soft);border:2px solid var(--line);border-radius:999px;
+  padding:2px 12px;font-weight:800;font-size:13.5px;line-height:1.6}
+.quiz-count-label{text-align:center;font-weight:900;font-size:clamp(16px,2.4dvh,20px)}
+.quiz-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.4vw,12px);
+  width:min(1180px,100%);margin:0 auto}
+.quiz-counts button{background:var(--surface);color:var(--ink);border:3px solid var(--line);
+  border-radius:16px;padding:clamp(8px,1.8dvh,16px) 4px;font-weight:900;line-height:1.3;min-width:0;
+  font-size:clamp(17px,min(2.4vw,3.4dvh),26px)}
+.quiz-counts button small{display:block;font-size:.58em;font-weight:800;color:var(--muted)}
+.quiz-counts button.on{background:var(--yellow);color:#111;box-shadow:3px 3px 0 var(--line)}
+.quiz-counts button.on small{color:#3d3d33}
+.quiz-start .lv-card{width:min(1180px,100%);margin:0 auto}
+.quiz-start-btn{width:min(1180px,100%);margin:0 auto}
+.quiz-result{width:100%}
+.quiz-result .mt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+/* 起始畫面填滿一屏：題數鈕吃掉剩餘高度、字跟著放大，不留大片空白 */
+.quiz-start .bigword{font-size:clamp(36px,min(6vw,8dvh),72px)}
+.quiz-start .prompt{font-size:clamp(15.5px,2.6dvh,21px);line-height:1.6}
+.quiz-counts{flex:1 1 auto;min-height:0;grid-auto-rows:1fr}
+.quiz-counts button{min-height:clamp(64px,12dvh,130px)}
+.quiz-start .lv-badge{width:clamp(68px,11dvh,92px);height:clamp(68px,11dvh,92px)}
+.quiz-start-btn{min-height:clamp(56px,9dvh,88px);font-size:clamp(18px,min(2.4vw,3.6dvh),27px)}
+@media(max-width:640px){
+  .lv-badge{width:62px;height:62px}
+  .lv-badge .lv-icon{font-size:20px}
+  .lv-badge b{font-size:15px}
+  .lv-card{gap:10px;padding:10px 12px}
+  .quiz-counts button{font-size:17px;border-radius:13px}
+  .quiz-src span{font-size:12.5px;padding:1px 9px}
+}
 </style>
 </head>
 <body>
@@ -1461,14 +1538,14 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 <!-- 拆字練習 -->
 <section class="view" id="view-split">
   <h2>拆字練習</h2>
-  <p class="lede">看單字，選出正確的音節拆法。答完會顯示正確拆法、音標與中文，並唸給你聽。含不發音字母與長單字，一輪隨機抽題，可反覆練。</p>
+  <p class="lede">看單字，選出正確的音節拆法。答完會顯示正確拆法、音標與中文，並唸給你聽。含不發音字母與長單字，一輪隨機抽題，可反覆練；答對 +10 XP、答錯 +2 XP，累積升級。</p>
   <div class="stage" id="splitStage"></div>
 </section>
 
 <!-- 閃卡 -->
 <section class="view" id="view-flash">
   <h2>閃卡複習</h2>
-  <p class="lede">正面先自己唸、想意思，點卡片翻面對答案。標「還不熟」的會優先重複出現；進度存在這台裝置，下次打開接續。</p>
+  <p class="lede">正面先自己唸、想意思，點卡片翻面對答案。標「還不熟」的會優先重複出現；標「記住了」+5 XP、「還不熟」+2 XP，累積升級；進度存在這台裝置，下次打開接續。</p>
   <label style="font-weight:800">卡片範圍：
     <select id="flashCat"></select>
   </label>
@@ -1478,7 +1555,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 <!-- 測驗 -->
 <section class="view" id="view-quiz">
   <h2>選擇題測驗</h2>
-  <p class="lede">從筆記主題出題：to/for、go home、either/neither、日常回應……即時看對錯與解說，計分可重來。</p>
+  <p class="lede">題庫由全站材料生成：學習卡例句、單詞、字母組合、字根、44音拼法、拆字與易錯點，開始前先選題數；即時看對錯與解說，答對 +10 XP、答錯 +2 XP，累積升級。</p>
   <div class="stage" id="quizStage"></div>
 </section>
 
@@ -2090,6 +2167,340 @@ var PLAN = [
 /* EP 清單: [EP, 字典頁碼, 時長, 連結]（由筆記檔自動匯入） */
 var EP_LIST = [["EP01", "p.256", "26:59", "https://www.youtube.com/watch?v=ZkDTLcRL3wk"], ["EP02", "p.258-259", "38:48", "https://www.youtube.com/watch?v=XA3jdh-1IXs"], ["EP03", "p.264-265", "35:56", "https://www.youtube.com/watch?v=jAw_tfnxV0A"], ["EP04", "p.270-271", "29:46", "https://www.youtube.com/watch?v=utlYfNEYACo"], ["EP05", "p.272-273", "33:07", "https://www.youtube.com/watch?v=1YRmPkFsIHk"], ["EP06", "p.278-279", "36:25", "https://www.youtube.com/watch?v=0hd4y95fBCU"], ["EP07", "p.280-281", "38:38", "https://www.youtube.com/watch?v=1iy0XkWNAFo"], ["EP08", "p.282-283", "37:28", "https://www.youtube.com/watch?v=ukXfroOmp3U"], ["EP09", "p.284-285", "36:24", "https://www.youtube.com/watch?v=JEsbcPjgYu4"], ["EP10", "p.286-287", "36:42", "https://www.youtube.com/watch?v=vS2CWbzgFqA"], ["EP11", "p.290-291", "36:13", "https://www.youtube.com/watch?v=ThcHHfbLhJU"], ["EP12", "p.292-293", "37:52", "https://www.youtube.com/watch?v=Aah1kCD3BWs"], ["EP13", "p.296-297", "37:42", "https://www.youtube.com/watch?v=0TttZb_8B30"], ["EP14", "p.300-301", "38:39", "https://www.youtube.com/watch?v=DR7kmhc3jqA"], ["EP15", "p.306-307", "36:53", "https://www.youtube.com/watch?v=AlsI6fBkIJk"], ["EP16", "p.308-309", "35:48", "https://www.youtube.com/watch?v=mj5iqTSdNj4"], ["EP17", "p.310-311", "37:47", "https://www.youtube.com/watch?v=MSzDlRTwkvY"], ["EP18", "p.314-315", "34:14", "https://www.youtube.com/watch?v=CBkZbh-jLMM"], ["EP19", "p.318-319", "35:13", "https://www.youtube.com/watch?v=-gI_faYw_2k"], ["EP20", "p.322-323", "39:05", "https://www.youtube.com/watch?v=vfpKQzT_vEU"], ["EP21", "p.326-327", "37:44", "https://www.youtube.com/watch?v=pT6yxSSPq5I"], ["EP22", "p.328-329", "38:32", "https://www.youtube.com/watch?v=wFJk3sZ5SOw"], ["EP23", "p.330-331", "37:26", "https://www.youtube.com/watch?v=24oXFne26vE"], ["EP24", "p.332-333", "37:04", "https://www.youtube.com/watch?v=bp6B6bZ0gjw"], ["EP25", "p.334-335", "36:08", "https://www.youtube.com/watch?v=Smfs2lV41Fs"], ["EP26", "p.336-337", "37:49", "https://www.youtube.com/watch?v=hmTZUQ-ljXQ"], ["EP27", "p.340-341", "35:55", "https://www.youtube.com/watch?v=X-lyraD0ouQ"], ["EP28", "p.344-345", "36:33", "https://www.youtube.com/watch?v=LueUY6ciDn4"], ["EP29", "p.346-347", "36:51", "https://www.youtube.com/watch?v=hEYJ2Y2Z2U0"], ["EP30", "p.350-351", "34:44", "https://www.youtube.com/watch?v=EeSqShtfV2g"], ["EP31", "p.352-353", "36:21", "https://www.youtube.com/watch?v=h69hi8MTQn0"], ["EP32", "p.354-355", "36:09", "https://www.youtube.com/watch?v=8NJaRhwAfVc"], ["EP33", "p.356", "33:45", "https://www.youtube.com/watch?v=I8Meft4kclI"], ["EP34", "p.358-359", "25:00", "https://www.youtube.com/watch?v=ddrDriZ5xxE"], ["EP35", "p.360-361", "35:25", "https://www.youtube.com/watch?v=ZHbKhIj7c4c"], ["EP36", "p.362-363", "33:20", "https://www.youtube.com/watch?v=a-aLk1EmS4Q"], ["EP37", "p.364-365", "35:45", "https://www.youtube.com/watch?v=hf5TOLhQJRc"], ["EP38", "p.366-367", "35:55", "https://www.youtube.com/watch?v=xAIitxHpEyA"], ["EP39", "p.368-369", "35:48", "https://www.youtube.com/watch?v=aWd1XGKWJAo"], ["EP40", "p.374-375", "35:27", "https://www.youtube.com/watch?v=2tGPZXS2JXc"], ["EP41", "p.380-381", "35:38", "https://www.youtube.com/watch?v=LXuE6vhdB1I"], ["EP42", "p.382-383", "35:23", "https://www.youtube.com/watch?v=15gaqO-SwIc"], ["EP43", "p.384-385", "36:08", "https://www.youtube.com/watch?v=YdeVUKfyuXA"], ["EP44", "p.388-389", "36:12", "https://www.youtube.com/watch?v=D52n3EjCMrM"], ["EP45", "p.392-393", "35:25", "https://www.youtube.com/watch?v=aOLJ2wyWlkE"], ["EP46", "p.394-395", "35:05", "https://www.youtube.com/watch?v=hlDAYnQOf5g"], ["EP47", "p.398-399", "35:28", "https://www.youtube.com/watch?v=oZrEMMD_emA"], ["EP48", "p.402-403", "35:04", "https://www.youtube.com/watch?v=O2hMyukoHBw"], ["EP49", "p.404-405", "35:42", "https://www.youtube.com/watch?v=xd8Q5NBCdLc"], ["EP50", "p.406-407", "35:39", "https://www.youtube.com/watch?v=ipNqTr2sbKw"], ["EP51", "p.408-409", "36:55", "https://www.youtube.com/watch?v=OW84y5FNwBI"], ["EP52", "p.410", "33:30", "https://www.youtube.com/watch?v=h9mma_dEBO8"], ["EP53", "p.412-413", "36:38", "https://www.youtube.com/watch?v=V-Ivr2Sg9bI"], ["EP54", "p.414-415", "35:25", "https://www.youtube.com/watch?v=TBMgtFKZb5A"], ["EP55", "p.416-417", "34:16", "https://www.youtube.com/watch?v=9XkxCr37EOw"], ["EP56", "p.418-419", "36:27", "https://www.youtube.com/watch?v=p8td9U7ujxs"], ["EP57", "p.420-423", "35:46", "https://www.youtube.com/watch?v=dF7-dazyud8"], ["EP58", "p.424-425", "36:13", "https://www.youtube.com/watch?v=umfF2agpDvY"], ["EP59", "p.426-427", "35:18", "https://www.youtube.com/watch?v=yHcQbgR7-Uk"], ["EP60", "p.428-429", "36:22", "https://www.youtube.com/watch?v=KJ5lA4L2Ik8"]];
 
+/* ===== 測驗題庫擴增：用全站既有材料生成（學習卡例句、單詞、字母組合、
+   字根、44音拼法範例、拆字詞表、14天計畫＋原易錯點題），有多少擴多少。
+   每題附解說；干擾選項排除「也可能正確」者（同義中文、含相同組合／字根、
+   同拼法同音等）；同一輪不重複出題，短輪次同一個字只出現一次。 ===== */
+var quizPoolCache=null;
+function qZhOverlap(a,b){
+  a=String(a).replace(/[\s／/、，；：（）()「」]/g,"");
+  b=String(b).replace(/[\s／/、，；：（）()「」]/g,"");
+  return !!a&&!!b&&(a.indexOf(b)>-1||b.indexOf(a)>-1);
+}
+function qDistract(cands,n,textOf,accept){
+  var out=[],seen={},tries=0;
+  function tryItem(v){
+    var t=textOf(v);
+    if(seen[t])return;
+    if(accept&&!accept(v,t))return;
+    seen[t]=1;out.push(v);
+  }
+  while(out.length<n&&tries<cands.length*4+40){
+    tries++;tryItem(cands[Math.floor(Math.random()*cands.length)]);
+  }
+  for(var i=0;i<cands.length&&out.length<n;i++)tryItem(cands[i]);
+  return out;
+}
+function qOpts(correct,distractTexts){
+  return shuffle([{t:correct,ok:true}].concat(distractTexts.map(function(t){return {t:t,ok:false}})));
+}
+function quizPool(){
+  if(quizPoolCache)return quizPoolCache;
+  var pool=[];
+  function add(src,key,make){pool.push({src:src,key:key,make:make})}
+  var catName={};CATEGORIES.forEach(function(c){catName[c.id]=c.name});
+  /* 原易錯點題 */
+  QUIZ.forEach(function(item,i){
+    add("易錯點","hand:"+i,function(){
+      return {q:item[0],opts:qOpts(item[1][item[2]],
+        item[1].filter(function(_,j){return j!==item[2]})),
+        explain:item[3],src:"易錯點"};
+    });
+  });
+  /* 學習卡例句：英→中、中→英（干擾優先同類別） */
+  LESSONS.forEach(function(l,i){
+    var sameCat=LESSONS.filter(function(x){return x[0]===l[0]&&x!==l});
+    var explain="「"+l[1]+"」："+l[2];
+    add("學習卡例句","lesson:"+i,function(){
+      var ds=qDistract(sameCat.length>=6?sameCat:LESSONS,3,
+        function(x){return x[4]},
+        function(x,t){return x!==l&&!qZhOverlap(t,l[4])});
+      return {q:"這句是什麼意思？「"+l[3]+"」",
+        opts:qOpts(l[4],ds.map(function(x){return x[4]})),
+        explain:explain,src:"學習卡 · "+(catName[l[0]]||"")};
+    });
+    add("學習卡例句","lesson:"+i,function(){
+      var ds=qDistract(sameCat.length>=6?sameCat:LESSONS,3,
+        function(x){return x[3]},
+        function(x,t){return x!==l&&t!==l[3]&&!qZhOverlap(x[4],l[4])});
+      return {q:"「"+l[4]+"」的英文是？",
+        opts:qOpts(l[3],ds.map(function(x){return x[3]})),
+        explain:explain,src:"學習卡 · "+(catName[l[0]]||"")};
+    });
+  });
+  /* 單詞池：字母組合＋字根＋44音範例＋拆字詞表，不重複單字 */
+  var vocabMap={},vocab=[];
+  function vocabAdd(w,zh,note){
+    var k=w.toLowerCase(),e=vocabMap[k];
+    if(!e){e={w:w,zhs:[],note:note};vocabMap[k]=e;vocab.push(e)}
+    if(e.zhs.indexOf(zh)<0)e.zhs.push(zh);
+  }
+  COMBOS.forEach(function(c){c[3].forEach(function(w){
+    vocabAdd(w[0],w[1],"「"+c[0]+"」字母組合家族（"+c[1]+"）："+c[2]);
+  })});
+  ROOTS.forEach(function(r){r[3].forEach(function(w){
+    vocabAdd(w[0],w[1],"字根 "+r[0]+"＝"+r[1]+"。"+r[2]);
+  })});
+  Object.keys(P44_EXAMPLES).forEach(function(ipa){
+    P44_EXAMPLES[ipa].forEach(function(w){
+      vocabAdd(w[1],w[2],"拼法 "+w[0]+" 在 "+w[1]+" 裡唸 /"+ipa+"/。");
+    });
+  });
+  SPLIT_WORDS.forEach(function(w){
+    vocabAdd(w[0],w[5],"拆法 "+w[1]+"，唸 "+w[4]+"。"+w[6]);
+  });
+  vocab.forEach(function(e){
+    var zhs=e.zhs.slice().sort(function(a,b){return b.length-a.length}),kept=[];
+    zhs.forEach(function(z){
+      if(!kept.some(function(k){return k.indexOf(z)>-1}))kept.push(z);
+    });
+    e.zh=kept.join("／");
+  });
+  var zhCount={};
+  vocab.forEach(function(e){zhCount[e.zh]=(zhCount[e.zh]||0)+1});
+  vocab.forEach(function(e){
+    var explain=e.w+"＝"+e.zh+"。"+e.note;
+    add("單詞","word:"+e.w.toLowerCase(),function(){
+      /* 干擾中文挑長度相近的，不讓人靠長度猜 */
+      var near=vocab.filter(function(x){
+        return Math.abs(x.zh.length-e.zh.length)<=2});
+      var ds=qDistract(near.length>=12?near:vocab,3,function(x){return x.zh},
+        function(x,t){return x!==e&&!qZhOverlap(t,e.zh)});
+      return {q:"「"+e.w+"」是什麼意思？",
+        opts:qOpts(e.zh,ds.map(function(x){return x.zh})),
+        explain:explain,src:"單詞"};
+    });
+    /* 中文意思與別的單字完全相同者（如熱＝hot／heat）不出中→英，
+       避免同輪出現題幹相同、答案不同的矛盾題 */
+    if(zhCount[e.zh]>1)return;
+    add("單詞","word:"+e.w.toLowerCase(),function(){
+      /* 干擾單字挑長度相近的，不讓人靠長度猜 */
+      var near=vocab.filter(function(x){
+        return Math.abs(x.w.length-e.w.length)<=3});
+      var ds=qDistract(near.length>=12?near:vocab,3,function(x){return x.w},
+        function(x){return x!==e&&!qZhOverlap(x.zh,e.zh)});
+      return {q:"「"+e.zh+"」的英文是？",
+        opts:qOpts(e.w,ds.map(function(x){return x.w})),
+        explain:explain,src:"單詞"};
+    });
+  });
+  /* 字母組合：組合→發音、組合→家族單字、單字→所屬組合 */
+  var comboWords=[];
+  COMBOS.forEach(function(c){c[3].forEach(function(w){
+    comboWords.push({w:w[0],zh:w[1],combo:c});
+  })});
+  COMBOS.forEach(function(c){
+    var explain="「"+c[0]+"」唸 "+c[1]+"。"+c[2]+"（"+c[3].map(function(w){
+      return w[0]+"（"+w[1]+"）"}).join("、")+"）";
+    add("字母組合","combo:"+c[0],function(){
+      var ds=qDistract(COMBOS,3,function(x){return x[1]},
+        function(x,t){return x!==c&&t!==c[1]});
+      return {q:"字母組合「"+c[0]+"」怎麼唸？（同家族："+
+          c[3].slice(0,3).map(function(w){return w[0]}).join("、")+"…）",
+        opts:qOpts(c[1],ds.map(function(x){return x[1]})),
+        explain:explain,src:"字母組合家族"};
+    });
+    var good=c[3].filter(function(w){
+      return w[0].toLowerCase().indexOf(c[0].toLowerCase())>-1});
+    if(good.length)add("字母組合","combo:"+c[0],function(){
+      var word=good[Math.floor(Math.random()*good.length)];
+      var ds=qDistract(comboWords,3,function(x){return x.w},
+        function(x){return x.combo!==c&&x.w!==word[0]&&
+          x.w.toLowerCase().indexOf(c[0].toLowerCase())<0&&
+          !c[3].some(function(w){return w[0]===x.w})});
+      return {q:"哪個單字屬於「"+c[0]+"」（"+c[1]+"）字母組合家族？",
+        opts:qOpts(word[0],ds.map(function(x){return x.w})),
+        explain:word[0]+"（"+word[1]+"）。"+explain,src:"字母組合家族"};
+    });
+  });
+  var comboMemberCount={};
+  comboWords.forEach(function(e){
+    var k=e.w.toLowerCase();
+    comboMemberCount[k]=(comboMemberCount[k]||0)+1;
+  });
+  comboWords.forEach(function(e){
+    if(e.w.toLowerCase().indexOf(e.combo[0].toLowerCase())<0)return;
+    /* 同一個字在兩個家族（如 rain 在 ai／ain）不出「屬於哪個家族」，
+       避免同輪題幹相同、答案不同 */
+    if(comboMemberCount[e.w.toLowerCase()]>1)return;
+    add("字母組合","word:"+e.w.toLowerCase(),function(){
+      var ds=qDistract(COMBOS,3,function(x){return x[0]},
+        function(x){return x!==e.combo&&
+          e.w.toLowerCase().indexOf(x[0].toLowerCase())<0&&
+          !x[3].some(function(w){return w[0]===e.w})});
+      return {q:"「"+e.w+"（"+e.zh+"）」屬於哪個字母組合家族？",
+        opts:qOpts(e.combo[0],ds.map(function(x){return x[0]})),
+        explain:e.w+"（"+e.zh+"）裡的「"+e.combo[0]+"」唸 "+e.combo[1]+"。"+e.combo[2],
+        src:"字母組合家族"};
+    });
+  });
+  /* 字根：字根→意思、衍生字→字根、衍生字→字根意思、衍生字群→字根 */
+  ROOTS.forEach(function(r){
+    var explain="字根 "+r[0]+"＝"+r[1]+"。"+r[2];
+    function meaningOpts(){
+      var ds=qDistract(ROOTS,3,function(x){return x[1]},
+        function(x,t){return x!==r&&x[0]!==r[4]&&!qZhOverlap(t,r[1])});
+      return qOpts(r[1],ds.map(function(x){return x[1]}));
+    }
+    add("字根詞塊","root:"+r[0],function(){
+      return {q:"字根「"+r[0]+"」是什麼意思？（衍生字："+
+          r[3].slice(0,3).map(function(w){return w[0]}).join("、")+"…）",
+        opts:meaningOpts(),explain:explain,src:"字根詞塊"};
+    });
+    add("字根詞塊","root:"+r[0],function(){
+      var ws=shuffle(r[3]).slice(0,3).map(function(w){return w[0]});
+      var ds=qDistract(ROOTS,3,function(x){return x[0]},
+        function(x){return x!==r&&x[0]!==r[4]});
+      return {q:ws.join("、")+" 共同的字根是？",
+        opts:qOpts(r[0],ds.map(function(x){return x[0]})),
+        explain:explain,src:"字根詞塊"};
+    });
+    r[3].forEach(function(w){
+      add("字根詞塊","word:"+w[0].toLowerCase(),function(){
+        var ds=qDistract(ROOTS,3,function(x){return x[0]},
+          function(x){
+            if(x===r||x[0]===r[4])return false;
+            if(x[3].some(function(y){return y[0]===w[0]}))return false;
+            return !x[0].split("/").some(function(part){
+              return w[0].toLowerCase().indexOf(part.toLowerCase())>-1});
+          });
+        return {q:"「"+w[0]+"（"+w[1]+"）」裡的字根是？",
+          opts:qOpts(r[0],ds.map(function(x){return x[0]})),
+          explain:w[0]+"（"+w[1]+"）。"+explain,src:"字根詞塊"};
+      });
+      add("字根詞塊","word:"+w[0].toLowerCase(),function(){
+        return {q:"「"+w[0]+"（"+w[1]+"）」裡的字根 "+r[0]+" 是什麼意思？",
+          opts:meaningOpts(),
+          explain:w[0]+"（"+w[1]+"）。"+explain,src:"字根詞塊"};
+      });
+    });
+  });
+  /* 44音：拼法在單字裡唸哪個音、常見拼法組、音的類別 */
+  var P44_CAT={consonant:"子音",vowel:"母音",diphthong:"雙母音",combo:"組合音"};
+  PHONEMES.forEach(function(x){
+    add("44音","p44:"+x[0],function(){
+      var ds=qDistract(PHONEMES,3,function(y){return y[4]},
+        function(y,t){return y!==x&&t!==x[4]});
+      return {q:"哪一組是 /"+x[0]+"/ 的常見拼法？（代表單字 "+x[2]+"，"+x[3]+"）",
+        opts:qOpts(x[4],ds.map(function(y){return y[4]})),
+        explain:"/"+x[0]+"/ 常見拼法："+x[4]+"，如 "+x[2]+"（"+x[3]+"）。"+(x[7]||""),
+        src:"44音牌卡"};
+    });
+    add("44音","p44:"+x[0],function(){
+      return {q:"/"+x[0]+"/（如 "+x[2]+"，"+x[3]+"）屬於哪一類？",
+        opts:qOpts(P44_CAT[x[1]],
+          ["子音","母音","雙母音","組合音"].filter(function(t){return t!==P44_CAT[x[1]]})),
+        explain:"/"+x[0]+"/ 是"+P44_CAT[x[1]]+"，代表單字 "+x[2]+"（"+x[3]+"），常見拼法："+x[4]+"。",
+        src:"44音牌卡"};
+    });
+    (P44_EXAMPLES[x[0]]||[]).forEach(function(w){
+      add("44音","word:"+w[1].toLowerCase(),function(){
+        var sameCat=PHONEMES.filter(function(y){return y[1]===x[1]&&y!==x});
+        var ds=qDistract(sameCat.length>=3?sameCat:PHONEMES,3,
+          function(y){return "/"+y[0]+"/"},
+          function(y){return y!==x});
+        return {q:"「"+w[1]+"（"+w[2]+"）」裡的拼法 "+w[0]+" 唸哪個音？",
+          opts:qOpts("/"+x[0]+"/",ds.map(function(y){return "/"+y[0]+"/"})),
+          explain:w[1]+"（"+w[2]+"）裡的 "+w[0]+" 唸 /"+x[0]+"/；/"+x[0]+
+            "/ 常見拼法："+x[4]+"。"+(x[7]||""),
+          src:"44音牌卡"};
+      });
+    });
+  });
+  /* 拆字詞表：拆法、單字→音標、音標→單字 */
+  SPLIT_WORDS.forEach(function(w){
+    var explain=w[0]+" 拆法 "+w[1]+"，唸 "+w[4]+"（"+w[5]+"）。"+w[6];
+    add("拆字","word:"+w[0].toLowerCase(),function(){
+      return {q:"「"+w[0]+"（"+w[5]+"）」正確的音節拆法是？（大寫＝重音）",
+        opts:qOpts(w[1],[w[2],w[3]]),explain:explain,src:"拆字詞表"};
+    });
+    add("拆字","word:"+w[0].toLowerCase(),function(){
+      var ds=qDistract(SPLIT_WORDS,3,function(y){return y[4]},
+        function(y){return y!==w});
+      return {q:"「"+w[0]+"（"+w[5]+"）」的音標是？",
+        opts:qOpts(w[4],ds.map(function(y){return y[4]})),
+        explain:explain,src:"拆字詞表"};
+    });
+    add("拆字","word:"+w[0].toLowerCase(),function(){
+      var ds=qDistract(SPLIT_WORDS,3,function(y){return y[0]},
+        function(y){return y!==w});
+      return {q:"音標 "+w[4]+" 是哪個單字？",
+        opts:qOpts(w[0],ds.map(function(y){return y[0]})),
+        explain:explain,src:"拆字詞表"};
+    });
+  });
+  /* 14天計畫：這天練哪個單字 */
+  var planWords=[];
+  PLAN.forEach(function(d){d[2].forEach(function(w){
+    if(planWords.indexOf(w)<0)planWords.push(w)})});
+  PLAN.forEach(function(d){
+    if(!d[2].length)return;
+    add("14天計畫","plan:"+d[0],function(){
+      var word=d[2][Math.floor(Math.random()*d[2].length)];
+      var ds=qDistract(planWords,3,function(w){return w},
+        function(w){return d[2].indexOf(w)<0});
+      return {q:"14 天計畫 Day "+d[0]+"「"+d[1]+"」會練到哪個單字？",
+        opts:qOpts(word,ds),
+        explain:"Day "+d[0]+"「"+d[1]+"」單字："+d[2].join("、")+"。",
+        src:"14天計畫"};
+    });
+  });
+  quizPoolCache=pool;
+  return pool;
+}
+function quizPoolCounts(){
+  var counts={},pool=quizPool();
+  pool.forEach(function(d){counts[d.src]=(counts[d.src]||0)+1});
+  return counts;
+}
+/* 抽題：各來源輪流出題保持均衡；短輪次同一個字／同一張卡只出現一次；
+   全部題數時全收，並把同 key 的題目隔開不相鄰。 */
+function buildQuizDeck(n){
+  var pool=quizPool(),groups={},order=[];
+  pool.forEach(function(d){
+    if(!groups[d.src]){groups[d.src]=[];order.push(d.src)}
+    groups[d.src].push(d);
+  });
+  order=shuffle(order);
+  order.forEach(function(s){groups[s]=shuffle(groups[s])});
+  var total=pool.length,want=n>0?Math.min(n,total):total;
+  var picked=[],usedKey={},idx={};
+  order.forEach(function(s){idx[s]=0});
+  function takePass(uniqueKey){
+    var progress=true;
+    while(picked.length<want&&progress){
+      progress=false;
+      for(var i=0;i<order.length&&picked.length<want;i++){
+        var g=groups[order[i]];
+        while(idx[order[i]]<g.length){
+          var d=g[idx[order[i]]++];
+          if(uniqueKey&&usedKey[d.key])continue;
+          usedKey[d.key]=1;picked.push(d);progress=true;break;
+        }
+      }
+    }
+  }
+  takePass(true);
+  if(picked.length<want){
+    order.forEach(function(s){idx[s]=0});
+    /* 第二輪：補齊時不再限制 key，但不重複同一題 */
+    var rest=shuffle(pool.filter(function(d){return picked.indexOf(d)<0}));
+    for(var i=0;i<rest.length&&picked.length<want;i++)picked.push(rest[i]);
+  }
+  /* 同 key 隔開：與前 4 題 key 相同就往後換 */
+  for(var i=1;i<picked.length;i++){
+    var clash=false;
+    for(var j=Math.max(0,i-4);j<i;j++)if(picked[j].key===picked[i].key)clash=true;
+    if(!clash)continue;
+    for(var k=i+1;k<picked.length;k++){
+      var okSwap=true;
+      for(var m=Math.max(0,i-4);m<i;m++)if(picked[m].key===picked[k].key)okSwap=false;
+      if(okSwap){var t=picked[i];picked[i]=picked[k];picked[k]=t;break}
+    }
+  }
+  return picked.map(function(d){return d.make()});
+}
+
 /* ============ 點讀筆資料層（單字→音素） ============ */
 /* 點讀筆：單字 -> 音素（自然拼讀規則 + 例外字典） */
 var PEN_EXC = {
@@ -2660,6 +3071,66 @@ function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function store(key,val){try{if(val===undefined){var v=localStorage.getItem(key);return v?JSON.parse(v):null}localStorage.setItem(key,JSON.stringify(val))}catch(e){return null}}
+
+/* ============ 等級系統 ============
+   XP 沿用學習模式既有累計（eng-learn-v1 的 xp，不歸零）；
+   測驗／拆字／閃卡／學習模式都往同一個總量加，localStorage 保存。
+   升級門檻：第 L 級累計需 50×(L-1)×L XP（Lv.2=100、Lv.3=300、Lv.5=1000…），
+   越後面每級需要的 XP 越多。 */
+var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","子音獵人",
+  "重音捕手","拼讀好手","字根探險家","組合音達人","發音進階者",
+  "流利練習生","拆字高手","音感敏銳者","詞彙收藏家","跟讀達人",
+  "發音專家","英文拆解師","母語感修煉者","發音大師","拆解發音宗師"];
+var LEVEL_ICONS=["🌱","🌱","🌿","🌿","🔎","🎯","✂️","🧩","🔡","⚡",
+  "🗣️","🏅","👂","📚","🎤","🎓","🛠️","🌊","👑","🏆"];
+function levelOf(xp){
+  xp=Math.max(0,Math.floor(xp||0));
+  var lv=1;
+  while(50*lv*(lv+1)<=xp)lv++;
+  var cur=50*(lv-1)*lv,next=50*lv*(lv+1);
+  function titleOf(l){return LEVEL_TITLES[Math.min(l,LEVEL_TITLES.length)-1]}
+  function iconOf(l){return LEVEL_ICONS[Math.min(l,LEVEL_ICONS.length)-1]}
+  return {level:lv,title:titleOf(lv),icon:iconOf(lv),
+    nextTitle:titleOf(lv+1),into:xp-cur,need:next-cur,
+    pct:Math.min(100,Math.floor((xp-cur)/(next-cur)*100))};
+}
+function xpTotal(){return learnStats().xp||0}
+function levelHtml(theme){
+  var xp=xpTotal(),lv=levelOf(xp);
+  return '<div class="lv-card'+(theme==="dark"?" dark":"")+'" role="img" aria-label="等級 '+
+    lv.level+' '+esc(lv.title)+'，累計 '+xp+' XP，距離下一級還差 '+(lv.need-lv.into)+' XP">'+
+    '<div class="lv-badge"><span class="lv-icon" aria-hidden="true">'+lv.icon+'</span><b>Lv.'+lv.level+'</b></div>'+
+    '<div class="lv-main"><div class="lv-top"><b>'+esc(lv.title)+'</b><span>累計 '+xp+' XP</span></div>'+
+    '<div class="lv-bar"><i style="width:'+lv.pct+'%"></i></div>'+
+    '<div class="lv-sub">距離 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」還差 '+(lv.need-lv.into)+
+    ' XP（本級 '+lv.into+' / '+lv.need+'）</div></div></div>';
+}
+function showLevelUp(lv){
+  var old=document.querySelector(".lv-toast");
+  if(old)old.remove();
+  var t=document.createElement("div");
+  t.className="lv-toast";t.setAttribute("role","status");
+  t.innerHTML='<span class="lv-toast-icon" aria-hidden="true">'+lv.icon+'</span><div>'+
+    '<b>升級了！Lv.'+lv.level+'「'+esc(lv.title)+'」</b>'+
+    '<span>繼續練習，往 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」前進（點一下關閉）</span></div>';
+  document.body.appendChild(t);
+  t.addEventListener("click",function(){t.remove()});
+  setTimeout(function(){if(t.parentNode)t.remove()},4200);
+}
+/* 加 XP 並檢查升級；回傳加完後的等級資訊 */
+function awardXP(n){
+  if(!n)return levelOf(xpTotal());
+  var before=levelOf(xpTotal()),st=learnStats(),k=todayKey();
+  st.xp=(st.xp||0)+n;
+  if(!st.days)st.days={};
+  var day=st.days[k]||{xp:0,spoken:0,sec:0};
+  day.xp=(day.xp||0)+n;st.days[k]=day;
+  store("eng-learn-v1",st);
+  var after=levelOf(st.xp);
+  if(after.level>before.level)showLevelUp(after);
+  return after;
+}
+
 function speak(text,rate){
   try{
     var clean=text.replace(/（[^）]*）/g," ").replace(/\//g," ").trim();
@@ -2688,7 +3159,7 @@ function go(view){
   window.scrollTo(0,0);
   if(view==="split"&&!splitState)startSplit();
   if(view==="flash"&&!flashState)startFlash();
-  if(view==="quiz"&&!quizState)startQuiz();
+  if(view==="quiz"&&!quizState)renderQuizStart();
   if(view==="cards44")renderP44();
   if(view==="learn"&&!learnState)renderLearnHome();
   if(view==="saved")renderSaved();
@@ -2745,7 +3216,7 @@ var PRAC_GROUPS=[
   ["複習與測驗",[
     ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
     ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",LESSONS.length+" 張學習卡"],
-    ["quiz","📝","選擇題測驗","to/for、go home、either/neither…即時解說。",QUIZ.length+" 題"],
+    ["quiz","📝","選擇題測驗","全站材料生成大題庫，可選題數，即時解說賺 XP 升級。",quizPool().length+" 題"],
     ["plan","📅","每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾。","14 天"]
   ]]
 ];
@@ -2951,7 +3422,7 @@ $("#q").addEventListener("input",function(){if(!this.value.trim())$("#results").
 /* ============ 拆字練習 ============ */
 var splitState=null;
 function startSplit(){
-  splitState={deck:shuffle(SPLIT_WORDS),i:0,score:0,wrong:[],answered:false};
+  splitState={deck:shuffle(SPLIT_WORDS),i:0,score:0,xp:0,wrong:[],answered:false};
   renderSplit();
 }
 function renderSplit(){
@@ -2959,17 +3430,18 @@ function renderSplit(){
   if(st.i>=st.deck.length){
     box.innerHTML='<div class="center"><div class="bigword">'+st.score+" / "+st.deck.length+'</div>'+
       '<p class="prompt">'+(st.score===st.deck.length?"全對！拆字反射已經建立，換閃卡或測驗繼續。":st.score>=st.deck.length*0.8?"很穩，錯的再看一次就能全對。":"沒關係，拆字靠反覆。先複習錯的字，再練一輪。")+"</p>"+
+      '<p class="prompt">本輪獲得 <b>+'+st.xp+' XP</b></p>'+levelHtml()+
       (st.wrong.length?'<div class="feedback show no" style="text-align:left"><b>這輪拆錯的字：</b><br>'+st.wrong.map(function(w){return '<span class="en" style="font-weight:800">'+esc(w[0])+"</span> → "+esc(w[1])+" "+esc(w[4])+"（"+esc(w[5])+"）"}).join("<br>")+"</div>":"")+
       '<div class="mt"><button type="button" class="btn solid" id="splitAgain">🔁 再練一輪（重新洗牌）</button> '+
       (st.wrong.length?'<button type="button" class="btn" id="splitWrong">只練錯的字（'+st.wrong.length+'）</button>':"")+"</div></div>";
     $("#splitAgain").addEventListener("click",startSplit);
-    var wb=$("#splitWrong");if(wb)wb.addEventListener("click",function(){splitState={deck:shuffle(st.wrong),i:0,score:0,wrong:[],answered:false};renderSplit()});
+    var wb=$("#splitWrong");if(wb)wb.addEventListener("click",function(){splitState={deck:shuffle(st.wrong),i:0,score:0,xp:0,wrong:[],answered:false};renderSplit()});
     return;
   }
   var w=st.deck[st.i];st.answered=false;
   var opts=shuffle([w[1],w[2],w[3]]);
   box.innerHTML='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 題</span><span id="splitScore">答對 '+st.score+"</span></div>"+
+    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 題</span><span id="splitScore">答對 '+st.score+" · 本輪 +"+st.xp+' XP</span></div>'+
     '<div class="bigword">'+penWrap(w[0])+'</div><p class="prompt">正確的音節拆法是？（大寫＝重音；🖊️ 點單字開點讀筆）</p>'+
     '<div class="opts">'+opts.map(function(o){return '<button type="button" class="opt en" data-opt="'+esc(o)+'">'+esc(o)+"</button>"}).join("")+"</div>"+
     '<div class="feedback" id="splitFb"></div>'+
@@ -2978,8 +3450,10 @@ function renderSplit(){
   box.querySelectorAll(".opt").forEach(function(b){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
-      var ok=b.dataset.opt===w[1];
-      if(ok)st.score++;else st.wrong.push(w);$("#splitScore").textContent="答對 "+st.score;
+      var ok=b.dataset.opt===w[1],gain=ok?10:2;
+      if(ok)st.score++;else st.wrong.push(w);
+      st.xp+=gain;awardXP(gain);
+      $("#splitScore").textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP";
       box.querySelectorAll(".opt").forEach(function(x){
         x.disabled=true;
         if(x.dataset.opt===w[1])x.classList.add("right");
@@ -2988,7 +3462,7 @@ function renderSplit(){
       var fb=$("#splitFb");
       fb.className="feedback show "+(ok?"ok":"no");
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 再想想，正確拆法是：")+'</b> <span class="split">'+esc(w[1])+"</span> "+
-        '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）· <span class=\"fb-explain\">"+esc(w[6])+"</span>"+
+        '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）· <span class=\"fb-explain\">"+esc(w[6])+'</span> <b class="xp-gain">+'+gain+" XP</b>"+
         '<div class="fb-actions"><button type="button" class="btn solid" data-speak="'+esc(w[0])+'">🔊 再聽一次</button></div>';
       $("#splitNext").disabled=false;
       speak(w[0]);
@@ -3009,7 +3483,7 @@ function startFlash(){
   /* 還不熟優先，其次沒標記，最後記住了；同組內洗牌 */
   function rank(x){var s=prog[x.id];return s==="hard"?0:s==="known"?2:1}
   pool=shuffle(pool).sort(function(a,b){return rank(a)-rank(b)});
-  flashState={deck:pool,i:0,flipped:false};
+  flashState={deck:pool,i:0,flipped:false,xp:0};
   renderFlash();
 }
 function renderFlash(){
@@ -3019,7 +3493,7 @@ function renderFlash(){
   if(!st.deck.length){box.innerHTML='<div class="empty">這個範圍沒有卡片。</div>';return}
   if(st.i>=st.deck.length){
     box.innerHTML='<div class="center"><div class="bigword" style="font-size:34px">這一輪看完了 🎉</div>'+
-      '<p class="prompt">全部卡片進度：記住了 '+known+" 張 · 還不熟 "+hard+" 張。重新開始時，「還不熟」會排在最前面。</p>"+
+      '<p class="prompt">全部卡片進度：記住了 '+known+" 張 · 還不熟 "+hard+" 張。本輪獲得 <b>+"+st.xp+" XP</b>；重新開始時，「還不熟」會排在最前面。</p>"+levelHtml()+
       '<button type="button" class="btn solid" id="flashAgain">🔁 再來一輪</button></div>';
     $("#flashAgain").addEventListener("click",startFlash);
     return;
@@ -3039,6 +3513,7 @@ function renderFlash(){
   $("#flashCard").addEventListener("click",function(e){if(e.target.closest("[data-pen]"))return;this.classList.toggle("flipped")});
   function mark(v){
     var p=store("eng-flash-v1")||{};p[card.id]=v;store("eng-flash-v1",p);
+    var gain=v==="known"?5:2;st.xp+=gain;awardXP(gain);
     st.i++;renderFlash();
   }
   $("#flashHard").addEventListener("click",function(){mark("hard")});
@@ -3046,31 +3521,81 @@ function renderFlash(){
   $("#flashSkip").addEventListener("click",function(){st.i++;renderFlash()});
 }
 
-/* ============ 測驗 ============ */
+/* ============ 測驗 ============
+   題庫由 quizPool() 用全站材料生成（見題庫擴增段）；開始前選題數
+   10／20／30／50／全部，選擇記在 localStorage；答對 +10 XP、答錯 +2 XP。 */
 var quizState=null;
-function startQuiz(){quizState={deck:shuffle(QUIZ),i:0,score:0,answered:false};renderQuiz()}
+var QUIZ_COUNTS=[10,20,30,50,0]; /* 0＝全部 */
+function quizCountChoice(){
+  var v=store("eng-quiz-count-v1");
+  return QUIZ_COUNTS.indexOf(v)>-1?v:20;
+}
+function renderQuizStart(){
+  quizState=null;
+  var pool=quizPool(),counts=quizPoolCounts(),choice=quizCountChoice();
+  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","44音","拆字","易錯點","14天計畫"];
+  $("#quizStage").innerHTML='<div class="quiz-start">'+
+    '<div class="bigword">📝 選擇題測驗</div>'+
+    '<p class="prompt">題庫共 <b>'+pool.length+'</b> 題，由全站材料生成，每題即時解說；答對 <b>+10 XP</b>、答錯 <b>+2 XP</b>，累積升級。</p>'+
+    '<div class="quiz-src">'+srcOrder.filter(function(k){return counts[k]}).map(function(k){
+      return "<span>"+k+" "+counts[k]+" 題</span>"}).join("")+"</div>"+
+    '<div class="quiz-count-label">這一輪要做幾題？</div>'+
+    '<div class="quiz-counts" role="group" aria-label="選擇題數">'+QUIZ_COUNTS.map(function(n){
+      var label=n===0?"全部":n+" 題";
+      var sub=n===0?pool.length+" 題":(n===10?"快速暖身":n===20?"日常練習":n===30?"加強訓練":"挑戰極限");
+      return '<button type="button" data-qcount="'+n+'" class="'+(n===choice?"on":"")+
+        '" aria-pressed="'+(n===choice)+'">'+label+"<small>"+sub+"</small></button>";
+    }).join("")+"</div>"+
+    levelHtml()+
+    '<button type="button" class="btn solid quiz-start-btn" id="quizStart">開始測驗（'+
+      (choice===0?"全部 "+pool.length:choice)+' 題）→</button>'+
+    "</div>";
+  $("#quizStage").querySelectorAll("[data-qcount]").forEach(function(b){
+    b.addEventListener("click",function(){
+      store("eng-quiz-count-v1",Number(b.dataset.qcount));
+      renderQuizStart();
+    });
+  });
+  $("#quizStart").addEventListener("click",function(){startQuiz(quizCountChoice())});
+}
+function startQuiz(n){
+  quizState={deck:buildQuizDeck(n),i:0,score:0,xp:0,answered:false,count:n};
+  renderQuiz();
+}
 function renderQuiz(){
   var st=quizState,box=$("#quizStage");
   if(st.i>=st.deck.length){
-    box.innerHTML='<div class="center"><div class="bigword">'+st.score+" / "+st.deck.length+'</div>'+
-      '<p class="prompt">'+(st.score===st.deck.length?"滿分！這些易錯點你都避開了。":st.score>=st.deck.length*0.7?"不錯，錯的題目回學習卡看一次，再測一輪。":"先回類別學習卡複習，再來測一次，進步會很快。")+"</p>"+
-      '<button type="button" class="btn solid" id="quizAgain">🔁 再測一輪（重新洗牌）</button></div>';
-    $("#quizAgain").addEventListener("click",startQuiz);
+    var pct=st.deck.length?Math.round(st.score/st.deck.length*100):0;
+    box.innerHTML='<div class="center quiz-result"><div class="bigword">'+st.score+" / "+st.deck.length+'</div>'+
+      '<p class="prompt">'+(st.score===st.deck.length?"滿分！這一輪全對，太穩了。":
+        pct>=70?"不錯，答對率 "+pct+"%。錯的題目回學習卡看一次，再測一輪。":
+        "答對率 "+pct+"%。先回學習卡複習，再來測一次，進步會很快。")+
+      "<br>本輪獲得 <b>+"+st.xp+" XP</b></p>"+
+      levelHtml()+
+      '<div class="mt"><button type="button" class="btn solid" id="quizAgain">🔁 再測一輪（'+
+        (st.count===0?"全部 "+st.deck.length:st.count)+' 題）</button>'+
+      '<button type="button" class="btn" id="quizChangeCount">換題數</button></div></div>';
+    $("#quizAgain").addEventListener("click",function(){startQuiz(st.count)});
+    $("#quizChangeCount").addEventListener("click",renderQuizStart);
     return;
   }
   var q=st.deck[st.i];st.answered=false;
-  var opts=shuffle(q[1].map(function(t,idx){return {t:t,ok:idx===q[2]}}));
   box.innerHTML='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 題</span><span id="quizScore">得分 '+st.score+"</span></div>"+
-    '<p class="quiz-q">'+esc(q[0])+"</p>"+
-    '<div class="opts">'+opts.map(function(o){return '<button type="button" class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+"</button>"}).join("")+"</div>"+
+    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+" 題 · "+esc(q.src)+
+    '</span><span id="quizScore">得分 '+st.score+" · 本輪 +"+st.xp+" XP</span></div>"+
+    '<p class="quiz-q">'+esc(q.q)+"</p>"+
+    '<div class="opts">'+q.opts.map(function(o){
+      return '<button type="button" class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+"</button>"}).join("")+"</div>"+
     '<div class="feedback" id="quizFb"></div>'+
-    '<div class="center mt"><button type="button" class="btn dark" id="quizNext" disabled>下一題 →</button></div>';
+    '<div class="center mt"><button type="button" class="btn dark" id="quizNext" disabled>'+
+      (st.i+1>=st.deck.length?"看結果 →":"下一題 →")+"</button></div>";
   box.querySelectorAll(".opt").forEach(function(b){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
-      var ok=b.dataset.ok==="1";
-      if(ok)st.score++;$("#quizScore").textContent="得分 "+st.score;
+      var ok=b.dataset.ok==="1",gain=ok?10:2;
+      if(ok)st.score++;
+      st.xp+=gain;awardXP(gain);
+      $("#quizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP";
       box.querySelectorAll(".opt").forEach(function(x){
         x.disabled=true;
         if(x.dataset.ok==="1")x.classList.add("right");
@@ -3078,12 +3603,15 @@ function renderQuiz(){
       });
       var fb=$("#quizFb");
       fb.className="feedback show "+(ok?"ok":"no");
-      fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 答錯了")+'</b> <span class="fb-explain">'+esc(q[3])+"</span>";
+      fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 答錯了")+
+        '</b> <span class="fb-explain">'+esc(q.explain)+
+        '</span> <b class="xp-gain">+'+gain+" XP</b>";
       $("#quizNext").disabled=false;
     });
   });
   $("#quizNext").addEventListener("click",function(){st.i++;renderQuiz()});
 }
+
 
 
 /* ============ SoR 44音發音牌卡 ============ */
@@ -3834,17 +4362,17 @@ function vocabCounts(){
 function renderHomeLearn(){
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0},v=vocabCounts();
   var savedN=Object.keys(savedMap()).length;
-  $("#homeLearn").innerHTML='<div class="sp-cta"><button type="button" class="sp-start" id="homeStartLearn">⚡ 開始今日學習（10 題）</button>'+
+  $("#homeLearn").innerHTML=levelHtml("dark")+'<div class="sp-cta"><button type="button" class="sp-start" id="homeStartLearn">⚡ 開始今日學習（10 題）</button>'+
     '<button type="button" class="sp-saved-btn" data-go="saved">🔖 收藏句（'+savedN+'）</button></div>'+
     '<div class="sp-chips" style="margin-top:12px"><span class="sp-chip">🔥 連續<b>'+streakOf(st)+' 天</b></span>'+
-    '<span class="sp-chip">累計<b>'+st.xp+' XP</b></span><span class="sp-chip">今日已說<b>'+today.spoken+' 句</b></span>'+
+    '<span class="sp-chip">今日<b>'+(today.xp||0)+' XP</b></span><span class="sp-chip">今日已說<b>'+today.spoken+' 句</b></span>'+
     '<span class="sp-chip">今日學習<b>'+Math.round(today.sec/60)+' 分鐘</b></span></div>';
   $("#homeStartLearn").addEventListener("click",function(){go("learn");startLearn("daily")});
   $("#homeStats").innerHTML='<h2 class="sec">學習統計</h2><p class="sub">累計成績存在這台裝置的瀏覽器。</p>'+
     '<div class="sp-statgrid">'+
     '<div class="sp-stat"><div class="n">'+st.spoken+'</div><div class="t">💬 已說的句子（累計）</div></div>'+
     '<div class="sp-stat"><div class="n">'+Math.round(st.sec/60)+' 分鐘</div><div class="t">🕐 學習時間（累計）</div></div>'+
-    '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · 累計 '+st.xp+' XP</div></div>'+
+    '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+st.xp+' XP</div></div>'+
     '<div class="sp-stat"><div class="t">🔤 詞彙和表達方式</div><div class="sp-vocab">'+
       '<div><div class="n">'+v.hard+'</div><div class="t">新學的<span>還不熟</span></div></div>'+
       '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根記住</span></div></div>'+
@@ -3976,7 +4504,7 @@ function renderLearnHome(){
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-card sp-done">'+
     '<div class="sp-bolt"><svg width="72" height="88" viewBox="0 0 72 88" aria-hidden="true"><polygon points="42,2 12,50 32,50 24,86 62,34 40,34" fill="#ffd60a" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>'+
     '<h3 style="font-size:26px;margin:8px 0 4px">今日課程 · 10 題</h3>'+
-    '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×2 · 選擇題 ×1<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+
+    '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×2 · 選擇題 ×1<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
     '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnStart">⚡ 開始學習</button>'+
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
     (micBlocked
@@ -4027,15 +4555,17 @@ function savePartial(){
   var st=learnState;if(!st||st.done||!st.answeredCount)return;
   persistSession(false);
 }
-function persistSession(completed){
-  var st=learnState,stats=learnStats(),k=todayKey();
+function persistSession(completed,quiet){
+  var st=learnState,stats=learnStats(),k=todayKey(),lvBefore=levelOf(stats.xp||0);
   var day=stats.days[k]||{xp:0,spoken:0,sec:0,lessons:0};
   var sec=Math.max(5,Math.round((Date.now()-st.startTs)/1000));
   stats.xp+=st.xp;stats.spoken+=st.spoken;stats.sec+=sec;
   day.xp+=st.xp;day.spoken+=st.spoken;day.sec+=sec;if(completed)day.lessons=(day.lessons||0)+1;
   stats.days[k]=day;store("eng-learn-v1",stats);
   st.done=true;
-  return {stats:stats,day:day,sec:sec};
+  var lvAfter=levelOf(stats.xp||0),leveled=lvAfter.level>lvBefore.level?lvAfter:null;
+  if(leveled&&!quiet)showLevelUp(leveled);
+  return {stats:stats,day:day,sec:sec,leveled:leveled};
 }
 function quitLearn(){
   try{speechSynthesis.cancel()}catch(e){}
@@ -4061,7 +4591,7 @@ function finishAnswer(ok,xp,fbHtml){
 }
 function finishLearn(){
   document.body.classList.add("learn-focus");
-  var st=learnState,r=persistSession(true);
+  var st=learnState,r=persistSession(true,true);
   var pct=Math.round(st.correct/st.qs.length*100);
   var mode=st.mode,savedIdxs=st.qs.map(function(q){return q.idx});
   learnState=null;
@@ -4073,6 +4603,8 @@ function finishLearn(){
     '<div class="sp-mastery"><i style="width:'+pct+'%"></i></div>'+
     '<div style="font-size:30px;font-weight:900">'+pct+'% 已掌握</div>'+
     '<div class="sp-xp" style="margin-top:14px">+ '+st.xp+' XP</div>'+
+    (r.leveled?'<p class="sp-sub" style="font-size:18px;color:var(--ink)"><b>'+r.leveled.icon+' 升級了！Lv.'+r.leveled.level+'「'+esc(r.leveled.title)+'」</b></p>':"")+
+    levelHtml()+
     '<div class="sp-chips" style="justify-content:center;margin-top:14px">'+
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">🔥 連續學習 '+streakOf(r.stats)+' 天</span>'+
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">今日已說 '+r.day.spoken+' 句</span>'+
