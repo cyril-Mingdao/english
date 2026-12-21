@@ -1535,15 +1535,16 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   .quiz-counts button{font-size:17px;border-radius:13px}
   .quiz-src span{font-size:12.5px;padding:1px 9px}
 }
-/* 左下角來訪人次小標：不擋內容（不可點、練習一屏頁隱藏） */
-.visit-badge{position:fixed;left:12px;z-index:55;pointer-events:none;
-  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  background:rgba(17,17,17,.88);color:#fff;border:2px solid var(--yellow);
-  border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;
-  letter-spacing:.02em;line-height:1.5;white-space:nowrap}
+/* 頁尾左下角來訪人次小標：靜態放頁尾，不浮動固定 */
+.ft-bottom{display:flex;justify-content:space-between;align-items:center;
+  gap:8px 14px;flex-wrap:wrap;margin-top:18px}
+.ft-bottom .ft-copy{margin:0 0 0 auto}
+.visit-badge{display:inline-block;background:#111;color:#fff;
+  border:2px solid var(--yellow);border-radius:999px;padding:3px 11px;
+  font-size:12.5px;font-weight:700;letter-spacing:.02em;line-height:1.5;
+  white-space:nowrap}
 .visit-badge b{color:var(--yellow);font-size:14px}
 .visit-badge span{opacity:.65;font-size:11px;font-weight:500;margin-left:2px}
-body:has(#view-quiz.on,#view-split.on,#view-flash.on,#view-learn.on,#view-cards44.on) .visit-badge{display:none}
 </style>
 </head>
 <body>
@@ -1595,9 +1596,12 @@ body:has(#view-quiz.on,#view-split.on,#view-flash.on,#view-learn.on,#view-cards4
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
-      <li><b>進度與隱私</b>：進度與來訪次數只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
+      <li><b>進度與隱私</b>：進度只存本機瀏覽器；來訪人次由外部計數服務全站累計（同裝置一天計一次，只送計數請求、不送個資）。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
-    <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
+    <div class="ft-bottom">
+      <span class="visit-badge" id="visitBadge" title="全站累計，同裝置一天計一次">來訪人次 <b>…</b></span>
+      <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
+    </div>
   </footer>
 </section>
 
@@ -6444,16 +6448,50 @@ go("home");
   schedule();
 })();
 
-/* 左下角來訪人次：靜態頁面無伺服器，次數只存本機瀏覽器（同進度），
-   只計這台裝置開啟次數，無法跨訪客累計全站人次，故標「本機」。 */
+/* 頁尾左下角來訪人次：外部計數服務全站累計（Abacus，免註冊；
+   原指定的 counterapi.dev v1 已停用、v2 需註冊 API key，故改用此服務）。
+   同裝置同日只計一次（hit 累計、get 只讀）；只送計數請求、不送個資。
+   失敗顯示本機開啟次數並標「本機」。 */
 (function(){
-  var n=(store("eng-visits-v1")||0)+1;
-  store("eng-visits-v1",n);
-  var b=document.createElement("div");
-  b.className="visit-badge";
-  b.title="只計這台裝置開啟次數";
-  b.innerHTML="來訪人次 <b>"+n.toLocaleString("zh-TW")+"</b><span>本機</span>";
-  document.body.appendChild(b);
+  var badge=document.getElementById("visitBadge");
+  if(!badge)return;
+  var local=(store("eng-visits-v1")||0)+1;
+  store("eng-visits-v1",local);
+  var cached=store("eng-visits-total-v1");
+  function show(total,isLocal){
+    badge.innerHTML="來訪人次 <b>"+total.toLocaleString("zh-TW")+"</b>"+
+      (isLocal?"<span>本機</span>":"");
+    badge.title=isLocal?"外部計數連不上，只計這台裝置開啟次數"
+      :"全站累計，同裝置一天計一次";
+  }
+  if(typeof cached==="number"&&cached>0)show(cached,false);
+  var d=new Date();
+  var today=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+  var countedToday=store("eng-visits-day-v1")===today;
+  var url="https://abacus.jasoncameron.dev/"+(countedToday?"get":"hit")+
+    "/cyril-mingdao-english/visits";
+  var opts={cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"};
+  var timer=null;
+  if(window.AbortController){
+    var ctl=new AbortController();
+    opts.signal=ctl.signal;
+    timer=setTimeout(function(){ctl.abort();},6000);
+  }
+  fetch(url,opts).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(j){
+    if(timer)clearTimeout(timer);
+    var v=j&&j.value;
+    if(typeof v!=="number"||!isFinite(v)||v<0)throw new Error("bad value");
+    store("eng-visits-total-v1",v);
+    if(!countedToday)store("eng-visits-day-v1",today);
+    show(v,false);
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    if(typeof cached==="number"&&cached>0)show(cached,false);
+    else show(local,true);
+  });
 })();
 </script>
 </body>
