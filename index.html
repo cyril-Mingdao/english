@@ -372,6 +372,30 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .sor-actions .btn{flex:1 1 150px}
 .sor-note{color:var(--muted);font-size:13.5px;line-height:1.65;margin:12px 0 0;overflow-wrap:break-word}
 .sor-none{color:var(--muted);font-weight:700;margin:6px 0 0;line-height:1.65}
+/* 查新單字（首頁入口＋字典對照） */
+.lookup{border:3px solid var(--line);border-radius:20px;background:var(--yellow-soft);color:var(--ink);
+  padding:16px clamp(14px,3vw,22px) 14px;margin:14px 0 6px;box-shadow:var(--shadow);min-width:0}
+.lookup h2{margin:0;font-size:clamp(22px,5.5vw,28px);font-weight:900;line-height:1.3}
+.lookup p{margin:5px 0 0;font-weight:700;line-height:1.65;color:var(--ink)}
+.lookup .searchbar{margin:12px 0 4px}
+.lookup-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-weight:800;color:var(--muted)}
+.lookup-ex button{background:var(--surface);color:var(--ink);border:2.5px solid var(--line);border-radius:999px;
+  padding:5px 14px;font:inherit;font-weight:900;min-height:40px}
+.dict-box{margin-top:14px;border-top:2.5px dashed var(--line-soft);padding-top:12px;min-width:0}
+.dict-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.dict-verdict{flex:0 1 auto;border:2.5px solid var(--line);border-radius:999px;padding:2px 13px;
+  font-weight:900;font-size:14.5px;line-height:1.65;overflow-wrap:anywhere}
+.dict-verdict.ok{background:var(--good-bg);color:var(--good)}
+.dict-verdict.warn{background:var(--bad-bg);color:var(--bad)}
+.dict-verdict.info{background:var(--surface);color:var(--muted)}
+.dict-ipa{font-family:"Archivo","Noto Sans TC",sans-serif;font-weight:900;font-size:17px;overflow-wrap:anywhere}
+.dict-audio{flex:0 0 auto;min-height:40px;padding:6px 14px}
+.pos-list{margin-top:10px;display:grid;gap:8px}
+.pos-row{display:flex;gap:9px;align-items:flex-start;min-width:0}
+.pos-tag{flex:0 0 auto;background:var(--black);color:var(--yellow);border:2px solid var(--line);
+  border-radius:999px;padding:1px 11px;font-weight:900;font-size:13.5px;line-height:1.7}
+.pos-def{color:var(--muted);font-weight:700;line-height:1.6;overflow-wrap:anywhere;min-width:0}
+.dict-note{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.65;margin:10px 0 0;overflow-wrap:break-word}
 footer{color:var(--muted);font-size:14px;line-height:1.65;margin-top:44px;border-top:2px solid var(--line-soft);
   padding-top:16px;overflow-wrap:break-word}
 footer .ft-title{color:var(--ink);font-weight:900;font-size:15px;margin:0 0 4px}
@@ -1513,9 +1537,19 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
     <div id="homeLearn"></div>
   </div>
 
-  <div class="searchbar">
-    <input id="q" type="search" placeholder="輸入英文單字變 SoR 字卡，或搜尋主題，例如：development、-less、重音" aria-label="輸入英文單字變 SoR 字卡，或搜尋主題、字母組合">
-    <button id="qbtn" type="button">搜尋</button>
+  <div class="lookup" id="lookup">
+    <h2>🔎 查新單字</h2>
+    <p>遇到新單字，輸入就查：音節拆法、重音、發音、中文翻譯與詞性，還會跟字典音標對照，確認你拆得對不對；規則拆解與字典不一致時會提醒並以字典修正，本站字典已收錄的唸法則保留、註明字典的其他唸法。</p>
+    <div class="searchbar">
+      <input id="q" type="search" placeholder="輸入新單字，例如：development、chaotic、quinoa（也可搜主題：-less、重音）" aria-label="查新單字：輸入英文單字查音節、發音、中譯與詞性，或搜尋主題、字母組合">
+      <button id="qbtn" type="button">查單字</button>
+    </div>
+    <div class="lookup-ex">試試看：
+      <button type="button" data-lookup-ex="development">development</button>
+      <button type="button" data-lookup-ex="chaotic">chaotic</button>
+      <button type="button" data-lookup-ex="recently">recently</button>
+      <button type="button" data-lookup-ex="quinoa">quinoa</button>
+    </div>
   </div>
   <div id="results"></div>
 
@@ -1538,6 +1572,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支全處理，教學 157 支逐支觀看整理（其餘多為重播／非教學跳過），不重複約 196 標題；學習卡附原影片連結，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
+      <li><b>查新單字</b>：詞性與字典音標來自免費字典 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a>（Wiktionary 資料）；規則拆解與字典不一致時提醒並以字典音標修正音節；本站字典已收錄的常見唸法保留，字典另有唸法時會註明。中文查不到時抓 Google 翻譯。查詢只送出你輸入的單字本身。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
@@ -3606,6 +3641,7 @@ function doSearch(){
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
   hydrateGtZh(box);
+  hydrateDictLookup(box);
   box.scrollIntoView({behavior:"smooth",block:"start"});
   if(sor.words.length)speak(sor.words.join(" "),0.85);
 }
@@ -4679,22 +4715,19 @@ function penPlaySeq(seq){
 /* 搜尋 SoR 字卡：輸入任意英文單字就生成，字典有就用字典、沒有用規則拆解，
    真的無法判讀（無母音等）才誠實說明，仍可聽整字朗讀。 */
 var sorCards=[];
-function sorCardHtml(word,idx){
-  var r=penResolve(word);
-  sorCards[idx]={word:r.word,syl:r.syl};
-  var zh=penZh(r.word);
-  var badge=r.src==="dict"?"點讀筆字典":r.src==="rule"?"規則拆解":
-    r.src==="letter"?"字母":r.src==="frag"?"字母組合":"無法判讀";
-  var h='<div class="sor-card"><div class="sor-top"><div class="sor-word">'+esc(r.word)+"</div>"+
-    penZhHtml(r.word,zh)+
-    '<span class="sor-badge'+(r.src==="rule"||!r.known?" rule":"")+'">'+badge+"</span></div>";
+function sorBodyHtml(r,idx,noteOverride){
+  var h="";
   if(r.known&&r.syl){
     var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
-    var ortho=splitWord?splitWord[1]:penOrthoSplit(r.lower.replace(/'/g,""),r.syl.length);
-    if(ortho&&!splitWord&&r.stress>=0){
+    var ortho=(splitWord&&splitWord[1].split("-").length===r.syl.length)?splitWord[1]
+      :penOrthoSplit(r.lower.replace(/'/g,""),r.syl.length);
+    if(ortho&&r.stress>=0){
       var parts=ortho.split("-");
-      if(parts[r.stress])parts[r.stress]=parts[r.stress].toUpperCase();
-      ortho=parts.join("-");
+      if(parts.length===r.syl.length&&parts[r.stress]){
+        parts=parts.map(function(x){return x.toLowerCase()});
+        parts[r.stress]=parts[r.stress].toUpperCase();
+        ortho=parts.join("-");
+      }
     }
     if(ortho)h+='<div class="pen-split">'+esc(r.word)+" = "+esc(ortho)+"</div>";
     var ipaText="/"+r.syl.map(function(sy,i){return (i===r.stress?"ˈ":"")+sy.join("")}).join("·")+"/";
@@ -4710,12 +4743,243 @@ function sorCardHtml(word,idx){
     '<button type="button" class="btn" data-sor-say="'+idx+':0.55">🐢 慢速唸</button>'+
     (r.known&&r.syl&&r.syl.length>1?'<button type="button" class="btn" data-sor-seq="'+idx+'">🧩 逐音節拼唸</button>':"")+
     "</div>";
-  if(r.src==="rule")
+  if(noteOverride)h+='<p class="sor-note">'+noteOverride+"</p>";
+  else if(r.src==="rule")
     h+='<p class="sor-note">字典裡沒有這個字，上面是用拼讀規則拆解的，重音與母音僅供參考；整字朗讀為準。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
   else if(r.known)
     h+='<p class="sor-note">聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
+  return h;
+}
+function sorCardHtml(word,idx){
+  var r=penResolve(word);
+  sorCards[idx]={word:r.word,lower:r.lower,syl:r.syl,stress:r.stress,src:r.src};
+  var zh=penZh(r.word);
+  var badge=r.src==="dict"?"點讀筆字典":r.src==="rule"?"規則拆解":
+    r.src==="letter"?"字母":r.src==="frag"?"字母組合":"無法判讀";
+  var h='<div class="sor-card"><div class="sor-top"><div class="sor-word">'+esc(r.word)+"</div>"+
+    penZhHtml(r.word,zh)+
+    '<span class="sor-badge'+(r.src==="rule"||!r.known?" rule":"")+'" data-sor-badge="'+idx+'">'+badge+"</span></div>";
+  h+='<div class="sor-body" data-sor-body="'+idx+'">'+sorBodyHtml(r,idx)+"</div>";
+  if(r.lower.length>1)
+    h+='<div class="dict-box" data-dict-box="'+idx+'"><p class="dict-note" style="margin:0">📖 正在查字典詞性與發音，並對照拆法…</p></div>';
   return h+"</div>";
 }
+/* ===== 查新單字：dictionaryapi.dev 詞性＋音標對照 =====
+   詞性與發音查免費字典 API（只送單字本身）；字典音標與本站拆法對照：
+   一致標示拆對了，不一致（規則拆解）標示提醒並用字典音標修正音節與重音；
+   本站點讀筆字典已收錄的常見唸法（如 quinoa kin-waa）不被字典另一種
+   唸法覆蓋，只誠實註明字典另有唸法。查不到／連不上都誠實說明。 */
+var POS_ZH={noun:"名詞",verb:"動詞",adjective:"形容詞",adverb:"副詞",pronoun:"代名詞",
+  preposition:"介系詞",conjunction:"連接詞",interjection:"感嘆詞",determiner:"限定詞",
+  article:"冠詞",numeral:"數詞","auxiliary verb":"助動詞","modal verb":"情態動詞",
+  "proper noun":"專有名詞",prefix:"字首",suffix:"字尾",abbreviation:"縮寫",phrase:"片語"};
+var DICT_CACHE_KEY="eng-dict-v1",dictPending={};
+function dictCache(){return store(DICT_CACHE_KEY)||{}}
+function dictLookup(word){
+  var w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(!w||w.length===1||typeof fetch!=="function")return Promise.resolve({state:"err"});
+  var hit=dictCache()[w];
+  if(hit)return Promise.resolve(hit);
+  if(dictPending[w])return dictPending[w];
+  var url="https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w);
+  var timer=new Promise(function(_,rej){setTimeout(function(){rej(0)},7000)});
+  var p=Promise.race([fetch(url),timer]).then(function(res){
+    if(res.status===404)return {state:"nf"};
+    if(!res.ok)throw 0;
+    return res.json();
+  }).then(function(data){
+    if(data&&data.state)return data;
+    if(!Array.isArray(data)||!data.length)return {state:"nf"};
+    var variants=[],seenV={},pos=[],seenP={};
+    data.forEach(function(entry){
+      var phs=(entry.phonetics||[]).slice();
+      if(entry.phonetic)phs.unshift({text:entry.phonetic,audio:""});
+      phs.forEach(function(ph){
+        if(!ph||!ph.text)return;
+        var t=String(ph.text).trim();
+        if(!t||t.indexOf("/-")===0)return;
+        if(seenV[t]){if(ph.audio&&!seenV[t].audio)seenV[t].audio=ph.audio;return}
+        var v={text:t,audio:ph.audio||""};
+        seenV[t]=v;variants.push(v);
+      });
+      (entry.meanings||[]).forEach(function(m){
+        var key=String(m.partOfSpeech||"").toLowerCase();
+        if(!key||seenP[key])return;
+        seenP[key]=1;
+        var def=(m.definitions&&m.definitions[0]&&m.definitions[0].definition)||"";
+        if(def.length>180)def=def.slice(0,180)+"…";
+        pos.push({pos:key,def:def});
+      });
+    });
+    if(!variants.length&&!pos.length)return {state:"nf"};
+    return {state:"ok",variants:variants.slice(0,6),pos:pos.slice(0,5)};
+  }).then(function(out){
+    if(out.state==="ok"||out.state==="nf"){
+      var c=dictCache();
+      if(Object.keys(c).length>1500)c={};
+      c[w]=out;store(DICT_CACHE_KEY,c);
+    }
+    return out;
+  }).catch(function(){return {state:"err"}});
+  dictPending[w]=p;
+  p.then(function(){delete dictPending[w]});
+  return p;
+}
+/* 字典 IPA 字串 → 本站音素陣列＋音節＋重音位置。
+   統一寫法：ɹ→r、g→ɡ、ɛ→e、ɒ→ɑ、ɜː→ɝ、əʊ→oʊ、ɪə/eə/ʊə→加 r、
+   成音節子音 n̩/l̩/m̩→ə＋子音、ɾ→t、長音符號去掉、ə+r 合併成 ɚ。 */
+function dictIpaTokens(text){
+  if(!text)return null;
+  var s=String(text).replace(/[\/\[\]]/g,"").trim();
+  if(!s||s[0]==="-")return null;
+  /* 先把雙母音換成暫存字元，避免 əʊə／aɪə 裡的 ʊə／ɪə 被誤當成捲舌音 */
+  s=s.replace(/əʊ/g,"\uE001").replace(/aɪ/g,"\uE002").replace(/aʊ/g,"\uE003")
+    .replace(/ɔɪ/g,"\uE004").replace(/eɪ/g,"\uE005").replace(/oʊ/g,"\uE006")
+    .replace(/ɹ/g,"r").replace(/g/g,"ɡ").replace(/ɛ/g,"e").replace(/ɒ/g,"ɑ")
+    .replace(/ɜː/g,"ɝ").replace(/ɜ/g,"ɝ")
+    .replace(/ɪə/g,"ɪr").replace(/eə/g,"er").replace(/ʊə/g,"ʊr")
+    .replace(/\uE001/g,"oʊ").replace(/\uE002/g,"aɪ").replace(/\uE003/g,"aʊ")
+    .replace(/\uE004/g,"ɔɪ").replace(/\uE005/g,"eɪ").replace(/\uE006/g,"oʊ")
+    .replace(/n̩/g,"ən").replace(/l̩/g,"əl").replace(/m̩/g,"əm")
+    .replace(/ɾ/g,"t").replace(/ʔ/g,"").replace(/ː/g,"")
+    .replace(/\(w\)/g,"w").replace(/[()]/g,"");
+  var multi=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ"],
+      single="pbtdkɡfvθðszʃʒhmnŋlrwj iɪeæɑɔʊuʌəɝɚo",
+      tokens=[],stressAt=-1,i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c==="ˈ"){if(stressAt<0)stressAt=tokens.length;i++;continue}
+    if(c==="ˌ"||c==="."||c===" "||c==="-"){i++;continue}
+    var m=null;
+    for(var j=0;j<multi.length;j++)if(s.substr(i,2)===multi[j]){m=multi[j];break}
+    if(m){tokens.push(m);i+=2;continue}
+    if(c!==" "&&single.indexOf(c)>-1){tokens.push(c);i++;continue}
+    i++;
+  }
+  if(!tokens.some(function(t){return PEN_VOWELS[t]}))return null;
+  var merged=[];
+  for(i=0;i<tokens.length;i++){
+    if((tokens[i]==="ə"||tokens[i]==="ɝ")&&tokens[i+1]==="r"){
+      merged.push(tokens[i]==="ə"?"ɚ":"ɝ");
+      if(stressAt>i+1)stressAt--;
+      i++;continue;
+    }
+    merged.push(tokens[i]==="o"?"oʊ":tokens[i]);
+  }
+  var syl=penSyllabify(merged),stress=syl.length===1?0:-1,pos=0;
+  if(stressAt>=0){
+    for(var k=0;k<syl.length;k++){
+      if(stressAt<pos+syl[k].length){stress=k;break}
+      pos+=syl[k].length;
+    }
+  }
+  return {tokens:merged,syl:syl,stress:stress};
+}
+function dictNormTok(t){
+  return t==="ɡ"?"g":t==="ɔ"?"ɑ":t==="ɝ"?"ɚ":t==="ɛ"?"e":t==="o"?"oʊ":t;
+}
+function dictCompare(siteSyl,siteStress,dict){
+  var a=[];siteSyl.forEach(function(sy){a=a.concat(sy)});
+  a=a.map(dictNormTok);
+  var b=dict.tokens.map(dictNormTok);
+  /* 編輯距離挑最接近本站拆法的字典唸法（多種唸法時不誤判） */
+  var dp=[],i,j;
+  for(i=0;i<=a.length;i++){dp.push([i]);for(j=1;j<=b.length;j++)dp[i].push(i===0?j:0)}
+  for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  var dist=dp[a.length][b.length];
+  var stressOk=dict.stress<0||siteSyl.length===1||dict.stress===siteStress;
+  var soft=false,match=false;
+  if(a.length===b.length){
+    var hard=0;
+    for(i=0;i<a.length;i++){
+      if(a[i]===b[i])continue;
+      var pair=[a[i],b[i]].sort().join("|");
+      if(pair==="ə|ɪ"||pair==="i|ɪ")soft=true;else hard++;
+    }
+    match=hard===0;
+  }
+  return {dist:dist+(stressOk?0:2),match:match&&stressOk,soft:soft,stressOk:stressOk};
+}
+function hydrateDictLookup(root){
+  if(!root)return;
+  root.querySelectorAll("[data-dict-box]").forEach(function(box){
+    var idx=Number(box.getAttribute("data-dict-box")),card=sorCards[idx];
+    if(!card)return;
+    dictLookup(card.lower).then(function(res){
+      if(!box.isConnected)return;
+      renderDictBox(box,idx,card,res);
+    });
+  });
+}
+function renderDictBox(box,idx,card,res){
+  if(res.state==="nf"){
+    box.innerHTML='<div class="dict-head"><span class="dict-verdict info">📖 字典查不到這個字</span></div>'+
+      '<p class="dict-note">免費字典（dictionaryapi.dev）沒有收錄，可能是專有名詞、動詞變化形或拼字不同；詞性查不到，上面的拆法僅供參考，整字朗讀為準。</p>';
+    return;
+  }
+  if(res.state!=="ok"){
+    box.innerHTML='<div class="dict-head"><span class="dict-verdict info">📖 字典連不上</span></div>'+
+      '<p class="dict-note">目前連不到字典服務（離線或服務暫時無法使用），詞性查不到、拆法還沒對照；上面的拆法僅供參考，整字朗讀為準，連上網路後再查一次。</p>';
+    return;
+  }
+  var parsed=res.variants.map(function(v){
+    return {text:v.text,audio:v.audio,ipa:dictIpaTokens(v.text)};
+  }).filter(function(v){return v.ipa});
+  var best=null,bestCmp=null;
+  parsed.forEach(function(v){
+    if(card.syl){
+      var cmp=dictCompare(card.syl,card.stress,v.ipa);
+      if(!best||cmp.dist<bestCmp.dist){best=v;bestCmp=cmp}
+    }else if(!best||(v.audio&&!best.audio)){best=v}
+  });
+  var audio=(best&&best.audio)||(res.variants.filter(function(v){return v.audio})[0]||{}).audio||"";
+  var verdict,note="";
+  function correctWithDict(msg){
+    var r2={word:card.word,lower:card.lower,known:true,src:"dictapi",
+      syl:best.ipa.syl,stress:best.ipa.stress>=0?best.ipa.stress:0,stressGuess:false};
+    if(sorCards[idx]===card){card.syl=r2.syl;card.stress=r2.stress}
+    var cardEl=box.closest(".sor-card");
+    var bodyEl=cardEl&&cardEl.querySelector('[data-sor-body="'+idx+'"]');
+    if(bodyEl)bodyEl.innerHTML=sorBodyHtml(r2,idx,
+      "已依字典音標修正音節與重音；聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。");
+    var badgeEl=cardEl&&cardEl.querySelector('[data-sor-badge="'+idx+'"]');
+    if(badgeEl){badgeEl.textContent="字典校正";badgeEl.classList.remove("rule")}
+    verdict='<span class="dict-verdict warn">⚠️ '+msg+"</span>";
+  }
+  if(!best){
+    verdict='<span class="dict-verdict info">📖 字典有詞性，音標無法判讀</span>';
+    note="字典這筆資料的音標格式本站讀不懂，拆法還沒對照，僅供參考。";
+  }else if(!card.syl){
+    correctWithDict("本站拆不出來，已用字典音標補上音節");
+  }else if(bestCmp.match){
+    verdict='<span class="dict-verdict ok">✓ 拆法與字典音標一致，拆對了'+
+      (bestCmp.soft?"（弱化母音 ɪ／ə 兩種唸法都可以）":"")+"</span>";
+  }else if(card.src==="dict"){
+    verdict='<span class="dict-verdict info">📖 字典另有唸法，本站拆法也是常見唸法</span>';
+    note="這個字有不只一種唸法：本站字卡用上面這種，字典音標是另一種，兩種都聽得懂，練一種就好。";
+  }else{
+    correctWithDict("拆法與字典音標不一致，拆法可能有誤，已用字典音標修正");
+  }
+  var posHtml=res.pos.length?'<div class="pos-list">'+res.pos.map(function(m){
+    return '<div class="pos-row"><span class="pos-tag">'+esc(POS_ZH[m.pos]||m.pos)+"</span>"+
+      (m.def?'<span class="pos-def">'+esc(m.def)+"</span>":"")+"</div>";
+  }).join("")+"</div>":"";
+  box.innerHTML='<div class="dict-head">'+verdict+
+    (best?'<span class="dict-ipa">字典音標 '+esc(best.text)+"</span>":"")+
+    (audio?'<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+'">🔊 字典發音</button>':"")+
+    "</div>"+posHtml+
+    (note?'<p class="dict-note">'+note+"</p>":"")+
+    '<p class="dict-note">詞性與音標來源：dictionaryapi.dev（Wiktionary）；中文翻譯在字卡上方標籤。</p>';
+}
+document.addEventListener("click",function(e){
+  var ex=e.target.closest("[data-lookup-ex]");
+  if(ex){$("#q").value=ex.dataset.lookupEx;doSearch();return}
+  var da=e.target.closest("[data-dict-audio]");
+  if(da){
+    try{new Audio(da.dataset.dictAudio).play()}catch(err){}
+  }
+});
 function sorSearchHtml(q){
   var raw=q.match(/[A-Za-z][A-Za-z'’]*/g)||[];
   var seen={},tokens=[];
@@ -4727,7 +4991,7 @@ function sorSearchHtml(q){
   sorCards=[];
   if(!tokens.length)return {html:"",words:[]};
   var shown=tokens.slice(0,6);
-  var html='<h2 class="sec">SoR 字卡</h2>'+shown.map(function(t,i){return sorCardHtml(t,i)}).join("");
+  var html='<h2 class="sec">🔎 查新單字結果 · SoR 字卡</h2>'+shown.map(function(t,i){return sorCardHtml(t,i)}).join("");
   if(tokens.length>shown.length)
     html+='<p class="sor-note">一次顯示前 6 個單字的字卡，其餘單字請分開搜尋。</p>';
   return {html:html,words:shown};
