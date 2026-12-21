@@ -1087,6 +1087,241 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   #splitStage .feedback .btn,#p44Body>.stage .feedback .btn{
     min-height:clamp(48px,7dvh,62px)}
 }
+
+/* ===== 全面修正（2026-12-21）：手機題目頁一屏、導覽列全程凍結、解說同一行、
+   刪重複按鈕、瀏覽頁文字跟著放大填滿空白 ===== */
+/* 重複播放鈕只留一顆：拆字作答後收「先聽發音」（解說框有「再聽一次」）；
+   44音聽音作答後收上方「再聽一次例字」（解說框有同一顆）；聽音模式篩選列無作用直接隱藏 */
+#splitStage:has(.feedback.show) .center.mt [data-speak]{display:none}
+#p44Body>.stage:has(.feedback.show)>.center:not(.mt){display:none}
+body[data-p44mode="quiz"] #p44Filter{display:none!important}
+/* 平板導覽列壓扁：一列 8 顆，不再折兩列 */
+@media(min-width:641px) and (max-width:900px){
+  .nav-bar{padding:5px 10px;gap:6px}
+  .nav-in{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .nav-in button{font-size:clamp(11px,1.75vw,14.5px);padding:4px 1px;min-height:34px;letter-spacing:0}
+  .nav-tools{flex-direction:row;gap:2px}
+  .fs-btn{width:32px;height:32px;min-height:32px;border-radius:9px}
+  .fs-btn svg{width:17px;height:17px}
+  .home-btn svg{width:18px;height:18px}
+}
+/* 瀏覽頁文字跟著框放大、卡內空白填滿（首頁／學習卡／字母組合／字根／收藏句／14天／44音瀏覽） */
+.hero{padding:clamp(18px,3vw,36px)}
+.hero .kicker{font-size:clamp(12.5px,1.2vw,15px)}
+.hero h1{font-size:clamp(30px,4.6vw,56px)}
+.hero p{font-size:clamp(15.5px,1.5vw,19.5px);line-height:1.65}
+.sp-start{font-size:clamp(18px,2vw,25px);min-height:clamp(58px,6.5vw,74px)}
+.sp-saved-btn{font-size:clamp(16px,1.7vw,21px);min-height:clamp(58px,6.5vw,74px)}
+.sp-chip{font-size:clamp(13.5px,1.35vw,17px);padding:clamp(6px,.8vw,10px) clamp(10px,1.2vw,16px)}
+.searchbar input{font-size:clamp(16px,1.5vw,19px);min-height:clamp(52px,5.5vw,62px)}
+.searchbar button{font-size:clamp(16px,1.5vw,19px);padding:0 clamp(16px,2vw,26px)}
+h2.sec{font-size:clamp(21px,2.4vw,31px);margin-top:clamp(24px,3vw,38px)}
+p.sub{font-size:clamp(14.5px,1.4vw,17.5px)}
+.group-label{font-size:clamp(16px,1.7vw,22px)}
+.grid,.pgrid{gap:clamp(10px,1.4vw,18px)}
+.prac{min-height:clamp(136px,15vw,196px);padding:clamp(12px,1.6vw,21px);gap:5px}
+.cat{min-height:clamp(108px,11.5vw,154px);padding:clamp(12px,1.6vw,21px);gap:5px}
+.prac .ic,.cat .ic{font-size:clamp(23px,2.4vw,33px)}
+.prac b,.cat b{font-size:clamp(16.5px,1.8vw,22.5px)}
+.prac .d{font-size:clamp(13px,1.25vw,15.5px);-webkit-line-clamp:3}
+.prac .n,.cat .n{font-size:clamp(13.5px,1.3vw,16.5px)}
+.view h2{font-size:clamp(24px,3vw,39px)}
+.lede{font-size:clamp(15px,1.5vw,18.5px);max-width:74em;line-height:1.7}
+.lessons{grid-template-columns:repeat(auto-fill,minmax(min(350px,100%),1fr));gap:clamp(12px,1.5vw,20px)}
+.lesson{padding:clamp(15px,1.8vw,23px);gap:clamp(8px,1vw,12px)}
+.lesson h3{font-size:clamp(17.5px,1.9vw,23.5px)}
+.lesson p{font-size:clamp(15px,1.45vw,18px);line-height:1.7}
+.ex{padding:clamp(10px,1.3vw,16px) clamp(12px,1.5vw,18px)}
+.ex .en{font-size:clamp(16px,1.6vw,20.5px)}
+.ex .zh{font-size:clamp(14px,1.35vw,17px)}
+.btn{font-size:clamp(14.5px,1.35vw,17px);min-height:clamp(46px,5vw,54px)}
+.combo-grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:clamp(12px,1.5vw,20px)}
+.combo-card{padding:clamp(14px,1.7vw,22px);gap:clamp(8px,1vw,12px)}
+.combo-spell{font-size:clamp(30px,3.2vw,43px)}
+.combo-ipa{font-size:clamp(15px,1.5vw,19px);padding:4px 12px}
+.combo-note{font-size:clamp(14px,1.35vw,17px);line-height:1.65}
+.combo-word{padding:clamp(7px,.9vw,11px) clamp(11px,1.3vw,16px);min-height:clamp(48px,5.5vw,58px)}
+.combo-word b{font-size:clamp(16.5px,1.6vw,20.5px)}
+.combo-word span{font-size:clamp(12.5px,1.2vw,15px)}
+.combo-actions button,.combo-actions a{font-size:clamp(13.5px,1.3vw,16.5px);min-height:clamp(44px,5vw,52px)}
+.p44-hint{font-size:clamp(14px,1.35vw,17px)}
+.p44-grid{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:clamp(12px,1.5vw,20px)}
+.p44-card{padding:clamp(12px,1.5vw,19px);gap:clamp(6px,.8vw,10px)}
+.p44-type{font-size:clamp(12.5px,1.2vw,15px)}
+.p44-sym.main{flex-basis:clamp(86px,9.5vw,132px)}
+.p44-sym.coda{flex-basis:clamp(50px,5.5vw,78px)}
+.p44-sym.main img.tall{height:clamp(120px,14vw,196px)}
+.p44-sym figcaption{font-size:clamp(11.5px,1.1vw,14px)}
+.p44-ipa{font-size:clamp(23px,2.4vw,31px)}
+.p44-audio-tag{font-size:clamp(12.5px,1.2vw,15px)}
+.p44-spell{font-size:clamp(13.5px,1.3vw,16.5px);padding:5px 11px}
+.p44-word{font-size:clamp(19px,2vw,25.5px)}
+.p44-zh{font-size:clamp(14px,1.35vw,17px)}
+.p44-note{font-size:clamp(13px,1.25vw,15.5px)}
+.p44-actions button{font-size:clamp(13.5px,1.3vw,16.5px);min-height:clamp(44px,5vw,52px)}
+.p44-tabs button,.p44-filter button{font-size:clamp(14.5px,1.4vw,17.5px);min-height:clamp(46px,5vw,54px)}
+.sp-filter button{font-size:clamp(15px,1.5vw,18.5px);min-height:clamp(48px,5.2vw,56px)}
+.sp-savedlist{padding:6px clamp(14px,2vw,26px)}
+.sp-savedrow{padding:clamp(14px,1.8vw,22px) 0;gap:clamp(12px,1.5vw,18px)}
+.sp-savedrow .say{width:clamp(48px,5vw,60px);height:clamp(48px,5vw,60px);font-size:clamp(20px,2vw,25px)}
+.sp-savedrow .en{font-size:clamp(18px,1.9vw,23.5px)}
+.sp-savedrow .zh{font-size:clamp(15px,1.45vw,18px);line-height:1.6}
+.sp-savedrow .del{font-size:clamp(14px,1.35vw,16.5px);min-height:clamp(44px,5vw,52px);padding:6px 16px}
+.days{grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:clamp(12px,1.5vw,20px)}
+.day{padding:clamp(15px,1.8vw,23px)}
+.day h3{font-size:clamp(17px,1.8vw,22.5px)}
+.chip{font-size:clamp(15px,1.5vw,18.5px);padding:clamp(8px,1vw,12px) clamp(13px,1.5vw,19px);min-height:clamp(44px,5vw,54px)}
+.notebox{font-size:clamp(14px,1.35vw,17px);padding:clamp(13px,1.6vw,20px) clamp(15px,1.8vw,22px)}
+.empty{font-size:clamp(16px,1.6vw,20px);padding:clamp(30px,4vw,52px) 12px}
+.sp-stat{padding:clamp(15px,1.8vw,23px)}
+.sp-stat .n{font-size:clamp(30px,3.2vw,43px)}
+.sp-stat .t{font-size:clamp(14.5px,1.4vw,17.5px)}
+.sp-vocab .n{font-size:clamp(26px,2.8vw,39px)}
+.sp-vocab .t{font-size:clamp(14px,1.35vw,17px)}
+summary{font-size:clamp(16.5px,1.7vw,21px);padding:clamp(14px,1.7vw,20px) clamp(16px,2vw,24px)}
+.ep{padding:clamp(10px,1.3vw,16px) clamp(14px,1.8vw,22px)}
+.ep b{font-size:clamp(16px,1.6vw,20px)}
+.ep .pg{font-size:clamp(14px,1.35vw,17px)}
+footer{font-size:clamp(13.5px,1.25vw,16px)}
+footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
+/* 手機題目頁一屏：拆字／測驗／閃卡／44音翻面與聽音，標題長說明篩選列收起，
+   導覽列凍結在頂部，題目卡填滿其餘高度，內容隨螢幕高度縮放不捲動 */
+@media(max-width:640px){
+  body[data-view="quiz"],body[data-view="split"],body[data-view="flash"],
+  body[data-view="cards44"][data-p44mode="flip"],body[data-view="cards44"][data-p44mode="quiz"]{
+    height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  body[data-view="quiz"] nav,body[data-view="split"] nav,body[data-view="flash"] nav,
+  body[data-view="cards44"][data-p44mode="flip"] nav,body[data-view="cards44"][data-p44mode="quiz"] nav{flex:0 0 auto}
+  body[data-view="quiz"] .wrap,body[data-view="split"] .wrap,body[data-view="flash"] .wrap,
+  body[data-view="cards44"][data-p44mode="flip"] .wrap,body[data-view="cards44"][data-p44mode="quiz"] .wrap{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+    padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body[data-view="quiz"] .view.on,body[data-view="split"] .view.on,body[data-view="flash"] .view.on,
+  body[data-view="cards44"][data-p44mode="flip"] .view.on,
+  body[data-view="cards44"][data-p44mode="quiz"] .view.on{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #view-quiz>h2,#view-split>h2,#view-flash>h2,
+  body[data-p44mode="flip"] #view-cards44>h2,body[data-p44mode="quiz"] #view-cards44>h2,
+  #view-quiz>.lede,#view-split>.lede,#view-flash>.lede,
+  body[data-p44mode="flip"] #view-cards44>.lede,body[data-p44mode="quiz"] #view-cards44>.lede,
+  body[data-p44mode="flip"] #view-cards44>.p44-attr,body[data-p44mode="quiz"] #view-cards44>.p44-attr{display:none}
+  #view-flash>label{font-size:14px;margin:8px 0 0;flex-wrap:nowrap}
+  #view-flash select{flex:1 1 auto;min-height:38px;padding:5px 10px;font-size:15px}
+  #view-cards44 .p44-tabs{margin:8px 0 0;gap:6px;flex-wrap:nowrap}
+  #view-cards44 .p44-tabs button{flex:1 1 0;min-height:38px;padding:5px 2px;font-size:13.5px}
+  body[data-p44mode="flip"] #view-cards44 .p44-filter{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0 0}
+  body[data-p44mode="flip"] #view-cards44 .p44-filter button{min-height:32px;padding:3px 2px;font-size:12.5px}
+  #p44Body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #quizStage,#splitStage,#flashStage,#p44Body>.stage{
+    flex:1 1 auto;min-height:0;margin-top:8px;display:flex;flex-direction:column;
+    padding:12px;overflow-y:auto;overscroll-behavior:contain}
+  #quizStage>*,#splitStage>*,#flashStage>*,#p44Body>.stage>*{flex:0 0 auto}
+  #quizStage .bar,#splitStage .bar,#flashStage .bar,#p44Body>.stage .bar{height:10px}
+  #quizStage .meta,#splitStage .meta,#flashStage .meta,#p44Body>.stage .meta{
+    margin:6px 0 0;font-size:13.5px;line-height:1.45}
+  .quiz-q{font-size:clamp(19px,3dvh,25px);line-height:1.45;margin:10px 0 8px}
+  #splitStage .bigword{font-size:clamp(34px,6dvh,50px);margin:8px 0 0}
+  #splitStage .prompt,#p44Body>.stage .prompt{font-size:13.5px;margin:2px 0 8px!important}
+  #p44Body>.stage .prompt b.en{font-size:19px!important}
+  #quizStage .opts,#splitStage .opts{
+    width:100%;max-width:none;flex:1 1 auto;min-height:0;
+    grid-auto-rows:minmax(0,1fr);gap:8px;margin:0}
+  #quizStage .opt,#splitStage .opt{
+    min-height:0;padding:6px 12px;font-size:clamp(17px,2.7dvh,23px);line-height:1.35;border-radius:14px}
+  #quizStage .feedback,#splitStage .feedback,#p44Body>.stage .feedback{
+    width:100%;max-width:none;margin-top:8px;padding:10px 14px;
+    font-size:clamp(15.5px,2.4dvh,18px);line-height:1.55}
+  #splitStage .feedback .split,#p44Body>.stage .feedback .split{font-size:clamp(19px,3dvh,24px)}
+  #quizStage:has(.feedback.show) .opt,#splitStage:has(.feedback.show) .opt{
+    font-size:clamp(15px,2.3dvh,20px)}
+  #splitStage:has(.feedback.show) .bigword{font-size:clamp(28px,4.6dvh,40px)}
+  #splitStage:has(.feedback.show) .prompt{display:none}
+  #quizStage .center.mt,#splitStage .center.mt,#flashStage .center.mt,#p44Body>.stage .center.mt{
+    width:100%;flex-wrap:nowrap;gap:8px;margin-top:8px}
+  #quizStage .btn,#splitStage .btn,#flashStage .btn,#p44Body>.stage .btn{
+    flex:1 1 0;min-width:0;min-height:50px;padding:8px 4px;
+    font-size:clamp(14.5px,4.2vw,17.5px);white-space:nowrap}
+  #splitStage .feedback .btn,#p44Body>.stage .feedback .btn{min-height:46px;font-size:15px;white-space:normal;line-height:1.3;padding:6px 8px}
+  #quizStage>.center:not(.mt),#splitStage>.center:not(.mt),#flashStage>.center:not(.mt),
+  #p44Body>.stage.center{margin:auto 0;min-height:0;overflow-y:auto;width:100%}
+  #quizStage>.center .btn,#splitStage>.center .btn,#flashStage>.center .btn,
+  #p44Body>.stage.center .btn{flex:0 0 auto;width:100%}
+  /* 閃卡：卡片吃掉剩餘高度 */
+  #flashStage .flash{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin-top:8px}
+  #flashStage .flash-in{height:100%;min-height:0}
+  #flashStage .face{padding:16px 14px;gap:8px}
+  #flashStage .face .en{font-size:clamp(24px,4.6dvh,38px);line-height:1.4}
+  #flashStage .face .zh{font-size:clamp(19px,3.6dvh,27px)}
+  #flashStage .face .note{font-size:clamp(15px,2.7dvh,18.5px);line-height:1.65}
+  #flashStage .face .hint{font-size:13px}
+  /* 44音翻面：卡片吃掉剩餘高度，符號隨高度縮放 */
+  #p44Body .p44-flip{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin-top:8px}
+  #p44Body .p44-flip-in{height:100%;min-height:0}
+  #p44Body .p44-face{padding:14px 12px;gap:8px}
+  #p44Body .p44-face .symimg{width:clamp(118px,26dvh,212px)}
+  #p44Body .p44-face .symimg.tall{width:auto;height:clamp(152px,32dvh,254px)}
+  #p44Body .p44-face .p44-pair.symimg{width:clamp(200px,42dvh,320px)}
+  #p44Body .p44-face .word{font-size:clamp(32px,5.6dvh,46px)}
+  #p44Body .p44-face.back .symrow img{width:56px;height:56px}
+  #p44Body .p44-face.back .symrow img.tall{width:auto;height:76px}
+  /* 44音聽音：選項填滿均分，作答後縮一階＋解說同一屏 */
+  #p44Body>.stage>.center:not(.mt){display:flex;width:100%;margin-top:2px}
+  #p44Body>.stage>.center:not(.mt) .btn{flex:1 1 auto}
+  #p44Body .p44-opts{
+    width:100%;max-width:none;flex:1 1 auto;min-height:0;
+    grid-auto-rows:minmax(0,1fr);gap:10px;margin-top:10px}
+  #p44Body .p44-opts .opt{min-height:0;padding:8px}
+  #p44Body .p44-opts .opt img{width:clamp(60px,12.5dvh,102px)}
+  #p44Body .p44-opts .opt img.tall{width:auto;height:clamp(76px,15.5dvh,128px)}
+  #p44Body .p44-opts .opt .p44-pair{width:clamp(120px,24dvh,200px)}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img{width:clamp(44px,8.5dvh,70px)}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img.tall{width:auto;height:clamp(56px,10.5dvh,88px)}
+  #p44Body img.p44-fb-sym{width:40px;height:40px}
+  /* 學習模式手機作答：導覽列不再隱藏、全程凍結，題卡填滿導覽列以下高度 */
+  body.learn-focus{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  body.learn-focus nav{display:block;flex:0 0 auto}
+  body.learn-focus .wrap{height:auto;flex:1 1 auto;min-height:0;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.learn-focus .sp-sent{font-size:clamp(21px,min(6.8vw,3.9dvh),29px);margin:8px 0 4px}
+  body.learn-focus .sp-zh{font-size:clamp(15.5px,4.4vw,18px)}
+  body.learn-focus .sp-controls{padding-top:10px}
+  body.learn-focus .sp-round{width:clamp(50px,8dvh,60px);height:clamp(50px,8dvh,60px);font-size:22px}
+  body.learn-focus .sp-round.main{width:clamp(62px,10dvh,78px);height:clamp(62px,10dvh,78px);font-size:30px}
+  body.learn-focus .sp-btn{min-height:50px}
+  body.learn-focus .sp-opts .opt{min-height:47px;font-size:clamp(17px,4.8vw,20px)}
+  body.learn-focus .sp-opts.sym .opt{min-height:78px}
+  body.learn-focus .sp-feedback.show{padding:12px;font-size:16.5px}
+  body.learn-focus .sp-check{width:36px;height:36px;font-size:21px}
+  body.learn-focus .sp-done .sp-bolt svg{height:46px}
+  body.learn-focus .sp-done h3{font-size:24px!important}
+  body.learn-focus .sp-xp{font-size:clamp(27px,7.5vw,36px)}
+}
+@media(max-width:640px) and (max-height:700px){
+  #quizStage,#splitStage,#flashStage,#p44Body>.stage{padding:10px}
+  .quiz-q{font-size:clamp(17px,2.8dvh,21px);margin:7px 0 6px}
+  #splitStage .bigword{font-size:clamp(29px,5.4dvh,40px)}
+  #quizStage .opt,#splitStage .opt{font-size:clamp(15.5px,2.5dvh,19px)}
+  #quizStage .feedback,#splitStage .feedback,#p44Body>.stage .feedback{
+    font-size:15px;padding:8px 12px;margin-top:6px}
+  #quizStage .btn,#splitStage .btn,#flashStage .btn,#p44Body>.stage .btn{min-height:46px}
+  #flashStage .face{padding:12px 12px;gap:6px}
+  #flashStage .face .en{font-size:clamp(20px,3.5dvh,26px)}
+  #flashStage .face .zh{font-size:clamp(16.5px,2.9dvh,20px)}
+  #flashStage .face .note{font-size:13.5px}
+  #p44Body .p44-face{padding:10px;gap:6px}
+  #p44Body .p44-face .symimg{width:clamp(88px,19dvh,130px)}
+  #p44Body .p44-face .symimg.tall{height:clamp(114px,24dvh,164px)}
+  #p44Body .p44-face .word{font-size:clamp(28px,5dvh,38px)}
+  #p44Body .p44-opts{gap:8px;margin-top:8px}
+  #p44Body .p44-opts .opt img{width:clamp(52px,11dvh,82px)}
+  #p44Body .p44-opts .opt img.tall{height:clamp(66px,13.5dvh,104px)}
+  body.learn-focus .sp-card{padding:12px 14px}
+  body.learn-focus .sp-sent{font-size:clamp(20px,min(6.6vw,3.8dvh),26px)}
+  body.learn-focus .sp-btn{min-height:46px}
+  body.learn-focus .sp-opts .opt{min-height:43px}
+  body.learn-focus .sp-opts.sym .opt{min-height:68px}
+}
 </style>
 </head>
 <body>
@@ -2906,8 +3141,7 @@ function renderP44Flip(){
       '<div class="p44-face front"><span class="hint" style="opacity:.75;font-weight:700">看符號，先自己唸這個音</span><span class="p44-soundwrap" data-p44sound="'+esc(x[0])+'" title="點符號聽單音">'+p44MainSym(x,"symimg",true)+'</span><span style="opacity:.75;font-weight:700;font-size:14px">點符號聽單音（'+(P44_AUDIO[x[0]]?"真人示範音":"合成音")+'）· 點其他地方翻面看例字</span></div>'+
       '<div class="p44-face back"><div class="symrow" data-p44sound="'+esc(x[0])+'" title="點符號聽 /'+esc(x[0])+'/ 單音">'+p44MainSym(x,"")+(x[6]?p44Img(x[6],"","/"+x[0]+"/ 的韻尾形符號圖"):"")+'</div><span class="word">'+esc(x[2])+'</span><span style="font-size:21px;font-weight:900">'+esc(x[3])+'</span><span class="p44-spell">/'+esc(x[0])+'/ · 常見拼法：'+esc(x[4])+'</span>'+(x[7]?'<span style="font-size:14px;font-weight:700">'+esc(x[7])+'</span>':"")+'<span style="font-weight:700;font-size:14px">點符號聽單音 · 點其他地方翻回正面</span></div>'+
     '</div></div>'+
-    '<div class="center mt"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
-    '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 聽例字</button> '+
+    '<div class="center mt"><button type="button" class="btn solid" data-speak="'+esc(x[2])+'">🔊 聽例字</button> '+
     '<button type="button" class="btn'+(mark==="hard"?" dark":"")+'" id="p44FlipHard">★ 還不熟</button> '+
     '<button type="button" class="btn solid" id="p44FlipKnown">✓ 記住了</button> '+
     '<button type="button" class="btn dark" id="p44FlipSkip">跳過 →</button></div></div>';
@@ -2984,9 +3218,9 @@ function renderP44Quiz(autoplay){
 document.addEventListener("click",function(e){
   var snd=e.target.closest("[data-p44sound]");
   if(snd){p44Speak(snd.dataset.p44sound,snd);return}
-  var t=e.target.closest("[data-p44mode]");
+  var t=e.target.closest("#p44Tabs button[data-p44mode]");
   if(t){p44Mode=t.dataset.p44mode;if(p44Mode==="flip")p44Flip=null;if(p44Mode==="quiz")p44Quiz=null;renderP44();return}
-  var f=e.target.closest("[data-p44filter]");
+  var f=e.target.closest("#p44Filter button[data-p44filter]");
   if(f){p44Filter=f.dataset.p44filter;if(p44Mode==="flip")p44Flip=null;renderP44();return}
   var m=e.target.closest("[data-p44mark]");
   if(m){p44Mark(m.dataset.p44ipa,m.dataset.p44mark);renderP44Browse();return}
@@ -3615,11 +3849,9 @@ function finishLearn(){
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">🔥 連續學習 '+streakOf(r.stats)+' 天</span>'+
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">今日已說 '+r.day.spoken+' 句</span>'+
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">今日 '+Math.round(r.day.sec/60)+' 分鐘</span></div>'+
-    '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnAgain">⚡ 再來一輪</button>'+
-    '<button type="button" class="sp-btn yellow" id="learnHome">繼續（回首頁）</button></div>'+
+    '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnAgain">⚡ 再來一輪</button></div>'+
     '</div></div>';
   $("#learnAgain").addEventListener("click",function(){startLearn(mode,mode==="saved"?savedIdxs:null)});
-  $("#learnHome").addEventListener("click",function(){go("home")});
   window.scrollTo(0,0);
 }
 function renderLearnQ(){
@@ -4194,8 +4426,7 @@ function renderSaved(){
   var h='<div class="sp-filter">'+[["all","全部"],["new","新儲存"],["reviewed","已複習"]].map(function(f){
     return '<button type="button" data-savedfilter="'+f[0]+'" class="'+(savedFilter===f[0]?"on":"")+'">'+f[1]+"（"+counts[f[0]]+"）</button>"}).join("")+"</div>";
   if(!all.length){
-    h+='<div class="empty">還沒有收藏的句子。<br>到任一學習類別，在學習卡按「☆ 收藏」，句子就會收進這裡。</div>'+
-      '<div class="center"><button type="button" class="btn solid" data-go="home">回首頁挑句子</button></div>';
+    h+='<div class="empty">還沒有收藏的句子。<br>到任一學習類別，在學習卡按「☆ 收藏」，句子就會收進這裡。</div>';
   }else if(!list.length){
     h+='<div class="empty">這個分類目前沒有句子。</div>';
   }else{
