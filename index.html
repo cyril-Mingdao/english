@@ -1040,6 +1040,53 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   body.learn-focus .sp-btn{font-size:17.5px}
   body.learn-focus .sp-feedback.show{font-size:15.5px}
 }
+
+/* ===== 解說框同一行：✅答對了！/❌答錯了 與解釋文字同一行顯示（寬螢幕），
+   解釋字適度放大隨螢幕自動縮放；窄螢幕自然換行。測驗／拆字／44音／學習模式全面。 ===== */
+.fb-verdict{white-space:nowrap}
+.feedback{font-size:17px;line-height:1.6}
+.sp-feedback{font-size:17px;line-height:1.6}
+.feedback .fb-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fb-hint{display:block;margin-top:10px;font-size:.8em;font-weight:700;opacity:.85;line-height:1.55}
+/* 學習模式：✓/✕ 與解說同一行，解說靠左流排 */
+.sp-feedback .fb-line{display:flex;align-items:center;gap:14px;text-align:left}
+.sp-feedback .fb-body{flex:1 1 auto;min-width:0}
+#view-learn .sp-feedback .sp-check,body.learn-focus .sp-feedback .sp-check{flex:0 0 auto;margin:0}
+.sp-feedback .fb-body .sp-sent,.sp-feedback .fb-body .sp-zh,.sp-feedback .fb-body .sp-sub{text-align:left}
+.sp-feedback .fb-body .sp-vs{justify-content:flex-start;margin:2px 0}
+.sp-feedback .fb-body .sp-actions{justify-content:flex-start}
+/* 解釋文字跟著解說框字級走（蓋掉舊的 inline 小字），適度放大 */
+#view-learn .sp-feedback .sp-sub,body.learn-focus .sp-feedback .sp-sub{
+  font-size:inherit!important;color:var(--ink);line-height:1.6;margin:2px 0}
+#view-learn .sp-feedback .sp-zh,body.learn-focus .sp-feedback .sp-zh{
+  font-size:inherit;margin:2px 0;line-height:1.6}
+@media(min-width:641px){
+  #quizStage .feedback,#splitStage .feedback,#p44Body>.stage .feedback,
+  #view-learn .sp-feedback.show{
+    font-size:clamp(20px,min(2.4vw,4dvh),32px);line-height:1.55}
+}
+@media(min-width:641px) and (max-height:640px){
+  #quizStage .feedback,#splitStage .feedback,#p44Body>.stage .feedback,
+  #view-learn .sp-feedback.show{font-size:clamp(15.5px,3.4dvh,20px)}
+}
+@media(max-width:640px){
+  #quizStage .feedback,#splitStage .feedback,#p44Body>.stage .feedback{font-size:18px;line-height:1.6}
+  body.learn-focus .sp-feedback.show{font-size:17px;line-height:1.6}
+  .sp-feedback .fb-line{gap:10px;align-items:flex-start}
+  .sp-feedback .sp-check{margin-top:2px}
+}
+
+/* 作答後解說進場：題目區同步收一階，選項列可縮小，解說框不壓住選項、仍一屏 */
+@media(min-width:641px){
+  #quizStage:has(.feedback.show) .opts,#splitStage:has(.feedback.show) .opts,
+  #p44Body>.stage:has(.feedback.show) .p44-opts,
+  #view-learn .sp-card:has(.sp-feedback.show) .sp-opts{grid-auto-rows:minmax(0,1fr)}
+  #splitStage:has(.feedback.show) .opt{min-height:0}
+  #splitStage:has(.feedback.show) .bigword{font-size:clamp(40px,min(5vw,7dvh),64px)}
+  #splitStage:has(.feedback.show) .prompt{display:none}
+  #splitStage .feedback .btn,#p44Body>.stage .feedback .btn{
+    min-height:clamp(48px,7dvh,62px)}
+}
 </style>
 </head>
 <body>
@@ -2566,9 +2613,9 @@ function renderSplit(){
       });
       var fb=$("#splitFb");
       fb.className="feedback show "+(ok?"ok":"no");
-      fb.innerHTML="<b>"+(ok?"✅ 答對了！":"❌ 再想想，正確拆法是：")+'</b><br><span class="split">'+esc(w[1])+"</span> "+
-        '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）<br>"+esc(w[6])+
-        '<br><button type="button" class="btn solid" style="margin-top:10px" data-speak="'+esc(w[0])+'">🔊 再聽一次</button>';
+      fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 再想想，正確拆法是：")+'</b> <span class="split">'+esc(w[1])+"</span> "+
+        '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）· <span class=\"fb-explain\">"+esc(w[6])+"</span>"+
+        '<div class="fb-actions"><button type="button" class="btn solid" data-speak="'+esc(w[0])+'">🔊 再聽一次</button></div>';
       $("#splitNext").disabled=false;
       speak(w[0]);
     });
@@ -2657,7 +2704,7 @@ function renderQuiz(){
       });
       var fb=$("#quizFb");
       fb.className="feedback show "+(ok?"ok":"no");
-      fb.innerHTML="<b>"+(ok?"✅ 答對了！":"❌ 答錯了")+"</b><br>"+esc(q[3]);
+      fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 答錯了")+'</b> <span class="fb-explain">'+esc(q[3])+"</span>";
       $("#quizNext").disabled=false;
     });
   });
@@ -2924,10 +2971,10 @@ function renderP44Quiz(autoplay){
       });
       var fb=$("#p44QuizFb");
       fb.className="feedback show "+(ok?"ok":"no");
-      fb.innerHTML="<b>"+(ok?"✅ 答對了！":"❌ 正確答案是 /"+esc(x[0])+"/")+'</b> '+p44MainSym(x,"p44-fb-sym")+'<br><span class="split">'+esc(x[2])+"</span>（"+esc(x[3])+"）· /"+esc(x[0])+"/ 常見拼法："+esc(x[4])+(x[7]?"<br>"+esc(x[7]):"")+
-        '<br><button type="button" class="btn solid" style="margin-top:10px" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
-        '<button type="button" class="btn" style="margin-top:10px" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button>'+
-        '<br><span style="font-size:14px;font-weight:700">作答後也可以點上方任一符號，聽它的單音對照。</span>';
+      fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 正確答案是 /"+esc(x[0])+"/")+"</b> "+p44MainSym(x,"p44-fb-sym")+' <span class="split">'+esc(x[2])+"</span>（"+esc(x[3])+"）· /"+esc(x[0])+"/ 常見拼法："+esc(x[4])+(x[7]?" · <span class=\"fb-explain\">"+esc(x[7])+"</span>":"")+
+        '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
+        '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
+        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span>';
       $("#p44QuizNext").disabled=false;
     });
   });
@@ -3544,7 +3591,7 @@ function finishAnswer(ok,xp,fbHtml){
   if(ok)st.correct++;st.xp+=xp;
   var fb=$("#learnFb");
   fb.className="sp-feedback show "+(ok?"ok":"no");
-  fb.innerHTML='<div class="sp-check'+(ok?"":" bad")+'">'+(ok?"✓":"✕")+"</div>"+fbHtml+
+  fb.innerHTML='<div class="fb-line"><span class="sp-check'+(ok?"":" bad")+'" aria-hidden="true">'+(ok?"✓":"✕")+'</span><div class="fb-body">'+fbHtml+"</div></div>"+
     '<div class="sp-actions sp-nextbar"><button type="button" class="sp-btn primary" id="learnNext">'+(st.i+1>=st.qs.length?"看結算 →":"繼續 →")+"</button></div>"+
     '<p class="sp-tap">點擊任意位置，以繼續</p>';
   $("#learnNext").addEventListener("click",nextLearn);
