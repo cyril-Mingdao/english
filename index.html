@@ -1535,6 +1535,15 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   .quiz-counts button{font-size:17px;border-radius:13px}
   .quiz-src span{font-size:12.5px;padding:1px 9px}
 }
+/* 左下角來訪人次小標：不擋內容（不可點、練習一屏頁隱藏） */
+.visit-badge{position:fixed;left:12px;z-index:55;pointer-events:none;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(17,17,17,.88);color:#fff;border:2px solid var(--yellow);
+  border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;
+  letter-spacing:.02em;line-height:1.5;white-space:nowrap}
+.visit-badge b{color:var(--yellow);font-size:14px}
+.visit-badge span{opacity:.65;font-size:11px;font-weight:500;margin-left:2px}
+body:has(#view-quiz.on,#view-split.on,#view-flash.on,#view-learn.on,#view-cards44.on) .visit-badge{display:none}
 </style>
 </head>
 <body>
@@ -1586,7 +1595,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
-      <li><b>進度與隱私</b>：進度只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
+      <li><b>進度與隱私</b>：進度與來訪次數只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
   </footer>
@@ -6433,6 +6442,18 @@ go("home");
   window.addEventListener("orientationchange",schedule);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
   schedule();
+})();
+
+/* 左下角來訪人次：靜態頁面無伺服器，次數只存本機瀏覽器（同進度），
+   只計這台裝置開啟次數，無法跨訪客累計全站人次，故標「本機」。 */
+(function(){
+  var n=(store("eng-visits-v1")||0)+1;
+  store("eng-visits-v1",n);
+  var b=document.createElement("div");
+  b.className="visit-badge";
+  b.title="只計這台裝置開啟次數";
+  b.innerHTML="來訪人次 <b>"+n.toLocaleString("zh-TW")+"</b><span>本機</span>";
+  document.body.appendChild(b);
 })();
 </script>
 </body>
