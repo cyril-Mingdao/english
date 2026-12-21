@@ -1265,7 +1265,8 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   #splitStage .feedback .btn,#p44Body>.stage .feedback .btn{min-height:46px;font-size:15px;white-space:normal;line-height:1.3;padding:6px 8px}
   #quizStage>.center:not(.mt),#splitStage>.center:not(.mt),#flashStage>.center:not(.mt),
   #p44Body>.stage.center{margin:auto 0;min-height:0;overflow-y:auto;width:100%}
-  #quizStage>.center .btn,#splitStage>.center .btn,#flashStage>.center .btn,
+  #quizStage>.center:not(.mt) .btn,#splitStage>.center:not(.mt) .btn,
+  #flashStage>.center:not(.mt) .btn,
   #p44Body>.stage.center .btn{flex:0 0 auto;width:100%}
   /* 閃卡：卡片吃掉剩餘高度 */
   #flashStage .flash{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin-top:8px}
@@ -1341,6 +1342,68 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   body.learn-focus .sp-btn{min-height:46px}
   body.learn-focus .sp-opts .opt{min-height:43px}
   body.learn-focus .sp-opts.sym .opt{min-height:68px}
+}
+
+/* ===== 選項文字配合內框自動放大／縮小（2026-12-21）：手機選項框拉高均分後，
+   字體以 dvh 跟著放大（約框高 1/3），JS 再依每個框的實際高度微調、
+   長選項自動縮小不溢出；測驗／拆字／學習模式／44音聽音全面，仍一屏。 ===== */
+@media(max-width:640px){
+  #quizStage .opt,#splitStage .opt{
+    font-size:clamp(20px,4.8dvh,46px);line-height:1.28;padding:6px 14px}
+  #quizStage:has(.feedback.show) .opt,#splitStage:has(.feedback.show) .opt{
+    font-size:clamp(17px,3.9dvh,37px)}
+  /* 學習模式：選項區吃掉剩餘高度、每列均分拉高（不再擠在底部小框） */
+  body.learn-focus .sp-opts{
+    flex:1 1 auto;min-height:0;width:100%;max-width:none;
+    grid-auto-rows:minmax(0,1fr);margin-top:8px;padding-top:0}
+  body.learn-focus .sp-opts:not(.sym) .opt{
+    min-height:0;font-size:clamp(19px,4.4dvh,42px);line-height:1.28;padding:6px 14px}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts:not(.sym) .opt{
+    min-height:0;font-size:clamp(16px,3.6dvh,34px);padding:5px 12px}
+  body.learn-focus .sp-opts.sym .opt{min-height:0;padding:8px}
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt{min-height:0}
+  /* 44音聽音／學習模式符號選項：符號圖跟著框放大，不超過框內可用範圍 */
+  #p44Body .p44-opts .opt img,body.learn-focus .sp-opts.sym .opt img{
+    width:clamp(76px,17dvh,152px);max-width:88%;max-height:88%}
+  #p44Body .p44-opts .opt img.tall,body.learn-focus .sp-opts.sym .opt img.tall{
+    width:auto;height:clamp(96px,21dvh,188px);max-width:88%;max-height:92%}
+  #p44Body .p44-opts .opt .p44-pair,body.learn-focus .sp-opts.sym .opt .p44-pair{
+    width:clamp(150px,34dvh,264px);max-width:94%}
+  #p44Body .p44-opts .opt .p44-nosym,body.learn-focus .sp-opts.sym .opt .p44-nosym{
+    width:clamp(76px,17dvh,152px);max-width:88%;max-height:88%;
+    font-size:clamp(30px,6.5dvh,56px)}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img,
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt img{
+    width:clamp(52px,11dvh,98px);max-width:88%;max-height:88%}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img.tall,
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt img.tall{
+    width:auto;height:clamp(66px,13.5dvh,122px);max-width:88%;max-height:92%}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt .p44-pair,
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt .p44-pair{
+    width:clamp(110px,24dvh,190px);max-width:94%}
+}
+@media(min-width:641px){
+  /* 電腦版字級上限同步提高，框拉得越高字越大（約框高 1/3，JS 微調） */
+  #quizStage .opt,#splitStage .opt,#view-learn .sp-opts:not(.sym) .opt{
+    font-size:clamp(24px,min(3.2vw,5.6dvh),56px);line-height:1.28}
+  #quizStage:has(.feedback.show) .opt,#splitStage:has(.feedback.show) .opt,
+  #view-learn .sp-card:has(.sp-feedback.show) .sp-opts:not(.sym) .opt{
+    font-size:clamp(20px,min(2.8vw,4.8dvh),46px)}
+  #p44Body .p44-opts .opt img,#view-learn .sp-opts.sym .opt img{
+    width:clamp(84px,min(12vw,19dvh),212px);max-width:88%;max-height:88%}
+  #p44Body .p44-opts .opt img.tall,#view-learn .sp-opts.sym .opt img.tall{
+    width:auto;height:clamp(104px,min(15vw,24dvh),262px);max-width:88%;max-height:92%}
+  #p44Body .p44-opts .opt .p44-pair,#view-learn .sp-opts.sym .opt .p44-pair{
+    width:clamp(170px,min(24vw,34dvh),384px);max-width:94%}
+  #p44Body .p44-opts .opt .p44-nosym,#view-learn .sp-opts.sym .opt .p44-nosym{
+    width:clamp(84px,min(12vw,19dvh),212px);max-width:88%;max-height:88%;
+    font-size:clamp(40px,min(6vw,9.5dvh),84px)}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img,
+  #view-learn .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt img{
+    max-width:88%;max-height:88%}
+  #p44Body>.stage:has(.feedback.show) .p44-opts .opt img.tall,
+  #view-learn .sp-card:has(.sp-feedback.show) .sp-opts.sym .opt img.tall{
+    max-width:88%;max-height:92%}
 }
 </style>
 </head>
@@ -4620,26 +4683,48 @@ function renderSaved(){
 renderPlan();
 go("home");
 
-/* 選項字依實際框高自動調整：約框高 1/3；長選項自動縮小到不溢出（電腦版框會拉高均分時） */
+/* 選項字依實際框高自動調整（手機＋電腦）：約框高 1/3；
+   長選項依框寬與可換行數自動縮小到不溢出，短選項放大填滿框。
+   適用：測驗／拆字／學習模式文字選項、44音聽音無符號圖時的 IPA 文字。 */
 (function(){
-  var mq=window.matchMedia("(min-width:641px)");
-  var SEL="#quizStage .opt,#splitStage .opt,#view-learn .sp-opts:not(.sym) .opt";
+  var SEL="#quizStage .opt,#splitStage .opt,#view-learn .sp-opts:not(.sym) .opt,"+
+    "#p44Body .p44-opts .opt .p44-nosym,#view-learn .sp-opts.sym .opt .p44-nosym";
+  function overflows(el){
+    return el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2;
+  }
   function fitOne(el){
     var h=el.clientHeight,w=el.clientWidth;
-    if(h<30||w<60)return;
-    var size=Math.max(16,Math.min(48,h*0.36));
+    if(h<26||w<50)return;
+    var cap;
+    if(el.classList.contains("p44-nosym")){
+      cap=Math.max(18,Math.min(84,Math.min(w,h)*0.42));
+    }else{
+      cap=Math.max(15,Math.min(60,h*0.34));
+    }
+    var size=cap;
     var t=(el.textContent||"").replace(/\s+/g," ").trim(),units=0,i,c;
-    for(i=0;i<t.length;i++){c=t.charCodeAt(i);units+=c>255?1:(c===32?0.3:0.52);}
-    if(units>0)size=Math.min(size,Math.max(16,(w-40)/units*1.7));
+    for(i=0;i<t.length;i++){c=t.charCodeAt(i);units+=c>255?1:(c===32?0.3:0.54);}
+    if(units>0){
+      /* 估算能塞進框內的字級：文字寬約 units×字級、行高 1.28，允許換行填滿框高 */
+      var fit=Math.sqrt(Math.max(0,(h-12)*(w-34))/(units*1.28))*0.98;
+      size=Math.min(cap,Math.max(14,fit));
+    }
     el.style.fontSize=size+"px";
     var guard=0;
-    while(guard++<28&&size>14&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)){
+    while(guard++<32&&size>12.5&&overflows(el)){
       size*=0.92;el.style.fontSize=size+"px";
+    }
+    /* 估算偏保守時再往上長，直到接近框高 1/3 或快溢出為止 */
+    guard=0;
+    while(guard++<16&&size<cap-0.5){
+      var next=Math.min(cap,size*1.07);
+      el.style.fontSize=next+"px";
+      if(overflows(el)){el.style.fontSize=size+"px";break;}
+      size=next;
     }
   }
   function fitAll(){
     var els=document.querySelectorAll(SEL),i;
-    if(!mq.matches){for(i=0;i<els.length;i++)els[i].style.fontSize="";return;}
     for(i=0;i<els.length;i++)fitOne(els[i]);
   }
   var raf=0;
