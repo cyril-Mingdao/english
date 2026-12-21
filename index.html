@@ -401,6 +401,9 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pos-tag{flex:0 0 auto;background:var(--black);color:var(--yellow);border:2px solid var(--line);
   border-radius:999px;padding:1px 11px;font-weight:900;font-size:13.5px;line-height:1.7}
 .pos-def{color:var(--muted);font-weight:700;line-height:1.6;overflow-wrap:anywhere;min-width:0}
+.pos-def-col{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.pos-def-zh{color:var(--ink);font-weight:700;line-height:1.6;overflow-wrap:anywhere;min-width:0}
+.pos-def-zh-none{color:var(--muted);font-size:13.5px}
 .dict-note{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.65;margin:10px 0 0;overflow-wrap:break-word}
 .dict-box-pending{display:none}
 .dict-variants{margin-top:10px;color:var(--muted);font-weight:700;line-height:1.65;overflow-wrap:anywhere}
@@ -1581,7 +1584,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支全處理，教學 157 支逐支觀看整理（其餘多為重播／非教學跳過），不重複約 196 標題；學習卡附原影片連結，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
-      <li><b>查新單字</b>：<b>音標引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a></b>（en.wiktionary.org），音節、重音與 SoR 符號依字典音標生成，詞性與釋義同出自維基詞典；<a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 僅作發音音檔備援或維基詞典查不到時備援，兩者都查不到才用規則拆解並標明僅供參考。中文翻譯先查本站字典（標「本站字典」），查不到才抓 Google 翻譯（標「Google 翻譯」）。查詢只送出你輸入的單字本身。</li>
+      <li><b>查新單字</b>：<b>音標引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a></b>（en.wiktionary.org），音節、重音與 SoR 符號依字典音標生成，詞性與釋義同出自維基詞典；<a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 僅作發音音檔備援或維基詞典查不到時備援，兩者都查不到才用規則拆解並標明僅供參考。中文翻譯先查本站字典（標「本站字典」），查不到才抓 Google 翻譯（標「Google 翻譯」）；英文釋義下方的中文同樣由 Google 翻譯。查詢只送出你輸入的單字與字典英文釋義本身。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器，不登入、不收集個資、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
@@ -4622,6 +4625,72 @@ function gtLookup(word){
   p.then(function(){delete gtPending[w]});
   return p;
 }
+/* 字典英文釋義也送 Google 翻譯成中文，顯示在英文釋義下方並標
+   「Google 翻譯」小標；只送釋義本身、不送個資。結果快取
+   localStorage（以釋義雜湊為鍵、存原文核對防撞），下次直接顯示；
+   離線／失敗／譯不出中文才回空字串，畫面移除翻譯中提示、不留空行。 */
+var GT_DEF_CACHE_KEY="eng-gt-def-v1",gtDefPending={};
+function gtDefCache(){return store(GT_DEF_CACHE_KEY)||{}}
+function gtDefKey(text){
+  var h=5381;
+  for(var i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))>>>0;
+  return "d"+text.length+"-"+h.toString(36);
+}
+function gtDefCached(text){
+  var hit=gtDefCache()[gtDefKey(text)];
+  return hit&&hit.s===text?hit.t:"";
+}
+function gtTranslateDef(text){
+  var q=String(text||"").replace(/\s+/g," ").trim();
+  if(!q||q.length>500||!/[A-Za-z]/.test(q)||typeof fetch!=="function")
+    return Promise.resolve("");
+  var hit=gtDefCached(q);
+  if(hit)return Promise.resolve(hit);
+  var key=gtDefKey(q);
+  if(gtDefPending[key])return gtDefPending[key];
+  var url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q="+encodeURIComponent(q);
+  var timer=new Promise(function(_,rej){setTimeout(function(){rej(0)},8000)});
+  var p=Promise.race([fetch(url),timer]).then(function(res){
+    if(!res.ok)throw 0;
+    return res.json();
+  }).then(function(data){
+    var out="";
+    if(data&&data[0])data[0].forEach(function(seg){if(seg&&seg[0])out+=seg[0]});
+    out=out.trim();
+    if(!out||out===q||!/[\u4e00-\u9fff]/.test(out))return "";
+    var c=gtDefCache();
+    if(Object.keys(c).length>1000)c={};
+    c[key]={s:q,t:out};store(GT_DEF_CACHE_KEY,c);
+    return out;
+  }).catch(function(){return ""});
+  gtDefPending[key]=p;
+  p.then(function(){delete gtDefPending[key]});
+  return p;
+}
+/* 英文釋義下方的中文翻譯 HTML：快取有就直接顯示，沒有先顯示
+   「中文翻譯中…」並標 data-gt-def，插入 DOM 後由 hydrateGtDef 抓取填入。 */
+function posDefZhHtml(def){
+  var q=String(def||"").replace(/\s+/g," ").trim();
+  if(!q||!/[A-Za-z]/.test(q))return "";
+  var cached=gtDefCached(q);
+  if(cached)return '<span class="pos-def-zh">'+esc(cached)+
+    ' <span class="pen-zh-src">Google 翻譯</span></span>';
+  return '<span class="pos-def-zh pos-def-zh-none" data-gt-def="'+esc(q)+
+    '">中文翻譯中…</span>';
+}
+function hydrateGtDef(root){
+  if(!root)return;
+  root.querySelectorAll("[data-gt-def]").forEach(function(el){
+    var q=el.getAttribute("data-gt-def");
+    el.removeAttribute("data-gt-def");
+    gtTranslateDef(q).then(function(zh){
+      if(!el.isConnected)return;
+      if(zh){el.className="pos-def-zh";
+        el.innerHTML=esc(zh)+' <span class="pen-zh-src">Google 翻譯</span>'}
+      else el.remove();
+    });
+  });
+}
 /* 中文標籤 HTML（查新單字字卡與點讀筆共用）：一律標明來源——
    內建字典標「本站字典」，Google 抓的標「Google 翻譯」；
    都沒有顯示「中文翻譯中…」並標 data-gt-zh，插入 DOM 後由 hydrateGtZh 抓取填入。 */
@@ -5161,7 +5230,8 @@ function renderDictBox(box,idx,card,res){
     return list&&list.length?'<div class="pos-list">'+list.map(function(m){
       return '<div class="pos-row"><span class="pos-tag">'+
         esc(POS_ZH[m.pos]||m.pos)+"</span>"+
-        (m.def?'<span class="pos-def">'+esc(m.def)+"</span>":"")+"</div>";
+        (m.def?'<span class="pos-def-col"><span class="pos-def">'+esc(m.def)+
+          "</span>"+posDefZhHtml(m.def)+"</span>":"")+"</div>";
     }).join("")+"</div>":"";
   }
   var pick=pickW||pickB;
@@ -5202,6 +5272,7 @@ function renderDictBox(box,idx,card,res){
       '<span class="dict-audio-status" role="status" aria-live="polite"></span>'+
       "</div>"+othersHtml+
       posHtmlOf(fromWikt?w.pos:(b.pos&&b.pos.length?b.pos:w.pos));
+    hydrateGtDef(box);
     return;
   }
   /* 兩邊都沒有可用音標：退回規則拆解，誠實標明僅供參考 */
@@ -5225,6 +5296,7 @@ function renderDictBox(box,idx,card,res){
   box.innerHTML='<div class="dict-head"><span class="dict-verdict info">'+
     verdictText+"</span></div>"+
     posHtmlOf(w.state==="ok"&&w.pos.length?w.pos:(b&&b.pos));
+  hydrateGtDef(box);
 }
 /* 字典發音播放：先播維基詞典音檔，播不出來改抓 dictionaryapi.dev
    備援音檔，再不行改整字朗讀並顯示原因，按了永遠有反應。
