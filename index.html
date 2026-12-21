@@ -2717,7 +2717,70 @@ var PEN_EXC = {
 "pneumonia":"n u . ˈm oʊ . n j ə","mnemonic":"n ɪ . ˈm ɑ . n ɪ k","schedule":"ˈs k e . dʒ ʊ l",
 "advertisement":"æ d . v ə r . ˈt aɪ z . m ə n t","laboratory":"ˈl æ . b r ə . t ɔ . r i",
 "happiness":"ˈh æ . p i . n ə s",
-"improve":"ɪ m . ˈp r u v","improvement":"ɪ m . ˈp r u v . m ə n t"
+"improve":"ɪ m . ˈp r u v","improvement":"ɪ m . ˈp r u v . m ə n t",
+/* 多音拼法例外（2026-12-21 全面檢查補入）：
+   ch 三種音——/tʃ/ chair（英式原生）、/k/ 希臘字根、/ʃ/ 法文借詞；
+   規則層在 penScan 用字根表判讀，這裡再把常見詞整字入字典，
+   保證母音與重音也正確（如 chaotic 的 ao 拆 keɪ-ɑ、ch=/k/）。 */
+"chaotic":"k eɪ . ˈɑ . t ɪ k","chaos":"ˈk eɪ . ɑ s","mechanic":"m ə . ˈk æ . n ɪ k",
+"architect":"ˈɑ r . k ɪ . ˌt e k t","chrome":"k r oʊ m","chronic":"ˈk r ɑ . n ɪ k",
+"champagne":"ʃ æ m . ˈp eɪ n","brochure":"b r oʊ . ˈʃ ʊ r","mustache":"ˈm ʌ s . ˌt æ ʃ",
+"moustache":"ˈm ʌ s . ˌt æ ʃ","chair":"tʃ e r","christian":"ˈk r ɪ s . tʃ ə n",
+"chemise":"ʃ ə . ˈm i z","schwa":"ʃ w ɑ","schadenfreude":"ˈʃ ɑ . d ə n . ˌf r ɔɪ . d ə",
+"apache":"ə . ˈp æ . tʃ i","panache":"p ə . ˈn æ ʃ","psyche":"ˈs aɪ . k i",
+"chute":"ʃ u t","chic":"ʃ i k","cachet":"k æ . ˈʃ eɪ","orchestra":"ˈɔ r . k ɪ s . t r ə",
+"orchid":"ˈɔ r . k ɪ d","headache":"ˈh e . d eɪ k","toothache":"ˈt u θ . eɪ k",
+"stomachache":"ˈs t ʌ . m ə k . eɪ k","chandelier":"ˌʃ æ n . d ə . ˈl ɪ r",
+"chateau":"ʃ æ . ˈt oʊ","chaperone":"ˈʃ æ . p ə . r oʊ n","charade":"ʃ ə . ˈr eɪ d",
+"chauffeur":"ʃ oʊ . ˈf ɝ","crochet":"k r oʊ . ˈʃ eɪ","ricochet":"ˈr ɪ . k ə . ʃ eɪ",
+"parachute":"ˈp æ . r ə . ʃ u t","cache":"k æ ʃ","brioche":"b r i . ˈoʊ ʃ",
+"quiche":"k i ʃ","cliche":"k l i . ˈʃ eɪ","touche":"t u . ˈʃ eɪ",
+"chasm":"ˈk æ . z ə m","chameleon":"k ə . ˈm i . l i . ə n","choir":"k w aɪ ə r",
+"cholera":"ˈk ɑ . l ə . r ə","cholesterol":"k ə . ˈl e s . t ə . r ɔ l",
+"chronology":"k r ə . ˈn ɑ . l ə . dʒ i","chemical":"ˈk e . m ɪ . k ə l",
+"chemist":"ˈk e . m ɪ s t","charisma":"k ə . ˈr ɪ z . m ə","chord":"k ɔ r d",
+"monarch":"ˈm ɑ . n ɑ r k","anarchy":"ˈæ . n ɑ r . k i","hierarchy":"ˈh aɪ . ə r . ɑ r . k i",
+"archive":"ˈɑ r . k aɪ v","aorta":"eɪ . ˈɔ r . t ə",
+/* c／g／s／th 多音例外 */
+"scissors":"ˈs ɪ . z ə r z","muscle":"ˈm ʌ . s ə l","ocean":"ˈoʊ . ʃ ə n",
+"cello":"ˈtʃ e . l oʊ","facade":"f ə . ˈs ɑ d","soccer":"ˈs ɑ . k ə r",
+"accept":"æ k . ˈs e p t","concert":"ˈk ɑ n . s ə r t","indict":"ɪ n . ˈd aɪ t",
+"tiger":"ˈt aɪ . ɡ ə r","target":"ˈt ɑ r . ɡ ɪ t","gear":"ɡ ɪ r",
+"giggle":"ˈɡ ɪ . ɡ ə l","geese":"ɡ i s","gauge":"ɡ eɪ dʒ",
+"basic":"ˈb eɪ . s ɪ k","basis":"ˈb eɪ . s ɪ s","crisis":"ˈk r aɪ . s ɪ s",
+"analysis":"ə . ˈn æ . l ə . s ɪ s","emphasis":"ˈe m . f ə . s ɪ s",
+"physical":"ˈf ɪ . z ɪ . k ə l","musical":"ˈm j u . z ɪ . k ə l",
+"easy":"ˈi . z i","daisy":"ˈd eɪ . z i","noisy":"ˈn ɔɪ . z i",
+"issue":"ˈɪ . ʃ u","tissue":"ˈt ɪ . ʃ u","pressure":"ˈp r e . ʃ ə r",
+"aisle":"aɪ l","debris":"d ə . ˈb r i","resign":"r ɪ . ˈz aɪ n",
+"asylum":"ə . ˈs aɪ . l ə m","gasoline":"ˈɡ æ . s ə . ˌl i n",
+"parasite":"ˈp æ . r ə . ˌs aɪ t",
+"bathe":"b eɪ ð","clothe":"k l oʊ ð","soothe":"s u ð","although":"ɔ l . ˈð oʊ",
+"leather":"ˈl e . ð ə r","feather":"ˈf e . ð ə r","northern":"ˈn ɔ r . ð ə r n",
+"southern":"ˈs ʌ . ð ə r n","thyme":"t aɪ m","thomas":"ˈt ɑ . m ə s",
+"thailand":"ˈt aɪ . l æ n d","thames":"t e m z","algorithm":"ˈæ l . ɡ ə . r ɪ . ð ə m",
+/* ea／ow／ou／ie／ough 多音例外 */
+"breakfast":"ˈb r e k . f ə s t","health":"h e l θ","wealth":"w e l θ",
+"meant":"m e n t","sweat":"s w e t","threat":"θ r e t","deaf":"d e f",
+"death":"d e θ","pleasant":"ˈp l e . z ə n t","jealous":"ˈdʒ e . l ə s",
+"realm":"r e l m","heaven":"ˈh e . v ə n","weapon":"ˈw e . p ə n",
+"sweater":"ˈs w e . t ə r","pearl":"p ɝ l","theater":"ˈθ i . ə . t ə r",
+"theatre":"ˈθ i . ə . t ə r","deadline":"ˈd e d . l aɪ n","earnest":"ˈɝ . n ɪ s t",
+"owl":"aʊ l","crowd":"k r aʊ d","powder":"ˈp aʊ . d ə r","towel":"ˈt aʊ . ə l",
+"vowel":"ˈv aʊ . ə l","drown":"d r aʊ n","frown":"f r aʊ n","gown":"ɡ aʊ n",
+"clown":"k l aʊ n","crown":"k r aʊ n","howl":"h aʊ l","growl":"ɡ r aʊ l",
+"eyebrow":"ˈaɪ . b r aʊ","youth":"j u θ","four":"f ɔ r","pour":"p ɔ r",
+"court":"k ɔ r t","source":"s ɔ r s","course":"k ɔ r s","journal":"ˈdʒ ɝ . n ə l",
+"journey":"ˈdʒ ɝ . n i","courage":"ˈk ɝ . ɪ dʒ","flour":"f l aʊ ə r",
+"diet":"ˈd aɪ . ə t","client":"ˈk l aɪ . ə n t","society":"s ə . ˈs aɪ . ə . t i",
+"variety":"v ə . ˈr aɪ . ə . t i","anxiety":"æ ŋ . ˈz aɪ . ə . t i",
+"sieve":"s ɪ v","priest":"p r i s t","pie":"p aɪ","tie":"t aɪ",
+"lie":"l aɪ","die":"d aɪ","magpie":"ˈm æ ɡ . p aɪ",
+"cough":"k ɔ f","trough":"t r ɔ f","bought":"b ɔ t","brought":"b r ɔ t",
+"ought":"ɔ t","fought":"f ɔ t","sought":"s ɔ t","wrought":"r ɔ t",
+"nought":"n ɔ t","drought":"d r aʊ t","dough":"d oʊ","thorough":"ˈθ ɝ . oʊ",
+"borough":"ˈb ɝ . oʊ","hiccough":"ˈh ɪ . k ʌ p","daughter":"ˈd ɔ . t ə r",
+"taught":"t ɔ t","caught":"k ɔ t","naughty":"ˈn ɔ . t i"
 };
 var PEN_VOWELS = {"i":1,"ɪ":1,"e":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"o":1,"ʊ":1,"u":1,"ʌ":1,"ə":1,"ɝ":1,"ɚ":1,"aɪ":1,"aʊ":1,"ɔɪ":1,"eɪ":1,"oʊ":1};
 function penParseExc(s){
@@ -2821,11 +2884,40 @@ function penScan(w){
     /* 子音組合 */
     if(at("tch")){ph.push("tʃ");i+=3;continue}
     if(at("dge")){ph.push("dʒ");i+=3;continue}
-    if(at("sch")){ph.push("s","k");i+=3;continue}
-    if(at("chr")){ph.push("k","r");i+=3;continue}
+    if(at("sch")){ph.push("s","k");i+=3;continue} /* school／scheme／scholar（schwa 在例外表） */
+    if(at("sc")&&w[i+2]&&"eiy".indexOf(w[i+2])>-1){ph.push("s");i+=2;continue} /* scent／scene：sc+e/i/y 只唸 /s/ */
+    if(at("chr")){ph.push("k","r");i+=3;continue} /* chrome／chronic：希臘字根 ch=/k/ */
+    if(at("chl")){ph.push("k","l");i+=3;continue} /* chlorine／chloroform */
     if(at("ch")){
-      if(at("che")&&rest.length===3){ph.push("k");i+=2;continue}
-      ph.push("tʃ");i+=2;continue}
+      /* ch 三種音：法文字根 /ʃ/（chef／machine／champagne／brochure／mustache）、
+         希臘字根 /k/（chaos／chemistry／character／stomach／echo／mechanic／
+         technique／architect／chorus／scheme）、其餘原生字 /tʃ/（chair／chicken）。
+         字根表比對「這個 ch 是否落在字根裡」，避免 schoolteacher 的 teacher 誤判；
+         法文表先判，免得 mustache／cache 被字尾 -ache 的 /k/ 蓋掉
+         （headache／toothache 的 -ache 才是 /k/，apache 在例外表）。 */
+      var chSh=["chef","champagne","chandelier","chateau","chaperone","charade",
+        "chardonnay","chauffeur","chagrin","charlatan","charcuterie","chalet","chamois",
+        "chenille","chevron","chiffon","chignon","chivalry","chicane","chicago","michigan",
+        "machine","brochure","parachute","crochet","ricochet","cache","mustache",
+        "moustache","panache","brioche","quiche","cliche","touche","gauche","douche","creche"],
+        chK=["chao","chasm","chameleon","chem","charact","charism","chord","chorus",
+        "choral","choreograph","chol","choir","chitin","chiton","chimera","chiro",
+        "mechan","archi","orchestra","orchid","stomach","echo","anchor","psych","techni",
+        "monarch","anarch","hierarch","patriarch","matriarch","oligarch","tetrarch","exarch"];
+      var stemHit=function(list){
+        for(var s=0;s<list.length;s++){
+          var st=list[s],idx=w.indexOf(st);
+          while(idx>-1){
+            if(idx+st.indexOf("ch")===i)return true;
+            idx=w.indexOf(st,idx+1);
+          }
+        }
+        return false;
+      };
+      if(stemHit(chSh))ph.push("ʃ");
+      else if(stemHit(chK)||(rest==="che"&&/ache$/.test(w)))ph.push("k");
+      else ph.push("tʃ");
+      i+=2;continue}
     if(at("sh")){ph.push("ʃ");i+=2;continue}
     if(at("ph")){ph.push("f");i+=2;continue}
     if(at("th")){ph.push("θ");i+=2;continue}
@@ -2850,11 +2942,14 @@ function penScan(w){
       i+=2;continue} /* 字中 gh 多不唸（laugh 等在例外表） */
     if(at("gu")&&i+2<n&&"ei".indexOf(w[i+2])>-1){ph.push("ɡ");i+=2;continue}
     if(at("dg")){ph.push("dʒ");i+=2;continue}
-    if(at("ti")&&i+2<n&&isV(w[i+2])){ph.push("ʃ");i+=1;continue}
-    if(at("ci")&&i+2<n&&isV(w[i+2])){ph.push("ʃ");i+=1;continue}
-    if(at("si")&&i+2<n&&isV(w[i+2])){ph.push("ʒ");i+=1;continue}
-    if(at("tu")&&i>0&&i+2<n&&isV(w[i+2])){ph.push("tʃ");i+=1;continue}
-    if(at("du")&&i>0&&i+2<n&&isV(w[i+2])){ph.push("dʒ");i+=1;continue}
+    /* ti/ci/si/tu/du＋母音顎化（nation／special／vision／nature），
+       但字尾 -ie 不顎化（tie／pie 不是 /ʃi/，sieve 在例外表） */
+    var palatal=i+2<n&&isV(w[i+2])&&!(w[i+2]==="e"&&i+3===n);
+    if(at("ti")&&palatal){ph.push("ʃ");i+=1;continue}
+    if(at("ci")&&palatal){ph.push("ʃ");i+=1;continue}
+    if(at("si")&&palatal){ph.push("ʒ");i+=1;continue}
+    if(at("tu")&&i>0&&palatal){ph.push("tʃ");i+=1;continue}
+    if(at("du")&&i>0&&palatal){ph.push("dʒ");i+=1;continue}
     /* 母音 */
     if(isV(c)||(c==="y"&&i>0&&!isV(w[i-1]))){
       var v2=w.substr(i,2),v3=w.substr(i,3);
@@ -2882,9 +2977,17 @@ function penScan(w){
         "oo":"u","ou":"aʊ","ow":"oʊ","oi":"ɔɪ","oy":"ɔɪ","au":"ɔ","aw":"ɔ",
         "ie":"i","ue":"u","ui":"u","eo":"i","ia":"i","io":"i","iu":"i"};
       if(v3==="eau"){ph.push("j","u");i+=3;firstVowel=false;continue}
+      if(w.substr(i,4)==="eigh"||w.substr(i,4)==="aigh"){ph.push("eɪ");i+=4;firstVowel=false;continue}
       if(v3==="igh"){ph.push("aɪ");i+=3;firstVowel=false;continue}
-      if(v3==="eigh"){ph.push("eɪ");i+=4;firstVowel=false;continue}
-      if(v3==="aigh"){ph.push("eɪ");i+=4;firstVowel=false;continue}
+      /* ough 多音：ought 一律 /ɔt/（bought／brought／thought，drought 例外 /aʊt/ 在例外表）；
+         其餘 ough（through／though／enough／cough／dough）在例外表 */
+      if(w.substr(i,5)==="ought"&&w!=="drought"){ph.push("ɔ");i+=4;firstVowel=false;continue}
+      /* ea 多音：ea+lth／ea+ther 唸短 /e/（health／wealth／leather／feather／weather）；
+         ea=/e/ 的 head／bread、ea=/eɪ/ 的 great、ea=/ɑ/ 的 heart 在例外表 */
+      if(v2==="ea"&&/^(lth|ther)/.test(w.slice(i+2))){ph.push("e");i+=2;firstVowel=false;continue}
+      /* ie 多音：短字字尾 ie 唸 /aɪ/（pie／tie／lie／die），長字字尾 ie 唸 /i/（movie／cookie）；
+         ie=/e/ 的 friend、ie=/aɪə/ 的 diet／client 在例外表 */
+      if(v2==="ie"&&i+2===n&&n<=4){ph.push("aɪ");i+=2;firstVowel=false;continue}
       if(v2==="eu"||v2==="ew"){ph.push("j","u");i+=2;firstVowel=false;continue}
       if(teams[v2]){
         if(v2==="ia"||v2==="io"||v2==="iu"){ph.push("i");i+=1}
@@ -2938,7 +3041,9 @@ function penScan(w){
     if(c==="s"){
       if(w[i+1]==="s"){ph.push("s");i+=2;continue}
       var pv=ph[ph.length-1],nv=w[i+1]||"";
-      if(i>0&&PEN_VOWELS[pv]&&isV(nv)&&!(nv==="e"&&i+2===n))ph.push("z");
+      /* s 濁化：母音之間（或母音＋y 前）唸 /z/（easy／daisy／busy／please），
+         但 -sis／-sic 字尾保持 /s/（basis／crisis／basic；music／physical 在例外表） */
+      if(i>0&&PEN_VOWELS[pv]&&(isV(nv)||nv==="y")&&!(nv==="e"&&i+2===n)&&!/^(sis|sic)/.test(rest))ph.push("z");
       else ph.push("s");
       i+=1;continue}
     if(c==="j"){ph.push("dʒ");i+=1;continue}
@@ -4283,6 +4388,43 @@ var PEN_ZH={};
 "base":"基礎／基地","fully":"完全地","painter":"畫家","beginner":"初學者","course":"課程／當然","danger":"危險","anger":"憤怒","hunger":"飢餓","author":"作者","editor":"編輯",
 "using":"使用","marry":"結婚","married":"已婚的","king":"國王","closely":"密切地","widely":"廣泛地","basically":"基本上","naturally":"自然地","successfully":"成功地","thankfully":"幸好","hopefully":"但願／希望地"};
   Object.keys(extra2).forEach(function(k){add(k,extra2[k])});
+  /* 多音拼法例外詞中文（與 PEN_EXC 同批補入，搜尋字卡／點讀筆共用） */
+  var extra3={
+"chaotic":"混亂的","chaos":"混亂","mechanic":"技工／機械工","architect":"建築師","chrome":"鉻／鍍鉻",
+"chronic":"慢性的／長期的","champagne":"香檳","brochure":"小冊子／宣傳冊","mustache":"上唇鬍子","moustache":"上唇鬍子",
+"christian":"基督徒／基督教的","chemise":"女式襯衣","schwa":"弱化母音（ə）","schadenfreude":"幸災樂禍",
+"apache":"阿帕契族","panache":"神氣／派頭","psyche":"心靈／精神","chute":"滑槽／降落傘","chic":"時髦的",
+"cachet":"威望／標誌","orchestra":"管弦樂團","orchid":"蘭花","headache":"頭痛","toothache":"牙痛",
+"stomachache":"胃痛","chandelier":"吊燈","chateau":"城堡／莊園","chaperone":"陪同者／監護人",
+"charade":"猜字遊戲／裝模作樣","chauffeur":"司機","crochet":"鉤針編織","ricochet":"跳彈／反彈",
+"parachute":"降落傘","cache":"隱藏處／快取","brioche":"布里歐麵包","quiche":"鹹派","cliche":"陳腔濫調",
+"touche":"說得好／被說中了","chasm":"裂口／鴻溝","chameleon":"變色龍","choir":"合唱團","cholera":"霍亂",
+"cholesterol":"膽固醇","chronology":"年表／年代學","chemical":"化學的／化學品","chemist":"化學家／藥劑師",
+"charisma":"魅力／感召力","chord":"和弦","monarch":"君主","anarchy":"無政府狀態","hierarchy":"階級制度／層級",
+"archive":"檔案／檔案館","aorta":"主動脈","scissors":"剪刀","muscle":"肌肉","ocean":"海洋",
+"cello":"大提琴","facade":"外牆／門面","soccer":"足球","accept":"接受","concert":"音樂會","indict":"起訴",
+"tiger":"老虎","target":"目標","gear":"齒輪／裝備","giggle":"咯咯笑","geese":"鵝（複數）",
+"gauge":"測量儀／衡量","basis":"基礎","crisis":"危機","analysis":"分析","emphasis":"強調",
+"physical":"身體的／物理的","musical":"音樂的／音樂劇","daisy":"雛菊","noisy":"吵鬧的","issue":"議題／發行",
+"tissue":"面紙／組織","pressure":"壓力","aisle":"走道","debris":"碎片／殘骸","resign":"辭職",
+"asylum":"庇護／收容所","gasoline":"汽油","parasite":"寄生蟲","bathe":"洗澡／沐浴","clothe":"穿衣",
+"soothe":"安慰／緩和","although":"雖然","leather":"皮革","feather":"羽毛","northern":"北方的",
+"southern":"南方的","thyme":"百里香","thomas":"湯瑪斯（人名）","thailand":"泰國","thames":"泰晤士河",
+"algorithm":"演算法","breakfast":"早餐","health":"健康","wealth":"財富","meant":"意思是（過去式）",
+"sweat":"汗／流汗","threat":"威脅","deaf":"聾的","death":"死亡","pleasant":"令人愉快的",
+"jealous":"嫉妒的","realm":"領域／王國","heaven":"天堂","weapon":"武器","pearl":"珍珠",
+"theater":"劇院","theatre":"劇院","deadline":"截止期限","earnest":"認真的／誠摯的","owl":"貓頭鷹",
+"crowd":"人群","powder":"粉末","towel":"毛巾","vowel":"母音","drown":"溺水／淹沒","frown":"皺眉",
+"gown":"禮服／長袍","clown":"小丑","crown":"王冠","howl":"嚎叫","growl":"低吼","eyebrow":"眉毛",
+"youth":"青春／年輕人","pour":"倒／澆","court":"法庭／球場","source":"來源","course":"課程／路線",
+"journal":"期刊／日誌","journey":"旅程","courage":"勇氣","flour":"麵粉","diet":"飲食／節食",
+"client":"客戶","society":"社會","variety":"多樣性／種類","anxiety":"焦慮","sieve":"篩子",
+"priest":"神父／祭司","pie":"派","tie":"領帶／綁","lie":"說謊／躺","die":"死","magpie":"喜鵲",
+"cough":"咳嗽","trough":"水槽","bought":"買了","brought":"帶來了","ought":"應該","fought":"戰鬥了",
+"sought":"尋找了","wrought":"製成的","nought":"零","drought":"乾旱","dough":"麵團",
+"thorough":"徹底的","borough":"自治市鎮","hiccough":"打嗝","daughter":"女兒","taught":"教了",
+"caught":"抓住了","naughty":"頑皮的"};
+  Object.keys(extra3).forEach(function(k){add(k,extra3[k])});
   var fix={
 "match":"比賽；火柴；相配","spring":"春天；彈簧","tear":"眼淚；撕","fair":"公平的；市集","object":"物體；反對","subject":"主題；科目",
 "light":"光／燈；輕的","close":"關閉；靠近的","right":"右邊；正確的","kind":"種類；善良的","date":"日期；約會","fall":"秋天；落下",
