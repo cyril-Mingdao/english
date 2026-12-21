@@ -2781,7 +2781,24 @@ var PEN_EXC = {
 "ought":"ɔ t","fought":"f ɔ t","sought":"s ɔ t","wrought":"r ɔ t",
 "nought":"n ɔ t","drought":"d r aʊ t","dough":"d oʊ","thorough":"ˈθ ɝ . oʊ",
 "borough":"ˈb ɝ . oʊ","hiccough":"ˈh ɪ . k ʌ p","daughter":"ˈd ɔ . t ə r",
-"taught":"t ɔ t","caught":"k ɔ t","naughty":"ˈn ɔ . t i"
+"taught":"t ɔ t","caught":"k ɔ t","naughty":"ˈn ɔ . t i",
+/* qu 多音例外（2026-12-21 全面檢查補入）：
+   qu=/kw/ 原生字（quick／quiet，規則層預設）、
+   qu=/k/ 外來語（quinoa 唸 kin-waa 不是 kwaɪ-noʊ；mosquito／antique／
+   unique 已在上方／bouquet／liquor／quay／quiche 已在上方／conquer／etiquette）、
+   qu=/kju/ queue。規則層 penScan 用字根表＋字尾 -que 判讀，
+   這裡整字入字典保證母音與重音也正確。 */
+"quinoa":"ˈk i n . w ɑ","mosquito":"m ə . ˈs k i . t oʊ",
+"antique":"æ n . ˈt i k","bouquet":"b u . ˈk eɪ","liquor":"ˈl ɪ . k ə r",
+"quay":"k i","queue":"k j u","conquer":"ˈk ɑ ŋ . k ə r",
+"etiquette":"ˈe . t ɪ . k ə t","croquette":"k r oʊ . ˈk e t",
+"boutique":"b u . ˈt i k","critique":"k r ɪ . ˈt i k",
+"oblique":"ə . ˈb l i k","plaque":"p l æ k",
+/* 外來語食物／生活詞（拼法不照英文規則，整字入字典；genre／debris 已在上方） */
+"taco":"ˈt ɑ . k oʊ","sushi":"ˈs u . ʃ i","croissant":"k w ɑ . ˈs ɑ n t",
+"rendezvous":"ˈr ɑ n . d ə . ˌv u","ballet":"b æ . ˈl eɪ",
+"buffet":"b ə . ˈf eɪ","chalet":"ʃ æ . ˈl eɪ","gourmet":"ɡ ʊ r . ˈm eɪ",
+"fiance":"f i . ˈɑ n . s eɪ","fiancee":"f i . ˈɑ n . s eɪ"
 };
 var PEN_VOWELS = {"i":1,"ɪ":1,"e":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"o":1,"ʊ":1,"u":1,"ʌ":1,"ə":1,"ɝ":1,"ɚ":1,"aɪ":1,"aʊ":1,"ɔɪ":1,"eɪ":1,"oʊ":1};
 function penParseExc(s){
@@ -2925,7 +2942,23 @@ function penScan(w){
     if(at("wh")){ph.push("w");i+=2;continue}
     if(at("ck")){ph.push("k");i+=2;continue}
     if(at("cc")){if(w[i+2]&&"eiy".indexOf(w[i+2])>-1)ph.push("k","s");else ph.push("k");i+=2;continue}
-    if(at("qu")){ph.push("k","w");i+=2;continue}
+    if(at("qu")){
+      /* qu 三種音：/kw/ 原生字（quick／quiet／question，預設）、
+         /k/ 外來語（quinoa kin-waa／mosquito／antique／unique／bouquet／
+         liquor／quay／quiche／conquer／etiquette，字尾 -que 一律 /k/：
+         antique／unique／boutique／critique）、/kju/ queue。
+         字根表比對「這個 qu 是否落在字根裡」，同 ch 的判讀方式；
+         常見詞另整字入 PEN_EXC，保證母音與重音正確。 */
+      if(w.substr(i,5)==="queue"){ph.push("k","j","u");i+=5;continue}
+      var quK=["quinoa","mosquito","antique","unique","bouquet","liquor","quay",
+        "quiche","conquer","etiquette","croquette"],quHit=false;
+      for(var qi=0;qi<quK.length;qi++){
+        var qidx=w.indexOf(quK[qi]);
+        if(qidx>-1&&qidx+quK[qi].indexOf("qu")===i){quHit=true;break}
+      }
+      if(quHit||(w.substr(i,3)==="que"&&i+3===n))ph.push("k");
+      else ph.push("k","w");
+      i+=2;continue}
     if(at("ng")){
       if(w[i+2]==="e"||w[i+2]==="i"){ph.push("n","dʒ");i+=2;continue}
       if(i+2<n&&isV(w[i+2])&&w[i+2]!=="e"){ph.push("ŋ","ɡ")}
@@ -4427,6 +4460,18 @@ var PEN_ZH={};
 "thorough":"徹底的","borough":"自治市鎮","hiccough":"打嗝","daughter":"女兒","taught":"教了",
 "caught":"抓住了","naughty":"頑皮的"};
   Object.keys(extra3).forEach(function(k){add(k,extra3[k])});
+  /* qu 多音＋外來語食物詞中文（與 PEN_EXC 同批補入；mosquito／unique／
+     genre／debris／quiche 中文已在上方，add 不覆寫） */
+  var extra4={
+"quinoa":"藜麥","antique":"古董／古董的","bouquet":"花束","liquor":"烈酒",
+"quay":"碼頭","queue":"隊伍／排隊","conquer":"征服／克服",
+"etiquette":"禮儀／禮節","croquette":"可樂餅","boutique":"精品店",
+"critique":"評論／批判","oblique":"斜的／間接的","plaque":"匾額／牙菌斑",
+"taco":"墨西哥塔可餅",
+"sushi":"壽司","croissant":"可頌（牛角麵包）","rendezvous":"約會／會合",
+"ballet":"芭蕾舞","buffet":"自助餐","chalet":"度假小木屋",
+"gourmet":"美食家／美食的","fiance":"未婚夫","fiancee":"未婚妻"};
+  Object.keys(extra4).forEach(function(k){add(k,extra4[k])});
   var fix={
 "match":"比賽；火柴；相配","spring":"春天；彈簧","tear":"眼淚；撕","fair":"公平的；市集","object":"物體；反對","subject":"主題；科目",
 "light":"光／燈；輕的","close":"關閉；靠近的","right":"右邊；正確的","kind":"種類；善良的","date":"日期；約會","fall":"秋天；落下",
