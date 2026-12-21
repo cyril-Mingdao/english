@@ -383,7 +383,7 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
   padding:5px 14px;font:inherit;font-weight:900;min-height:40px}
 .dict-box{margin-top:14px;border-top:2.5px dashed var(--line-soft);padding-top:12px;min-width:0}
 .dict-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
-.dict-verdict{flex:0 1 auto;border:2.5px solid var(--line);border-radius:999px;padding:2px 13px;
+.dict-verdict{text-decoration:none;flex:0 1 auto;border:2.5px solid var(--line);border-radius:999px;padding:2px 13px;
   font-weight:900;font-size:14.5px;line-height:1.65;overflow-wrap:anywhere}
 .dict-verdict.ok{background:var(--good-bg);color:var(--good)}
 .dict-verdict.warn{background:var(--bad-bg);color:var(--bad)}
@@ -1545,7 +1545,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 
   <div class="lookup" id="lookup">
     <h2>🔎 查新單字</h2>
-    <p>遇到新單字，輸入就查：<b>音標引自維基詞典 Wiktionary</b>，音節、重音與 SoR 符號完全依字典音標生成，字典有多種唸法會一併列出；中文翻譯與詞性也一併查。維基詞典查不到時才用備援字典，兩者都查不到才用規則拆解並標明僅供參考。</p>
+    <p>輸入新單字，查音節、重音、SoR 符號、中文與詞性（音標引自維基詞典）。</p>
     <div class="searchbar">
       <input id="q" type="search" placeholder="輸入新單字，例如：development、chaotic、quinoa（也可搜主題：-less、重音）" aria-label="查新單字：輸入英文單字查音節、發音、中譯與詞性，或搜尋主題、字母組合">
       <button id="qbtn" type="button">查單字</button>
@@ -4725,7 +4725,7 @@ var sorCards=[];
 function sorBodyHtml(r,idx,noteOverride){
   var h="";
   if(r.src==="loading"){
-    h+='<p class="sor-none">📖 正在查維基詞典（Wiktionary）音標，查到後依字典音標生成音節、重音與 SoR 符號…</p>';
+    h+='<p class="sor-none">📖 查字典中…</p>';
   }else if(r.known&&r.syl){
     var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
     var ortho=(splitWord&&splitWord[1].split("-").length===r.syl.length)?splitWord[1]
@@ -4742,11 +4742,10 @@ function sorBodyHtml(r,idx,noteOverride){
     /* 字典音標原文照引（不改寫）；規則拆解才顯示本站拼出的音標 */
     var ipaText=r.dictText?r.dictText:
       "/"+r.syl.map(function(sy,i){return (i===r.stress?"ˈ":"")+sy.join("")}).join("·")+"/";
-    h+='<p class="pen-ipa">'+(r.dictText?"字典音標 ":"")+esc(ipaText)+
-      (r.srcLabel?"（"+esc(r.srcLabel)+"）":"")+
-      (r.stressGuess?"（ˈ 為推測重音）":r.stress>=0?"（ˈ 為重音音節）":
-        r.syl.length>1?"（字典未標重音）":"")+
-      " · 點符號聽單音，點音節標籤逐音唸</p>"+
+    h+='<p class="pen-ipa">'+esc(ipaText)+
+      (r.stressGuess?"（ˈ 推測重音）":r.stress>=0?"（ˈ 重音）":
+        r.syl.length>1?"（未標重音）":"")+
+      " · 點符號聽單音</p>"+
       '<div class="pen-syls">'+penSylHtml(r.syl,r.stress,idx)+"</div>";
   }else{
     h+='<p class="sor-none">'+(r.src==="rule"
@@ -4760,9 +4759,7 @@ function sorBodyHtml(r,idx,noteOverride){
     "</div>";
   if(noteOverride)h+='<p class="sor-note">'+noteOverride+"</p>";
   else if(r.src==="rule")
-    h+='<p class="sor-note">字典查不到，規則拆解僅供參考，整字朗讀為準。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
-  else if(r.known&&r.syl)
-    h+='<p class="sor-note">聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
+    h+='<p class="sor-note">字典查不到，規則拆解僅供參考。</p>';
   return h;
 }
 function sorCardHtml(word,idx){
@@ -5174,8 +5171,7 @@ function renderDictBox(box,idx,card,res){
     if(sorCards[idx]===card){
       card.syl=r2.syl;card.stress=r2.stress;card.src=r2.src;
     }
-    if(bodyEl)bodyEl.innerHTML=sorBodyHtml(r2,idx,
-      "音標、音節與重音完全依字典音標，SoR 符號逐音生成；聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。");
+    if(bodyEl)bodyEl.innerHTML=sorBodyHtml(r2,idx);
     setBadge(fromWikt?"音標引自維基詞典":"備援字典音標",false);
     var audio="",audioAccent="";
     if(fromWikt){audio=w.audio||"";audioAccent=w.audioAccent||""}
@@ -5191,27 +5187,17 @@ function renderDictBox(box,idx,card,res){
       othersHtml='<p class="dict-variants"><b>字典另有唸法：</b>'+shown+"</p>";
     }
     var verdict=fromWikt
-      ?'<span class="dict-verdict ok">📖 音標引自維基詞典 Wiktionary</span>'
-      :'<span class="dict-verdict info">📖 '+
-        (w.state==="nf"?"維基詞典查不到這個字":
-         w.state==="err"?"目前連不到維基詞典":"維基詞典沒有可用的音標")+
-        "，音標引自 dictionaryapi.dev 備援</span>";
-    var sourceNote=fromWikt
-      ?'音標、詞性與釋義引自<a href="https://en.wiktionary.org/wiki/'+
+      ?'<a class="dict-verdict ok" href="https://en.wiktionary.org/wiki/'+
         encodeURIComponent(card.lower)+
-        '" target="_blank" rel="noopener">維基詞典 Wiktionary</a>；音節、重音與 SoR 符號依字典音標生成'+
-        (pick.others.length&&pick.primary.rank===0
-          ?"，字卡用美式（GA／US）唸法，其餘唸法列在上方":"")+
-        "。中文翻譯在字卡上方標籤。"
-      :"音標引自 dictionaryapi.dev（Wiktionary 資料）備援；音節、重音與 SoR 符號依字典音標生成。中文翻譯在字卡上方標籤。";
+        '" target="_blank" rel="noopener">📖 維基詞典 ↗</a>'
+      :'<span class="dict-verdict info">📖 備援字典</span>';
     box.innerHTML='<div class="dict-head">'+verdict+
       '<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+
         '" data-dict-accent="'+esc(audioAccent)+
         '" data-dict-word="'+esc(card.word)+'">🔊 字典發音</button>'+
       '<span class="dict-audio-status" role="status" aria-live="polite"></span>'+
       "</div>"+othersHtml+
-      posHtmlOf(fromWikt?w.pos:(b.pos&&b.pos.length?b.pos:w.pos))+
-      '<p class="dict-note">'+sourceNote+"</p>";
+      posHtmlOf(fromWikt?w.pos:(b.pos&&b.pos.length?b.pos:w.pos));
     return;
   }
   /* 兩邊都沒有可用音標：退回規則拆解，誠實標明僅供參考 */
@@ -5230,12 +5216,11 @@ function renderDictBox(box,idx,card,res){
   if(bodyEl)bodyEl.innerHTML=sorBodyHtml(
     {word:card.word,lower:card.lower,known:fb.known,syl:fb.syl,
      stress:fb.stress,stressGuess:fb.stressGuess,src:"rule"},idx,
-    reason+"，規則拆解僅供參考，整字朗讀為準。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。");
+    reason+"，規則拆解僅供參考。");
   setBadge(reason+"·規則拆解",true);
   box.innerHTML='<div class="dict-head"><span class="dict-verdict info">'+
     verdictText+"</span></div>"+
-    posHtmlOf(w.state==="ok"&&w.pos.length?w.pos:(b&&b.pos))+
-    '<p class="dict-note">維基詞典與備援字典都沒有可用的音標（可能是專有名詞、動詞變化形或拼字不同），上面的拆法僅供參考，整字朗讀為準；連上網路後可再查一次。</p>';
+    posHtmlOf(w.state==="ok"&&w.pos.length?w.pos:(b&&b.pos));
 }
 /* 字典發音播放：先播維基詞典音檔，播不出來改抓 dictionaryapi.dev
    備援音檔，再不行改整字朗讀並顯示原因，按了永遠有反應。
@@ -5354,7 +5339,7 @@ function openPen(word){
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
   if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
-    h+='<p class="pen-ipa">'+esc(ipaText)+(stress>=0?(r.stressGuess?"（ˈ 為推測重音）":"（ˈ 為重音音節）"):"")+" · 點符號聽單音，點音節標籤逐音唸</p>"+
+    h+='<p class="pen-ipa">'+esc(ipaText)+(stress>=0?(r.stressGuess?"（ˈ 推測重音）":"（ˈ 重音）"):"")+" · 點符號聽單音</p>"+
       '<div class="pen-syls">'+penSylHtml(syl,stress)+"</div>";
   }else{
     var groups=(lower.match(/[aeiouy]+/g)||[]).length;
@@ -5365,7 +5350,7 @@ function openPen(word){
   h+='<div class="pen-actions">'+
     '<button type="button" class="btn solid" data-pen-say="0.85">🔊 整字重播</button>'+
     '<button type="button" class="btn" data-pen-say="0.55">🐢 慢速唸</button></div>'+
-    '<p class="pen-note">符號系統：蕭文乾博士臺灣雙語注音符號／SoR 美語，符號圖引自公開網頁「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」與「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」（formosa-life.vercel.app），經作者同意非營利使用；點符號的單音依位置不同：聲母磚播聲母音（真人示範音）、韻尾磚播韻尾音（真人剪接音），皆剪輯自臺灣雙母語研究學會 YouTube「英語44音線上課程」（<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">@MiOrg</a>），dr 組合圖的單音為真人剪接音。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）；dr 開頭用 dr 疊合組合圖，母音後的 r 用捲舌 ㄦ 形與母音並排，點它或點音節標籤都唸捲舌 ㄦ（不是聲母 r 的 ㄖㄨ）。/ʒ/、/w/、/h/ 圖庫無韻尾形、/ŋ/ 無聲母形，落在該位置時借用另一形並在符號下註明。符號組合依自然拼讀規則與例外字典拆解。</p>';
+    '<p class="pen-note">SoR 符號經蕭文乾博士同意非營利使用（<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>／<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>）；44 音剪輯自<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">英語44音線上課程</a>。</p>';
   $("#penSheet").innerHTML=h;
   hydrateGtZh($("#penSheet"));
   $("#penOverlay").classList.add("on");
