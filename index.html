@@ -334,6 +334,7 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pen-zh{font-size:clamp(20px,5.5vw,25px);font-weight:900;line-height:1.35;color:var(--ink);
   background:var(--yellow-soft);border:2.5px solid var(--line);border-radius:999px;padding:1px 14px;
   overflow-wrap:anywhere;min-width:0}
+.pen-zh-none{background:var(--surface);color:var(--muted);border-style:dashed;font-size:clamp(16px,4.5vw,19px)}
 .pen-close{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);
   background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;line-height:1}
 .pen-split{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:20px;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere}
@@ -4226,6 +4227,62 @@ var PEN_ZH={};
 "sad":"難過的","sadness":"悲傷","care":"關心／照顧","careless":"粗心的","logical":"合邏輯的",
 "basic":"基本的","public":"公共的／大眾","useless":"沒用的","hopeful":"有希望的"};
   Object.keys(extra).forEach(function(k){add(k,extra[k])});
+  /* 搜尋字卡補常用字中文（約 500 詞，含 recently＝最近與各字尾的原形，
+     讓 -ly/-ment/-tion/-ness/-ful/-less/-er/-est/-ed/-ing/-s 去尾推導查得到） */
+  var extra2={
+"recent":"最近的","recently":"最近","current":"目前的","currently":"目前","future":"未來","past":"過去","period":"期間","century":"世紀","decade":"十年","weekend":"週末",
+"birthday":"生日","wedding":"婚禮","festival":"節慶","summer":"夏天","autumn":"秋天","winter":"冬天","sunny":"晴朗的","rainy":"下雨的","cloudy":"多雲的","windy":"多風的",
+"snowy":"下雪的","storm":"暴風雨","thunder":"雷聲","lightning":"閃電","rainbow":"彩虹","sunshine":"陽光","moonlight":"月光","sky":"天空","cloud":"雲","rain":"雨",
+"snow":"雪","ocean":"海洋","sea":"海","river":"河","lake":"湖","forest":"森林","island":"島嶼","field":"田野／領域","garden":"花園","park":"公園",
+"street":"街道","road":"道路","bridge":"橋","building":"建築物","apartment":"公寓","village":"村莊","capital":"首都／資本","airport":"機場","station":"車站","museum":"博物館",
+"theater":"劇院","cinema":"電影院","store":"商店","shop":"商店","bank":"銀行","classroom":"教室","playground":"操場","bedroom":"臥室","chair":"椅子","table":"桌子",
+"bed":"床","sofa":"沙發","lamp":"燈","clock":"時鐘","key":"鑰匙","box":"盒子","bottle":"瓶子","cup":"杯子","plate":"盤子","spoon":"湯匙",
+"fork":"叉子","knife":"刀","chopsticks":"筷子","towel":"毛巾","soap":"肥皂","toothbrush":"牙刷","bus":"公車","train":"火車","plane":"飛機","ship":"船",
+"boat":"小船","motorcycle":"機車","helmet":"安全帽","ticket":"票","passport":"護照","luggage":"行李","journey":"旅程","tour":"旅遊／參觀","map":"地圖","movie":"電影",
+"song":"歌曲","dance":"跳舞／舞蹈","sport":"運動","football":"足球","basketball":"籃球","baseball":"棒球","tennis":"網球","running":"跑步","doctor":"醫生","nurse":"護理師",
+"fever":"發燒","cough":"咳嗽","headache":"頭痛","stomachache":"胃痛","toothache":"牙痛","tired":"累的","hungry":"餓的","thirsty":"渴的","sick":"生病的","healthy":"健康的",
+"strong":"強壯的","weak":"虛弱的","happy":"快樂的","angry":"生氣的","worried":"擔心的","excited":"興奮的","surprised":"驚訝的","interested":"感興趣的","boring":"無聊的","funny":"好笑的",
+"beautiful":"美麗的","handsome":"帥氣的","cute":"可愛的","ugly":"醜的","tall":"高的","fat":"胖的","thin":"瘦的","big":"大的","small":"小的","large":"大的",
+"wide":"寬的","narrow":"窄的","thick":"厚的","hard":"硬的／困難的","dirty":"髒的","wet":"濕的","dry":"乾的","hot":"熱的","cool":"涼爽的／酷的","bright":"明亮的",
+"quiet":"安靜的","loud":"大聲的","noisy":"吵鬧的","easy":"容易的","simple":"簡單的","important":"重要的","useful":"有用的","helpful":"有幫助的","safe":"安全的","famous":"有名的",
+"same":"相同的","free":"自由的／免費的","able":"能夠的","willing":"願意的","proud":"驕傲的","shy":"害羞的","brave":"勇敢的","friendly":"友善的","polite":"有禮貌的","honest":"誠實的",
+"smart":"聰明的","stupid":"笨的","people":"人們","sister":"姊妹","son":"兒子","daughter":"女兒","husband":"丈夫","wife":"妻子","grandfather":"祖父／外祖父","grandmother":"祖母／外祖母",
+"farmer":"農夫","driver":"司機","worker":"工人","writer":"作家","actor":"演員","leader":"領袖","visitor":"訪客","stranger":"陌生人","ear":"耳朵","nose":"鼻子",
+"mouth":"嘴巴","tooth":"牙齒","hair":"頭髮","neck":"脖子","arm":"手臂","finger":"手指","leg":"腿","knee":"膝蓋","food":"食物","rice":"飯／米",
+"noodle":"麵條","fruit":"水果","apple":"蘋果","banana":"香蕉","grape":"葡萄","peach":"桃子","mango":"芒果","pineapple":"鳳梨","onion":"洋蔥","garlic":"大蒜",
+"egg":"蛋","cheese":"起司","butter":"奶油","pork":"豬肉","beef":"牛肉","fish":"魚","shrimp":"蝦子","crab":"螃蟹","tea":"茶","juice":"果汁",
+"dinner":"晚餐","sweet":"甜的","salty":"鹹的","bitter":"苦的","animal":"動物","dog":"狗","cat":"貓","bird":"鳥","horse":"馬","cow":"牛",
+"sheep":"綿羊","goat":"山羊","duck":"鴨子","tiger":"老虎","monkey":"猴子","snake":"蛇","frog":"青蛙","turtle":"烏龜","butterfly":"蝴蝶","bee":"蜜蜂",
+"ant":"螞蟻","spider":"蜘蛛","mosquito":"蚊子","panda":"貓熊","koala":"無尾熊","pen":"筆","pencil":"鉛筆","paper":"紙","notebook":"筆記本","answer":"回答／答案",
+"english":"英文","chinese":"中文","math":"數學","geography":"地理","computer":"電腦","internet":"網路","email":"電子郵件","website":"網站","app":"應用程式","password":"密碼",
+"screen":"螢幕","keyboard":"鍵盤","robot":"機器人","price":"價格","dollar":"美元","nature":"大自然","energy":"能源","sun":"太陽","moon":"月亮","star":"星星",
+"space":"太空／空間","fire":"火","sound":"聲音","voice":"聲音／嗓音","dream":"夢想／做夢","joy":"喜悅","peace":"和平","freedom":"自由","truth":"真相","lie":"謊言／躺",
+"chance":"機會","choice":"選擇","decision":"決定","plan":"計畫","method":"方法","rule":"規則","custom":"習俗","tradition":"傳統","save":"節省／儲存／拯救","borrow":"借入",
+"lend":"借出","listen":"聽","write":"寫","read":"讀","know":"知道","think":"想／認為","see":"看見","sing":"唱歌","jump":"跳","climb":"爬",
+"fly":"飛","ride":"騎／搭乘","eat":"吃","cook":"煮／廚師","sleep":"睡覺","wake":"醒來","sit":"坐","hate":"討厭","prefer":"比較喜歡","mind":"介意／心智",
+"worry":"擔心","smile":"微笑","cry":"哭","shout":"喊叫","whisper":"耳語","hug":"擁抱","carry":"攜帶／抱","draw":"畫畫","paint":"油漆／繪畫","fix":"修理",
+"throw":"丟","catch":"抓／接","kick":"踢","hit":"打／擊中","fight":"打架／奮鬥","protect":"保護","attack":"攻擊","escape":"逃跑","introduce":"介紹","especially":"特別是",
+"generally":"通常／一般而言","certainly":"當然／確定地","clearly":"清楚地","exactly":"確切地／正是","suddenly":"突然地","immediately":"立刻","soon":"很快／不久","still":"仍然","yet":"還／尚未","ever":"曾經",
+"never":"從不","seldom":"很少","hardly":"幾乎不","almost":"幾乎","nearly":"幾乎","quite":"相當","everywhere":"到處","anywhere":"任何地方","outside":"外面","around":"周圍／大約",
+"behind":"在…後面","beside":"在…旁邊","near":"在…附近","far":"遠的","top":"頂端","bottom":"底部","north":"北","south":"南","east":"東","west":"西",
+"center":"中心","middle":"中間","corner":"角落","edge":"邊緣","tomorrow":"明天","yesterday":"昨天","late":"遲的／晚的","evening":"傍晚／晚上","midnight":"午夜","year":"年",
+"wednesday":"星期三","thursday":"星期四","saturday":"星期六","sunday":"星期日","march":"三月","april":"四月","may":"五月／可以","june":"六月","august":"八月","september":"九月",
+"october":"十月","november":"十一月","december":"十二月","first":"第一","third":"第三","fourth":"第四","fifth":"第五","last":"最後的","many":"許多","much":"許多",
+"more":"更多","most":"最多／最","less":"更少","least":"最少","four":"四","six":"六","nine":"九","ten":"十","eleven":"十一","twelve":"十二",
+"twenty":"二十","thirty":"三十","forty":"四十","fifty":"五十","hundred":"百","thousand":"千","million":"百萬","billion":"十億","movement":"移動／運動","agreement":"協議／同意",
+"payment":"付款","improvement":"改善／進步","announcement":"宣布／公告","situation":"情況","attention":"注意","condition":"狀況／條件","action":"行動","nation":"國家","relation":"關係","production":"生產",
+"introduction":"介紹／引言","organization":"組織","population":"人口","operation":"手術／操作","application":"申請／應用程式","competition":"比賽／競爭","description":"描述","direction":"方向","location":"地點","invitation":"邀請",
+"weakness":"弱點","illness":"疾病","fitness":"健康／體適能","awareness":"意識／察覺","readiness":"準備就緒","successful":"成功的","powerful":"強大的","grateful":"感激的","peaceful":"和平的","cheerful":"愉快的",
+"painful":"疼痛的","thankful":"感謝的","hopeless":"絕望的","homeless":"無家可歸的","endless":"無止境的","fearless":"無懼的","wireless":"無線的","priceless":"無價的","reader":"讀者","player":"球員／玩家",
+"listener":"聽眾","speaker":"演講者／喇叭","dancer":"舞者","runner":"跑者","swimmer":"游泳者","winner":"贏家","loser":"輸家","maker":"製作者","builder":"建造者","helper":"幫手",
+"owner":"擁有者","lover":"愛人／愛好者","traveler":"旅客","final":"最後的／期末考","central":"中央的","local":"當地的","global":"全球的","personal":"個人的","lately":"最近","creative":"有創意的",
+"effective":"有效的","cheap":"便宜的","rich":"有錢的／豐富的","poor":"貧窮的","went":"去了","took":"拿了／帶了","saw":"看見了","gave":"給了","bought":"買了","brought":"帶來了",
+"children":"孩子們","men":"男人們","feet":"腳（複數）","teeth":"牙齒（複數）","mice":"老鼠（複數）","lives":"生命（複數）／住","leaves":"葉子（複數）／離開","wives":"妻子（複數）","knives":"刀子（複數）","wolves":"狼（複數）",
+"beauty":"美","ill":"生病的","fit":"健康的／適合","aware":"察覺的","wire":"電線","pain":"疼痛","cheer":"歡呼","wonder":"想知道／驚奇","clear":"清楚的","lonely":"孤單的",
+"true":"真的／真實的","nice":"好的／友善的","quick":"快速的","slow":"慢的","real":"真實的","actual":"實際的","total":"總計／全部的","immediate":"立即的","original":"原始的／原創","used":"用過的／曾經",
+"base":"基礎／基地","fully":"完全地","painter":"畫家","beginner":"初學者","course":"課程／當然","danger":"危險","anger":"憤怒","hunger":"飢餓","author":"作者","editor":"編輯",
+"using":"使用","marry":"結婚","married":"已婚的","king":"國王","closely":"密切地","widely":"廣泛地","basically":"基本上","naturally":"自然地","successfully":"成功地","thankfully":"幸好","hopefully":"但願／希望地"};
+  Object.keys(extra2).forEach(function(k){add(k,extra2[k])});
   var fix={
 "match":"比賽；火柴；相配","spring":"春天；彈簧","tear":"眼淚；撕","fair":"公平的；市集","object":"物體；反對","subject":"主題；科目",
 "light":"光／燈；輕的","close":"關閉；靠近的","right":"右邊；正確的","kind":"種類；善良的","date":"日期；約會","fall":"秋天；落下",
@@ -4244,14 +4301,25 @@ function penZh(word){
     if(contr[i][0].test(w)){base=w.replace(contr[i][0],"");
       if(PEN_ZH[base])return PEN_ZH[base]+contr[i][1]}
   }
-  var rules=[[/ies$/,"y","（複數）"],[/ied$/,"y","（過去式）"],[/es$/,"","（複數）"],[/s$/,"","（複數）"],
-    [/ed$/,"","（過去式）"],[/ed$/,"e","（過去式）"],[/ing$/,"","（進行式）"],[/ing$/,"e","（進行式）"],
-    [/er$/,"","（比較級）"],[/est$/,"","（最高級）"],[/ly$/,"","（副詞）"]];
+  /* 字尾推導去尾查原形：-ly/-er/-est/-ed/-ing/-s（含 i 還原 y、雙寫子音
+     還原單寫、去 e 還原 making→make／loved→love／larger→large）；
+     -ment/-tion/-ness/-ful/-less 在下方 sufRules。原形查不到就往下試，
+     全部落空回傳空字串，畫面誠實標「中文查不到」，不造假。 */
+  var rules=[[/ies$/,"y","（複數）"],[/ied$/,"y","（過去式）"],[/ily$/,"y","（副詞）"],
+    [/ier$/,"y","（比較級）"],[/iest$/,"y","（最高級）"],
+    [/ves$/,"fe","（複數）"],[/ves$/,"f","（複數）"],
+    [/ly$/,"","（副詞）"],[/ally$/,"","（副詞）"],
+    [/ing$/,"","（進行式）"],[/ed$/,"","（過去式）"],
+    [/est$/,"","（最高級）"],[/er$/,"","（比較級）"],
+    [/es$/,"","（複數）"],[/s$/,"","（複數）"]];
   for(var j=0;j<rules.length;j++){
     if(!rules[j][0].test(w))continue;
     base=w.replace(rules[j][0],rules[j][1]);
-    var cands=[base];
-    if(base.length>2&&base[base.length-1]===base[base.length-2])cands.push(base.slice(0,-1));
+    if(base.length<3)continue;
+    var cands=[base+"e",base];
+    if(/i$/.test(base))cands.push(base.replace(/i$/,"y"));
+    if(base.length>3&&base[base.length-1]===base[base.length-2]&&
+       !/[aeiou]/.test(base[base.length-1]))cands.push(base.slice(0,-1));
     for(var k=0;k<cands.length;k++){
       var z=PEN_ZH[cands[k]];
       if(z&&!/片段|字母組合|^字尾$/.test(z))return z+rules[j][2];
@@ -4375,7 +4443,7 @@ function sorCardHtml(word,idx){
   var badge=r.src==="dict"?"點讀筆字典":r.src==="rule"?"規則拆解":
     r.src==="letter"?"字母":r.src==="frag"?"字母組合":"無法判讀";
   var h='<div class="sor-card"><div class="sor-top"><div class="sor-word">'+esc(r.word)+"</div>"+
-    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":"")+
+    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":'<div class="pen-zh pen-zh-none">中文查不到</div>')+
     '<span class="sor-badge'+(r.src==="rule"||!r.known?" rule":"")+'">'+badge+"</span></div>";
   if(r.known&&r.syl){
     var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
@@ -4442,7 +4510,7 @@ function openPen(word){
   var zh=penZh(display);
   var h='<div class="pen-head"><div><div class="pen-kicker">🖊️ 點讀筆 · SoR 字卡組合</div>'+
     '<div class="pen-title"><div class="pen-big">'+esc(display)+"</div>"+
-    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":"")+"</div></div>"+
+    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":'<div class="pen-zh pen-zh-none">中文查不到</div>')+"</div></div>"+
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
   if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
