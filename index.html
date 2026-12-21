@@ -356,6 +356,20 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pen-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .pen-actions .btn{flex:1 1 140px}
 .pen-note{color:var(--muted);font-size:13.5px;line-height:1.65;margin:14px 0 0;overflow-wrap:break-word}
+/* 搜尋 SoR 字卡（輸入任意英文單字生成） */
+.sor-card{border:3px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);
+  padding:16px clamp(14px,3vw,22px) 18px;margin:10px 0 16px;box-shadow:var(--shadow);min-width:0}
+.sor-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+.sor-word{font-family:"Archivo",sans-serif;font-size:clamp(30px,8vw,42px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.sor-badge{flex:0 0 auto;background:var(--yellow);color:#111;border:2.5px solid var(--line);border-radius:999px;
+  padding:1px 12px;font-weight:900;font-size:13.5px;line-height:1.7}
+.sor-badge.rule{background:var(--surface);color:var(--muted)}
+.sor-card .pen-split{margin-top:8px}
+.sor-card .pen-ipa{margin-bottom:12px}
+.sor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sor-actions .btn{flex:1 1 150px}
+.sor-note{color:var(--muted);font-size:13.5px;line-height:1.65;margin:12px 0 0;overflow-wrap:break-word}
+.sor-none{color:var(--muted);font-weight:700;margin:6px 0 0;line-height:1.65}
 footer{color:var(--muted);font-size:14px;line-height:1.65;margin-top:44px;border-top:2px solid var(--line-soft);
   padding-top:16px;overflow-wrap:break-word}
 footer .ft-title{color:var(--ink);font-weight:900;font-size:15px;margin:0 0 4px}
@@ -1498,7 +1512,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   </div>
 
   <div class="searchbar">
-    <input id="q" type="search" placeholder="搜尋主題、單字或字母組合，例如：-less、重音" aria-label="搜尋主題、單字或字母組合">
+    <input id="q" type="search" placeholder="輸入英文單字變 SoR 字卡，或搜尋主題，例如：development、-less、重音" aria-label="輸入英文單字變 SoR 字卡，或搜尋主題、字母組合">
     <button id="qbtn" type="button">搜尋</button>
   </div>
   <div id="results"></div>
@@ -2687,7 +2701,22 @@ var PEN_EXC = {
 "conscious":"ˈk ɑ n . ʃ ə s","carefully":"ˈk e r . f ə . l i","probably":"ˈp r ɑ . b ə . b l i",
 "possibly":"ˈp ɑ . s ə . b l i","luckily":"ˈl ʌ . k ə . l i","heavily":"ˈh e . v ə . l i",
 "angrily":"ˈæ ŋ . ɡ r ə . l i","busily":"ˈb ɪ . z ə . l i","easily":"ˈi . z ə . l i",
-"pua":"ˈp i . ˌj u . ˌeɪ","sor":"s ɔ r","ep":"ˈi . ˌp i"
+"pua":"ˈp i . ˌj u . ˌeɪ","sor":"s ɔ r","ep":"ˈi . ˌp i",
+"develop":"d ɪ . ˈv e . l ə p","development":"d ɪ . ˈv e . l ə p . m ə n t",
+"environment":"ɪ n . ˈv aɪ . r ə n . m ə n t","university":"j u . n ɪ . ˈv ɝ . s ə . t i",
+"knowledge":"ˈn ɑ . l ɪ dʒ","available":"ə . ˈv eɪ . l ə . b ə l",
+"communication":"k ə . m j u . n ə . ˈk eɪ . ʃ ə n","opportunity":"ɑ . p ə r . ˈt u . n ə . t i",
+"particularly":"p ə r . ˈt ɪ . k j ə . l ə r . l i","creation":"k r i . ˈeɪ . ʃ ə n",
+"democracy":"d ɪ . ˈm ɑ . k r ə . s i","international":"ɪ n . t ə r . ˈn æ . ʃ ə . n ə l",
+"dictionary":"ˈd ɪ k . ʃ ə . n e . r i","giraffe":"dʒ ə . ˈr æ f",
+"kangaroo":"k æ ŋ . ɡ ə . ˈr u","umbrella":"ʌ m . ˈb r e . l ə","kitchen":"ˈk ɪ . tʃ ə n",
+"bicycle":"ˈb aɪ . s ɪ . k ə l","telephone":"ˈt e . l ə . f oʊ n",
+"refrigerator":"r ɪ . ˈf r ɪ . dʒ ə . r eɪ . t ə r","broccoli":"ˈb r ɑ . k ə . l i",
+"colonel":"ˈk ɝ . n ə l","genre":"ˈʒ ɑ n . r ə","entrepreneur":"ɑ n . t r ə . p r ə . ˈn ɝ",
+"pneumonia":"n u . ˈm oʊ . n j ə","mnemonic":"n ɪ . ˈm ɑ . n ɪ k","schedule":"ˈs k e . dʒ ʊ l",
+"advertisement":"æ d . v ə r . ˈt aɪ z . m ə n t","laboratory":"ˈl æ . b r ə . t ɔ . r i",
+"happiness":"ˈh æ . p i . n ə s",
+"improve":"ɪ m . ˈp r u v","improvement":"ɪ m . ˈp r u v . m ə n t"
 };
 var PEN_VOWELS = {"i":1,"ɪ":1,"e":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"o":1,"ʊ":1,"u":1,"ʌ":1,"ə":1,"ɝ":1,"ɚ":1,"aɪ":1,"aʊ":1,"ɔɪ":1,"eɪ":1,"oʊ":1};
 function penParseExc(s){
@@ -2723,6 +2752,21 @@ function penSyllabify(ph){
   var syl=[];
   for(var j=0;j<bounds.length-1;j++)syl.push(ph.slice(bounds[j],bounds[j+1]));
   return syl.filter(function(x){return x.length});
+}
+/* 規則拆解字的重音推測：字尾規則（-tion 前一音節、-ity/-logy 前三音節、
+   -ee/-eer 尾音節）優先，其次 ɝ 所在音節，再避開弱化母音 ə／ɚ。
+   只是推測，畫面會註明「推測重音」，整字朗讀為準。 */
+function penGuessStress(w,syl){
+  var n=syl.length;
+  if(n<=1)return 0;
+  if(/(tion|sion|cian|tial|cial|ic|ics)$/.test(w)&&n>=2)return n-2;
+  if(/(ity|ety|ical|graphy|logy|nomy|metry|pathy|able|ible|tional|sional)$/.test(w)&&n>=3)return n-3;
+  if(/(ee|eer|ese|ette|oon)$/.test(w))return n-1;
+  var i,vowelOf=function(s){for(var k=0;k<s.length;k++)if(PEN_VOWELS[s[k]])return s[k];return ""};
+  for(i=0;i<n;i++)if(vowelOf(syl[i])==="ɝ")return i;
+  if(n===2)return vowelOf(syl[0])==="ə"||vowelOf(syl[0])==="ɚ"?1:0;
+  for(i=0;i<n;i++){var v=vowelOf(syl[i]);if(v&&v!=="ə"&&v!=="ɚ")return i}
+  return 0;
 }
 function penScan(w){
   /* w: 小寫字母串（無撇號）；回傳音素陣列 */
@@ -2988,7 +3032,7 @@ function penWordPhonemes(w){
 function penAnalyze(raw){
   var w=String(raw||"").toLowerCase().replace(/[^a-z']/g,"");
   if(!w)return null;
-  if(PEN_EXC[w]){var pe=penParseExc(PEN_EXC[w]);return {word:w,syl:pe.syl,stress:pe.stress,known:true}}
+  if(PEN_EXC[w]){var pe=penParseExc(PEN_EXC[w]);return {word:w,syl:pe.syl,stress:pe.stress,known:true,src:"dict"}}
   var suffix=null;
   var cm=w.match(/^(.*?)(n't|'re|'ve|'ll|'d|'m|'s)$/);
   if(cm&&cm[1].length>=1&&!PEN_EXC[w]){
@@ -2997,19 +3041,21 @@ function penAnalyze(raw){
     var bp=penWordPhonemes(baseW);
     if(bp){
       if(cm[2]==="'s"&&bp.length&&"ptkfθ".indexOf(bp[bp.length-1])===-1)tail=["z"];
-      var flat=bp.concat(tail);
-      return {word:w,syl:penSyllabify(flat),stress:-1,known:true};
+      var flat=bp.concat(tail),csyl=penSyllabify(flat);
+      return {word:w,syl:csyl,stress:csyl.length===1?0:penGuessStress(w,csyl),
+        stressGuess:csyl.length>1,known:true,src:"rule"};
     }
   }
   w=w.replace(/'/g,"");
   if(PEN_EXC[w]){
     var p=penParseExc(PEN_EXC[w]);
-    return {word:w,syl:p.syl,stress:p.stress,known:true};
+    return {word:w,syl:p.syl,stress:p.stress,known:true,src:"dict"};
   }
   var ph=penWordPhonemes(w);
-  if(!ph||!ph.some(function(x){return PEN_VOWELS[x]}))return {word:w,syl:null,stress:-1,known:false};
+  if(!ph||!ph.some(function(x){return PEN_VOWELS[x]}))return {word:w,syl:null,stress:-1,known:false,src:null};
   var syl=penSyllabify(ph);
-  return {word:w,syl:syl,stress:syl.length===1?0:-1,known:true};
+  return {word:w,syl:syl,stress:syl.length===1?0:penGuessStress(w,syl),
+    stressGuess:syl.length>1,known:true,src:"rule"};
 }
 function penOrthoSplit(w,nSyl){
   /* 依母音群把拼字切成 nSyl 塊（切不出來回傳 null） */
@@ -3398,22 +3444,29 @@ document.addEventListener("click",function(e){
   store("eng-ep-v1",done);renderEP();
 });
 
-/* ============ 搜尋 ============ */
+/* ============ 搜尋 ============
+   輸入英文單字先生成 SoR 字卡（字典優先、規則拆解 fallback，見 sorSearchHtml），
+   下方同時保留學習卡／字母組合／字根／EP 搜尋結果。 */
 function doSearch(){
-  var q=$("#q").value.trim().toLowerCase(),box=$("#results");
+  var qRaw=$("#q").value.trim(),q=qRaw.toLowerCase(),box=$("#results");
   if(!q){box.innerHTML="";return}
+  var sor=sorSearchHtml(qRaw);
   var hits=LESSONS.filter(function(l){return (l[1]+" "+l[2]+" "+l[3]+" "+l[4]).toLowerCase().indexOf(q)>-1});
   var comboHits=COMBOS.filter(function(c){return (c[0]+" -"+c[0]+" "+c[1]+" "+c[2]+" "+c[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q.replace(/^-/,""))>-1});
   var rootHits=ROOTS.filter(function(r){return (r[0]+" "+r[1]+" "+r[2]+" "+r[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var epHits=/^ep\d*/.test(q)?EP_LIST.filter(function(ep){return ep[0].toLowerCase().indexOf(q)>-1}):[];
-  if(!hits.length&&!epHits.length&&!comboHits.length&&!rootHits.length){box.innerHTML='<div class="empty">找不到「'+esc(q)+'」，換個關鍵字試試（例如：-less、mit、重音、餐廳、go home）。</div>';return}
-  var h='<h2 class="sec">搜尋結果（'+(hits.length+epHits.length+comboHits.length+rootHits.length)+'）</h2>';
+  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length;
+  if(!sor.html&&!hitN){box.innerHTML='<div class="empty">找不到「'+esc(qRaw)+'」，換個關鍵字試試（例如：development、-less、mit、重音、餐廳、go home）。</div>';return}
+  var h=sor.html;
+  if(hitN)h+='<h2 class="sec">'+(sor.html?"學習卡搜尋結果":"搜尋結果")+"（"+hitN+"）</h2>";
+  else if(sor.html)h+='<p class="sor-none">學習卡裡沒有「'+esc(qRaw)+'」相關內容，先用上面的 SoR 字卡練發音。</p>';
   if(comboHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+comboHits.map(comboCard).join("")+"</div>";
   if(rootHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+rootHits.map(rootCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
   box.scrollIntoView({behavior:"smooth",block:"start"});
+  if(sor.words.length)speak(sor.words.join(" "),0.85);
 }
 $("#qbtn").addEventListener("click",doSearch);
 $("#q").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
@@ -4156,7 +4209,22 @@ var PEN_ZH={};
 "kind":"種類；善良的","hour":"小時","game":"遊戲／比賽","line":"線／隊伍","end":"結束／末端","member":"成員","law":"法律","city":"城市",
 "community":"社區","team":"隊伍","kid":"小孩","body":"身體","information":"資訊","parent":"父母","others":"其他人",
 "health":"健康","art":"美術","history":"歷史","party":"派對／政黨","morning":"早晨","research":"研究","girl":"女孩","boy":"男孩",
-"air":"空氣","teacher":"老師","force":"力量／強迫","education":"教育"};
+"air":"空氣","teacher":"老師","force":"力量／強迫","education":"教育",
+"develop":"發展／開發","development":"發展／開發","environment":"環境","university":"大學",
+"knowledge":"知識","available":"可用的／有空的","communication":"溝通／通訊","opportunity":"機會",
+"particularly":"特別是","creation":"創造／創作","democracy":"民主","international":"國際的",
+"dictionary":"字典","pronunciation":"發音","giraffe":"長頸鹿","kangaroo":"袋鼠","umbrella":"雨傘",
+"kitchen":"廚房","bicycle":"腳踏車","telephone":"電話","refrigerator":"冰箱","broccoli":"花椰菜",
+"colonel":"上校","genre":"類型／體裁","entrepreneur":"創業者／企業家","pneumonia":"肺炎",
+"mnemonic":"記憶術的","schedule":"行程表／排定","advertisement":"廣告","laboratory":"實驗室",
+"happiness":"快樂／幸福","agree":"同意","enjoy":"享受","move":"移動／搬家","improve":"改善／進步",
+"achieve":"達成","educate":"教育","inform":"通知／告知","perform":"表演／執行","encourage":"鼓勵",
+"establish":"建立","announce":"宣布","govern":"統治／管理","employ":"雇用","excite":"使興奮",
+"invite":"邀請","judge":"判斷／法官","argue":"爭論／主張","arrange":"安排","assign":"指派",
+"punish":"處罰","communicate":"溝通","divide":"分開／除",
+"statement":"陳述／聲明","kindness":"善良","artist":"藝術家","activity":"活動","darkness":"黑暗",
+"sad":"難過的","sadness":"悲傷","care":"關心／照顧","careless":"粗心的","logical":"合邏輯的",
+"basic":"基本的","public":"公共的／大眾","useless":"沒用的","hopeful":"有希望的"};
   Object.keys(extra).forEach(function(k){add(k,extra[k])});
   var fix={
 "match":"比賽；火柴；相配","spring":"春天；彈簧","tear":"眼淚；撕","fair":"公平的；市集","object":"物體；反對","subject":"主題；科目",
@@ -4189,6 +4257,35 @@ function penZh(word){
       if(z&&!/片段|字母組合|^字尾$/.test(z))return z+rules[j][2];
     }
   }
+  /* 名詞／形容詞字尾：拆掉字尾找原字中文，找不到就留空不造假
+     （development→develop、improvement→improve、creation→create） */
+  var sufRules=[
+    [/ment$/,function(b){return [b,b+"e"]},"（名詞）"],
+    [/ness$/,function(b){return [b,b.replace(/i$/,"y")]},"（名詞）"],
+    [/ation$/,function(b){return [b,b+"e"]},"（名詞）"],
+    [/tion$/,function(b){return [b+"te",b,b+"e"]},"（名詞）"],
+    [/sion$/,function(b){return [b+"de",b+"d",b]},"（名詞）"],
+    [/ity$/,function(b){return [b,b+"e",b.replace(/il$/,"le")]},"（名詞）"],
+    [/ism$/,function(b){return [b]},"（名詞）"],
+    [/ist$/,function(b){return [b]},"（名詞）"],
+    [/ful$/,function(b){return [b,b.replace(/i$/,"y")]},"（充滿…的）"],
+    [/less$/,function(b){return [b]},"（沒有…的）"],
+    [/able$/,function(b){return [b,b+"e"]},"（可以…的）"],
+    [/ible$/,function(b){return [b,b+"e"]},"（可以…的）"],
+    [/ous$/,function(b){return [b,b+"e"]},"（…的）"],
+    [/ive$/,function(b){return [b,b+"e"]},"（…的）"],
+    [/al$/,function(b){return [b]},"（…的）"],
+    [/ic$/,function(b){return [b]},"（…的）"]];
+  for(var t=0;t<sufRules.length;t++){
+    if(!sufRules[t][0].test(w))continue;
+    var stem=w.replace(sufRules[t][0],"");
+    if(stem.length<3)continue;
+    var bases=sufRules[t][1](stem);
+    for(var u=0;u<bases.length;u++){
+      var zz=PEN_ZH[bases[u]];
+      if(zz&&!/片段|字母組合|^字尾$/.test(zz))return zz+sufRules[t][2];
+    }
+  }
   return "";
 }
 function penTile(ph,pos){
@@ -4205,7 +4302,7 @@ function penTile(ph,pos){
     inner+'<span class="tipa">/'+esc(ph)+'/</span>'+
     (borrowed?'<span class="tnote">'+borrowed+"</span>":"")+"</button>";
 }
-function penSylHtml(syl,stress){
+function penSylHtml(syl,stress,cardIdx){
   return syl.map(function(s,si){
     var vi=-1;
     s.forEach(function(ph,i){if(PEN_VOWELS[ph]&&vi<0)vi=i});
@@ -4216,8 +4313,9 @@ function penSylHtml(syl,stress){
       /* 母音音素一律用母音符號（hour／our 的第二母音 ə 不是韻尾） */
       tiles+=penTile(s[i],PEN_VOWELS[s[i]]?"vowel":vi<0||i<vi?"onset":"coda");
     }
+    var labelAttr=cardIdx===undefined?'data-pen-syl="'+si+'"':'data-sor-syl="'+cardIdx+":"+si+'"';
     return '<div class="pen-syl'+(si===stress?" stress":"")+'"><div class="pen-tiles">'+tiles+"</div>"+
-      '<button type="button" class="pen-syl-label" data-pen-syl="'+si+'" aria-label="逐音唸第 '+(si+1)+' 音節">/'+
+      '<button type="button" class="pen-syl-label" '+labelAttr+' aria-label="逐音唸第 '+(si+1)+' 音節">/'+
       esc(s.join(""))+"/ 🔊</button></div>";
   }).join("");
 }
@@ -4243,16 +4341,89 @@ function penSylAudioSeq(s){
   }
   return seq;
 }
+/* 單字解析共用入口：字母／字母組合／點讀筆字典／規則拆解，點讀筆與搜尋字卡共用。
+   src 標明來源，規則拆解的畫面會誠實註明僅供參考。 */
+function penResolve(word){
+  var display=String(word),lower=display.toLowerCase().replace(/[^a-z']/g,"");
+  if(lower.length===1&&PEN_LETTERS[lower])
+    return {word:display,lower:lower,known:true,src:"letter",stress:0,stressGuess:false,
+      syl:penSyllabify(PEN_LETTERS[lower].map(function(x){return x.replace("ˈ","")}))};
+  if(PEN_FRAG[lower])
+    return {word:display,lower:lower,known:true,src:"frag",stress:0,stressGuess:false,
+      syl:penSyllabify(PEN_FRAG[lower])};
+  var a=penAnalyze(display);
+  if(a&&a.syl)
+    return {word:display,lower:lower,known:true,src:a.src||"rule",syl:a.syl,
+      stress:a.syl.length===1?0:a.stress,stressGuess:!!a.stressGuess};
+  return {word:display,lower:lower,known:false,src:null,syl:null,stress:-1,stressGuess:false};
+}
+function penPlaySeq(seq){
+  (function step(){ /* 真人音檔逐支播完再播下一音，不重疊；null＝音節間停頓 */
+    if(!seq.length)return;
+    var u=seq.shift();
+    if(u===null){setTimeout(step,200);return}
+    p44Speak(u[0],null,step,u[1]);
+  })();
+}
+/* 搜尋 SoR 字卡：輸入任意英文單字就生成，字典有就用字典、沒有用規則拆解，
+   真的無法判讀（無母音等）才誠實說明，仍可聽整字朗讀。 */
+var sorCards=[];
+function sorCardHtml(word,idx){
+  var r=penResolve(word);
+  sorCards[idx]={word:r.word,syl:r.syl};
+  var zh=penZh(r.word);
+  var badge=r.src==="dict"?"點讀筆字典":r.src==="rule"?"規則拆解":
+    r.src==="letter"?"字母":r.src==="frag"?"字母組合":"無法判讀";
+  var h='<div class="sor-card"><div class="sor-top"><div class="sor-word">'+esc(r.word)+"</div>"+
+    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":"")+
+    '<span class="sor-badge'+(r.src==="rule"||!r.known?" rule":"")+'">'+badge+"</span></div>";
+  if(r.known&&r.syl){
+    var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
+    var ortho=splitWord?splitWord[1]:penOrthoSplit(r.lower.replace(/'/g,""),r.syl.length);
+    if(ortho&&!splitWord&&r.stress>=0){
+      var parts=ortho.split("-");
+      if(parts[r.stress])parts[r.stress]=parts[r.stress].toUpperCase();
+      ortho=parts.join("-");
+    }
+    if(ortho)h+='<div class="pen-split">'+esc(r.word)+" = "+esc(ortho)+"</div>";
+    var ipaText="/"+r.syl.map(function(sy,i){return (i===r.stress?"ˈ":"")+sy.join("")}).join("·")+"/";
+    h+='<p class="pen-ipa">'+esc(ipaText)+
+      (r.stress>=0?(r.stressGuess?"（ˈ 為推測重音）":"（ˈ 為重音音節）"):"")+
+      " · 點符號聽單音，點音節標籤逐音唸</p>"+
+      '<div class="pen-syls">'+penSylHtml(r.syl,r.stress,idx)+"</div>";
+  }else{
+    h+='<p class="sor-none">這個字沒有母音字母，無法用拼讀規則判讀，先聽整字朗讀。</p>';
+  }
+  h+='<div class="sor-actions">'+
+    '<button type="button" class="btn solid" data-sor-say="'+idx+':0.85">🔊 整字朗讀</button>'+
+    '<button type="button" class="btn" data-sor-say="'+idx+':0.55">🐢 慢速唸</button>'+
+    (r.known&&r.syl&&r.syl.length>1?'<button type="button" class="btn" data-sor-seq="'+idx+'">🧩 逐音節拼唸</button>':"")+
+    "</div>";
+  if(r.src==="rule")
+    h+='<p class="sor-note">字典裡沒有這個字，上面是用拼讀規則拆解的，重音與母音僅供參考；整字朗讀為準。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
+  else if(r.known)
+    h+='<p class="sor-note">聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）。</p>';
+  return h+"</div>";
+}
+function sorSearchHtml(q){
+  var raw=q.match(/[A-Za-z][A-Za-z'’]*/g)||[];
+  var seen={},tokens=[];
+  raw.forEach(function(t){
+    t=t.replace(/’/g,"'").replace(/'+$/,"");
+    var k=t.toLowerCase();
+    if(t&&!seen[k]){seen[k]=1;tokens.push(t)}
+  });
+  sorCards=[];
+  if(!tokens.length)return {html:"",words:[]};
+  var shown=tokens.slice(0,6);
+  var html='<h2 class="sec">SoR 字卡</h2>'+shown.map(function(t,i){return sorCardHtml(t,i)}).join("");
+  if(tokens.length>shown.length)
+    html+='<p class="sor-note">一次顯示前 6 個單字的字卡，其餘單字請分開搜尋。</p>';
+  return {html:html,words:shown};
+}
 var penCur=null;
 function openPen(word){
-  var display=String(word),lower=display.toLowerCase().replace(/[^a-z']/g,"");
-  var analysis=penAnalyze(display),syl=null,stress=-1,known=false;
-  if(lower.length===1&&PEN_LETTERS[lower]){
-    syl=penSyllabify(PEN_LETTERS[lower].map(function(x){return x.replace("ˈ","")}));
-    stress=0;known=true;
-  }else if(PEN_FRAG[lower]){
-    syl=penSyllabify(PEN_FRAG[lower]);stress=0;known=true;
-  }else if(analysis&&analysis.syl){syl=analysis.syl;stress=analysis.stress;known=true}
+  var r=penResolve(word),display=r.word,lower=r.lower,syl=r.syl,stress=r.stress,known=r.known;
   penCur={word:display,syl:syl};
   var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===lower})[0];
   var ortho=null,ipaText="";
@@ -4275,7 +4446,7 @@ function openPen(word){
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
   if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
-    h+='<p class="pen-ipa">'+esc(ipaText)+(stress>=0?"（ˈ 為重音音節）":"")+" · 點符號聽單音，點音節標籤逐音唸</p>"+
+    h+='<p class="pen-ipa">'+esc(ipaText)+(stress>=0?(r.stressGuess?"（ˈ 為推測重音）":"（ˈ 為重音音節）"):"")+" · 點符號聽單音，點音節標籤逐音唸</p>"+
       '<div class="pen-syls">'+penSylHtml(syl,stress)+"</div>";
   }else{
     var groups=(lower.match(/[aeiouy]+/g)||[]).length;
@@ -4305,10 +4476,29 @@ document.addEventListener("click",function(e){
   if(tile){p44Speak(tile.dataset.penPhoneme,tile,null,tile.dataset.penPos);return}
   var sylBtn=e.target.closest("[data-pen-syl]");
   if(sylBtn&&penCur&&penCur.syl){
-    var seq=penSylAudioSeq(penCur.syl[Number(sylBtn.dataset.penSyl)]||[]);
-    (function step(){ /* 真人音檔逐支播完再播下一音，不重疊 */
-      if(seq.length){var u=seq.shift();p44Speak(u[0],null,step,u[1])}
-    })();
+    penPlaySeq(penSylAudioSeq(penCur.syl[Number(sylBtn.dataset.penSyl)]||[]));
+    return;
+  }
+  var sorSyl=e.target.closest("[data-sor-syl]");
+  if(sorSyl){
+    var sp=sorSyl.dataset.sorSyl.split(":"),sc=sorCards[Number(sp[0])];
+    if(sc&&sc.syl)penPlaySeq(penSylAudioSeq(sc.syl[Number(sp[1])]||[]));
+    return;
+  }
+  var sorSeq=e.target.closest("[data-sor-seq]");
+  if(sorSeq){
+    var sq=sorCards[Number(sorSeq.dataset.sorSeq)];
+    if(sq&&sq.syl){
+      var all=[];
+      sq.syl.forEach(function(sy,i){if(i)all.push(null);all=all.concat(penSylAudioSeq(sy))});
+      penPlaySeq(all);
+    }
+    return;
+  }
+  var sorSay=e.target.closest("[data-sor-say]");
+  if(sorSay){
+    var sy2=sorSay.dataset.sorSay.split(":"),sw=sorCards[Number(sy2[0])];
+    if(sw)speak(sw.word,Number(sy2[1]));
     return;
   }
   var say=e.target.closest("[data-pen-say]");
