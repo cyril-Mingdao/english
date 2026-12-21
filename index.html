@@ -1535,7 +1535,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   .quiz-counts button{font-size:17px;border-radius:13px}
   .quiz-src span{font-size:12.5px;padding:1px 9px}
 }
-/* 頁尾左下角來訪人次小標：靜態放頁尾，不浮動固定 */
+/* 頁尾左下角觸擊人次小標：靜態放頁尾，不浮動固定 */
 .ft-bottom{display:flex;justify-content:space-between;align-items:center;
   gap:8px 14px;flex-wrap:wrap;margin-top:18px}
 .ft-bottom .ft-copy{margin:0 0 0 auto}
@@ -1596,10 +1596,10 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
-      <li><b>進度與隱私</b>：進度只存本機瀏覽器；來訪人次由外部計數服務全站累計（同裝置一天計一次，只送計數請求、不送個資）。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
+      <li><b>進度與隱私</b>：進度只存本機瀏覽器；觸擊人次由外部計數服務全站累計（每次開啟計一次，只送計數請求、不送個資）。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <div class="ft-bottom">
-      <span class="visit-badge" id="visitBadge" title="全站累計，同裝置一天計一次">來訪人次 <b>…</b></span>
+      <span class="visit-badge" id="visitBadge" title="全站累計，每次開啟計一次">觸擊人次 <b>…</b></span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -6448,9 +6448,9 @@ go("home");
   schedule();
 })();
 
-/* 頁尾左下角來訪人次：外部計數服務全站累計（Abacus，免註冊；
+/* 頁尾左下角觸擊人次：外部計數服務全站累計（Abacus，免註冊；
    原指定的 counterapi.dev v1 已停用、v2 需註冊 API key，故改用此服務）。
-   同裝置同日只計一次（hit 累計、get 只讀）；只送計數請求、不送個資。
+   每次開啟都 hit 累計、可重複計數；只送計數請求、不送個資。
    失敗顯示本機開啟次數並標「本機」。 */
 (function(){
   var badge=document.getElementById("visitBadge");
@@ -6459,16 +6459,13 @@ go("home");
   store("eng-visits-v1",local);
   var cached=store("eng-visits-total-v1");
   function show(total,isLocal){
-    badge.innerHTML="來訪人次 <b>"+total.toLocaleString("zh-TW")+"</b>"+
+    badge.innerHTML="觸擊人次 <b>"+total.toLocaleString("zh-TW")+"</b>"+
       (isLocal?"<span>本機</span>":"");
     badge.title=isLocal?"外部計數連不上，只計這台裝置開啟次數"
-      :"全站累計，同裝置一天計一次";
+      :"全站累計，每次開啟計一次";
   }
   if(typeof cached==="number"&&cached>0)show(cached,false);
-  var d=new Date();
-  var today=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-  var countedToday=store("eng-visits-day-v1")===today;
-  var url="https://abacus.jasoncameron.dev/"+(countedToday?"get":"hit")+
+  var url="https://abacus.jasoncameron.dev/hit"+
     "/cyril-mingdao-english/visits";
   var opts={cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"};
   var timer=null;
@@ -6485,7 +6482,6 @@ go("home");
     var v=j&&j.value;
     if(typeof v!=="number"||!isFinite(v)||v<0)throw new Error("bad value");
     store("eng-visits-total-v1",v);
-    if(!countedToday)store("eng-visits-day-v1",today);
     show(v,false);
   }).catch(function(){
     if(timer)clearTimeout(timer);
