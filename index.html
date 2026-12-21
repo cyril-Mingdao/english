@@ -390,6 +390,9 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .dict-verdict.info{background:var(--surface);color:var(--muted)}
 .dict-ipa{font-family:"Archivo","Noto Sans TC",sans-serif;font-weight:900;font-size:17px;overflow-wrap:anywhere}
 .dict-audio{flex:0 0 auto;min-height:40px;padding:6px 14px}
+.dict-audio[disabled]{opacity:.65}
+.dict-audio-status{flex:1 1 160px;color:var(--muted);font-weight:800;font-size:13.5px;line-height:1.6;overflow-wrap:anywhere}
+.dict-audio-status:empty{display:none}
 .pos-list{margin-top:10px;display:grid;gap:8px}
 .pos-row{display:flex;gap:9px;align-items:flex-start;min-width:0}
 .pos-tag{flex:0 0 auto;background:var(--black);color:var(--yellow);border:2px solid var(--line);
@@ -4773,7 +4776,18 @@ var POS_ZH={noun:"名詞",verb:"動詞",adjective:"形容詞",adverb:"副詞",pr
   preposition:"介系詞",conjunction:"連接詞",interjection:"感嘆詞",determiner:"限定詞",
   article:"冠詞",numeral:"數詞","auxiliary verb":"助動詞","modal verb":"情態動詞",
   "proper noun":"專有名詞",prefix:"字首",suffix:"字尾",abbreviation:"縮寫",phrase:"片語"};
-var DICT_CACHE_KEY="eng-dict-v1",dictPending={};
+var DICT_CACHE_KEY="eng-dict-v2",dictPending={};
+/* 字典音檔網址正規化：API 有時回 // 開頭（缺協定）或 http://（https 頁面會被擋），
+   一律補成 https://；相對路徑補字典站台；空字串／無法判讀回 ""。 */
+function dictAudioUrl(u){
+  var s=String(u||"").trim();
+  if(!s)return "";
+  if(s.indexOf("//")===0)return "https:"+s;
+  if(/^http:\/\//i.test(s))return "https://"+s.slice(7);
+  if(/^https:\/\//i.test(s))return s;
+  if(s[0]==="/")return "https://api.dictionaryapi.dev"+s;
+  return "";
+}
 function dictCache(){return store(DICT_CACHE_KEY)||{}}
 function dictLookup(word){
   var w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
@@ -4790,16 +4804,20 @@ function dictLookup(word){
   }).then(function(data){
     if(data&&data.state)return data;
     if(!Array.isArray(data)||!data.length)return {state:"nf"};
-    var variants=[],seenV={},pos=[],seenP={};
+    var variants=[],seenV={},pos=[],seenP={},firstAudio="";
     data.forEach(function(entry){
       var phs=(entry.phonetics||[]).slice();
       if(entry.phonetic)phs.unshift({text:entry.phonetic,audio:""});
       phs.forEach(function(ph){
-        if(!ph||!ph.text)return;
+        if(!ph)return;
+        /* 音檔可能掛在沒有音標文字的 phonetic 上，先收下再處理音標 */
+        var au=dictAudioUrl(ph.audio);
+        if(au&&!firstAudio)firstAudio=au;
+        if(!ph.text)return;
         var t=String(ph.text).trim();
         if(!t||t.indexOf("/-")===0)return;
-        if(seenV[t]){if(ph.audio&&!seenV[t].audio)seenV[t].audio=ph.audio;return}
-        var v={text:t,audio:ph.audio||""};
+        if(seenV[t]){if(au&&!seenV[t].audio)seenV[t].audio=au;return}
+        var v={text:t,audio:au};
         seenV[t]=v;variants.push(v);
       });
       (entry.meanings||[]).forEach(function(m){
@@ -4812,7 +4830,11 @@ function dictLookup(word){
       });
     });
     if(!variants.length&&!pos.length)return {state:"nf"};
-    return {state:"ok",variants:variants.slice(0,6),pos:pos.slice(0,5)};
+    if(!firstAudio){
+      var withAudio=variants.filter(function(v){return v.audio})[0];
+      if(withAudio)firstAudio=withAudio.audio;
+    }
+    return {state:"ok",variants:variants.slice(0,6),pos:pos.slice(0,5),audio:firstAudio};
   }).then(function(out){
     if(out.state==="ok"||out.state==="nf"){
       var c=dictCache();
@@ -4933,7 +4955,8 @@ function renderDictBox(box,idx,card,res){
       if(!best||cmp.dist<bestCmp.dist){best=v;bestCmp=cmp}
     }else if(!best||(v.audio&&!best.audio)){best=v}
   });
-  var audio=(best&&best.audio)||(res.variants.filter(function(v){return v.audio})[0]||{}).audio||"";
+  var audio=dictAudioUrl(best&&best.audio)||dictAudioUrl(res.audio)||
+    dictAudioUrl((res.variants.filter(function(v){return v.audio})[0]||{}).audio);
   var verdict,note="";
   function correctWithDict(msg){
     var r2={word:card.word,lower:card.lower,known:true,src:"dictapi",
@@ -4967,18 +4990,67 @@ function renderDictBox(box,idx,card,res){
   }).join("")+"</div>":"";
   box.innerHTML='<div class="dict-head">'+verdict+
     (best?'<span class="dict-ipa">字典音標 '+esc(best.text)+"</span>":"")+
-    (audio?'<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+'">🔊 字典發音</button>':"")+
+    '<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+
+      '" data-dict-word="'+esc(card.word)+'">🔊 字典發音</button>'+
+    '<span class="dict-audio-status" role="status" aria-live="polite"></span>'+
     "</div>"+posHtml+
     (note?'<p class="dict-note">'+note+"</p>":"")+
     '<p class="dict-note">詞性與音標來源：dictionaryapi.dev（Wiktionary）；中文翻譯在字卡上方標籤。</p>';
+}
+/* 字典發音播放：補協定後播真人音檔；沒有音檔／載入失敗／逾時都改整字朗讀
+   並在按鈕旁顯示原因，按了永遠有反應。保留 Audio 參照避免被回收中斷。 */
+var dictAudioEl=null;
+function playDictAudio(btn){
+  var word=btn.dataset.dictWord||"",url=dictAudioUrl(btn.dataset.dictAudio);
+  var head=btn.closest(".dict-head");
+  var status=head?head.querySelector(".dict-audio-status"):null;
+  function setStatus(t){if(status)status.textContent=t}
+  function restore(){btn.disabled=false;btn.textContent="🔊 字典發音"}
+  if(dictAudioEl){try{dictAudioEl.pause()}catch(e){}dictAudioEl=null}
+  if(!url){
+    setStatus("字典沒有這個字的音檔，改用整字朗讀。");
+    speak(word,0.85);
+    return;
+  }
+  try{speechSynthesis.cancel()}catch(e){}
+  if(typeof p44StopAudio==="function")p44StopAudio();
+  btn.disabled=true;btn.textContent="⏳ 載入中…";setStatus("");
+  var done=false,timer=null;
+  function fallback(){
+    if(done)return;done=true;
+    if(timer)clearTimeout(timer);
+    if(dictAudioEl){try{dictAudioEl.pause()}catch(e){}dictAudioEl=null}
+    restore();
+    setStatus("字典音檔播不出來，改用整字朗讀。");
+    speak(word,0.85);
+  }
+  var el;
+  try{el=new Audio(url)}catch(e){fallback();return}
+  dictAudioEl=el;
+  el.preload="auto";
+  timer=setTimeout(function(){if(!done&&el.paused)fallback()},6000);
+  el.addEventListener("playing",function(){
+    if(done)return;
+    if(timer)clearTimeout(timer);
+    btn.textContent="🔊 播放中…";
+  });
+  el.addEventListener("ended",function(){
+    if(done)return;done=true;
+    if(timer)clearTimeout(timer);
+    if(dictAudioEl===el)dictAudioEl=null;
+    restore();setStatus("");
+  });
+  el.addEventListener("error",fallback);
+  try{
+    var p=el.play();
+    if(p&&typeof p.catch==="function")p.catch(fallback);
+  }catch(e){fallback()}
 }
 document.addEventListener("click",function(e){
   var ex=e.target.closest("[data-lookup-ex]");
   if(ex){$("#q").value=ex.dataset.lookupEx;doSearch();return}
   var da=e.target.closest("[data-dict-audio]");
-  if(da){
-    try{new Audio(da.dataset.dictAudio).play()}catch(err){}
-  }
+  if(da)playDictAudio(da);
 });
 function sorSearchHtml(q){
   var raw=q.match(/[A-Za-z][A-Za-z'’]*/g)||[];
