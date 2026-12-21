@@ -335,6 +335,7 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
   background:var(--yellow-soft);border:2.5px solid var(--line);border-radius:999px;padding:1px 14px;
   overflow-wrap:anywhere;min-width:0}
 .pen-zh-none{background:var(--surface);color:var(--muted);border-style:dashed;font-size:clamp(16px,4.5vw,19px)}
+.pen-zh-src{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
 .pen-close{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);
   background:var(--surface);color:var(--ink);font-size:20px;font-weight:900;line-height:1}
 .pen-split{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:20px;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere}
@@ -3571,6 +3572,7 @@ function doSearch(){
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
+  hydrateGtZh(box);
   box.scrollIntoView({behavior:"smooth",block:"start"});
   if(sor.words.length)speak(sor.words.join(" "),0.85);
 }
@@ -4446,7 +4448,8 @@ function penZh(word){
   /* 字尾推導去尾查原形：-ly/-er/-est/-ed/-ing/-s（含 i 還原 y、雙寫子音
      還原單寫、去 e 還原 making→make／loved→love／larger→large）；
      -ment/-tion/-ness/-ful/-less 在下方 sufRules。原形查不到就往下試，
-     全部落空回傳空字串，畫面誠實標「中文查不到」，不造假。 */
+     全部落空回傳空字串，畫面改抓 Google 翻譯（見下方 gtLookup），
+     離線／失敗才標「中文查不到」，不造假。 */
   var rules=[[/ies$/,"y","（複數）"],[/ied$/,"y","（過去式）"],[/ily$/,"y","（副詞）"],
     [/ier$/,"y","（比較級）"],[/iest$/,"y","（最高級）"],
     [/ves$/,"fe","（複數）"],[/ves$/,"f","（複數）"],
@@ -4497,6 +4500,59 @@ function penZh(word){
     }
   }
   return "";
+}
+/* 內建字典查不到中文時，直接抓 Google 翻譯（只送單字本身、不送任何個資），
+   顯示時標「Google 翻譯」；結果快取 localStorage，下次同字直接顯示；
+   離線／失敗／查無此字才回空字串，畫面標「中文查不到」。 */
+var GT_CACHE_KEY="eng-gt-zh-v1",gtPending={};
+function gtCache(){return store(GT_CACHE_KEY)||{}}
+function gtLookup(word){
+  var w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
+  if(!w||w.length===1||typeof fetch!=="function")return Promise.resolve("");
+  var hit=gtCache()[w];
+  if(hit)return Promise.resolve(hit);
+  if(gtPending[w])return gtPending[w];
+  var url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q="+encodeURIComponent(w);
+  var timer=new Promise(function(_,rej){setTimeout(function(){rej(0)},6000)});
+  var p=Promise.race([fetch(url),timer]).then(function(res){
+    if(!res.ok)throw 0;
+    return res.json();
+  }).then(function(data){
+    var out="";
+    if(data&&data[0])data[0].forEach(function(seg){if(seg&&seg[0])out+=seg[0]});
+    out=out.trim();
+    /* 回傳跟原字一樣（查無此字）或沒有中文 → 視為查不到，不顯示不快取 */
+    if(!out||out.toLowerCase()===w||!/[\u4e00-\u9fff]/.test(out))return "";
+    var c=gtCache();
+    if(Object.keys(c).length>3000)c={};
+    c[w]=out;store(GT_CACHE_KEY,c);
+    return out;
+  }).catch(function(){return ""});
+  gtPending[w]=p;
+  p.then(function(){delete gtPending[w]});
+  return p;
+}
+/* 中文標籤 HTML：內建字典有就直接顯示；沒有先看 Google 快取；
+   都沒有顯示「中文翻譯中…」並標 data-gt-zh，插入 DOM 後由 hydrateGtZh 抓取填入。 */
+function penZhHtml(word,zh){
+  if(zh)return '<div class="pen-zh">'+esc(zh)+"</div>";
+  var w=String(word||"").toLowerCase().replace(/[^a-z']/g,"");
+  var cached=w?gtCache()[w]:"";
+  if(cached)return '<div class="pen-zh">'+esc(cached)+' <span class="pen-zh-src">Google 翻譯</span></div>';
+  if(!w||w.length===1)return '<div class="pen-zh pen-zh-none">中文查不到</div>';
+  return '<div class="pen-zh pen-zh-none" data-gt-zh="'+esc(w)+'">中文翻譯中…</div>';
+}
+function hydrateGtZh(root){
+  if(!root)return;
+  root.querySelectorAll("[data-gt-zh]").forEach(function(el){
+    var w=el.getAttribute("data-gt-zh");
+    el.removeAttribute("data-gt-zh");
+    gtLookup(w).then(function(zh){
+      if(!el.isConnected)return;
+      if(zh){el.className="pen-zh";el.innerHTML=esc(zh)+' <span class="pen-zh-src">Google 翻譯</span>'}
+      else el.textContent="中文查不到";
+    });
+  });
 }
 function penTile(ph,pos){
   var sym=PEN_SYM[ph]||{},exact=pos==="vowel"?sym.vowel:sym[pos],
@@ -4585,7 +4641,7 @@ function sorCardHtml(word,idx){
   var badge=r.src==="dict"?"點讀筆字典":r.src==="rule"?"規則拆解":
     r.src==="letter"?"字母":r.src==="frag"?"字母組合":"無法判讀";
   var h='<div class="sor-card"><div class="sor-top"><div class="sor-word">'+esc(r.word)+"</div>"+
-    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":'<div class="pen-zh pen-zh-none">中文查不到</div>')+
+    penZhHtml(r.word,zh)+
     '<span class="sor-badge'+(r.src==="rule"||!r.known?" rule":"")+'">'+badge+"</span></div>";
   if(r.known&&r.syl){
     var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
@@ -4652,7 +4708,7 @@ function openPen(word){
   var zh=penZh(display);
   var h='<div class="pen-head"><div><div class="pen-kicker">🖊️ 點讀筆 · SoR 字卡組合</div>'+
     '<div class="pen-title"><div class="pen-big">'+esc(display)+"</div>"+
-    (zh?'<div class="pen-zh">'+esc(zh)+"</div>":'<div class="pen-zh pen-zh-none">中文查不到</div>')+"</div></div>"+
+    penZhHtml(display,zh)+"</div></div>"+
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
   if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
@@ -4669,6 +4725,7 @@ function openPen(word){
     '<button type="button" class="btn" data-pen-say="0.55">🐢 慢速唸</button></div>'+
     '<p class="pen-note">符號系統：蕭文乾博士臺灣雙語注音符號／SoR 美語，符號圖引自公開網頁「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」與「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」（formosa-life.vercel.app），經作者同意非營利使用；點符號的單音依位置不同：聲母磚播聲母音（真人示範音）、韻尾磚播韻尾音（真人剪接音），皆剪輯自臺灣雙母語研究學會 YouTube「英語44音線上課程」（<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">@MiOrg</a>），dr 組合圖的單音為真人剪接音。聲母形用在音節開頭、韻尾形用在音節結尾，同一個子音兩處不同音（r 韻尾捲舌 ㄦ、l 韻尾音色暗、塞音韻尾不爆破收尾）；dr 開頭用 dr 疊合組合圖，母音後的 r 用捲舌 ㄦ 形與母音並排，點它或點音節標籤都唸捲舌 ㄦ（不是聲母 r 的 ㄖㄨ）。/ʒ/、/w/、/h/ 圖庫無韻尾形、/ŋ/ 無聲母形，落在該位置時借用另一形並在符號下註明。符號組合依自然拼讀規則與例外字典拆解。</p>';
   $("#penSheet").innerHTML=h;
+  hydrateGtZh($("#penSheet"));
   $("#penOverlay").classList.add("on");
   $("#penClose").addEventListener("click",closePen);
   $("#penClose").focus();
