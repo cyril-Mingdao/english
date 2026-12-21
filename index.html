@@ -196,7 +196,8 @@ summary{padding:15px 18px;font-weight:900;font-size:17px;cursor:pointer;min-heig
 .p44-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .p44-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px}
 .p44-card{background:var(--surface);border:3px solid var(--line);border-radius:var(--radius);
-  padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 var(--line);min-width:0}
+  padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 var(--line);min-width:0;
+  container-type:inline-size}
 .p44-card.hard{outline:4px solid var(--yellow);outline-offset:-4px}
 .p44-symbols{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;min-width:0;
   background:var(--symbol-bg);border-radius:12px;padding:10px 8px 8px;cursor:pointer;
@@ -259,6 +260,22 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
   border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .p44-word{font-family:"Archivo",sans-serif;font-size:20px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 .p44-zh{color:var(--muted);font-size:14.5px;line-height:1.5}
+/* 範例單字列：一個常見拼法對一個單字，拼法標籤＋單字（點讀筆）＋中文＋聽音鈕；
+   字體以 cqi 隨卡片寬度自動縮放，長單字（education）也不溢出 */
+.p44-ex{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.p44-ex-row{display:flex;align-items:center;gap:7px;min-width:0;border:1.5px solid var(--line-soft);
+  border-radius:10px;padding:4px 6px 4px 8px}
+.p44-ex-spell{flex:none;min-width:30px;text-align:center;font-family:"Archivo","Noto Sans TC",sans-serif;
+  font-weight:900;font-size:13px;font-size:clamp(12px,6.8cqi,14.5px);line-height:1.5;
+  background:var(--yellow);color:#111;border:2px solid var(--line);border-radius:7px;padding:1px 5px}
+.p44-ex-main{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.p44-ex-word{font-family:"Archivo",sans-serif;font-weight:800;font-size:16px;
+  font-size:clamp(14px,8cqi,18px);overflow-wrap:anywhere}
+.p44-ex-zh{color:var(--muted);font-size:13px;font-size:clamp(12px,6.8cqi,14px);overflow-wrap:anywhere}
+.p44-ex-say{flex:none;margin-left:auto;width:44px;height:44px;min-height:44px;padding:0;border:2px solid var(--line);
+  background:var(--yellow);color:#111;border-radius:999px;font-size:15px;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.p44-ex-say:active{transform:scale(.94)}
 .p44-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:6px}
 .p44-actions button{min-width:0;border:2px solid var(--line);background:var(--surface);color:var(--ink);
   border-radius:999px;padding:6px 4px;font-weight:800;font-size:14px;min-height:44px;line-height:1.35;white-space:nowrap}
@@ -518,6 +535,9 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;padding:0;
   .p44-ipa{font-size:23px}
   .p44-spell{font-size:13px;padding:5px 7px}
   .p44-word{font-size:19px}
+  .p44-ex-row{gap:5px;padding:3px 5px 3px 6px}
+  .p44-ex-spell{min-width:25px;padding:0 4px}
+  .p44-ex-say{width:42px;height:42px;min-height:42px;font-size:14px}
   .p44-actions button{font-size:13.5px;min-height:42px}
   .p44-flip-in{min-height:340px}
   .p44-face{padding:20px 16px}
@@ -1402,7 +1422,7 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 <!-- SoR 44音發音牌卡 -->
 <section class="view" id="view-cards44">
   <h2>🎴 SoR 44音發音牌卡</h2>
-  <p class="lede">美語 44 個音素完整牌卡（子音 24、母音 12、雙母音 8）＋加贈組合音 6 張，全部換上真實的臺灣雙語注音符號圖：大圖是聲母形（音節開頭）、小圖是韻尾形（音節結尾）；/ɪr/、/er/、/ʊr/ 以母音符號＋捲舌 ㄦ 形並排組合顯示。每張卡有 IPA、代表單字與常見拼法：<b>點符號圖（或 IPA）單獨聽該音本身（44 音為真人示範音，組合音為真人剪接音）</b>，點「🔊 聽 單字」聽例字，兩者分開；標「還不熟」的會在翻面練習優先重複出現。</p>
+  <p class="lede">美語 44 個音素完整牌卡（子音 24、母音 12、雙母音 8）＋加贈組合音 6 張，全部換上真實的臺灣雙語注音符號圖：大圖是聲母形（音節開頭）、小圖是韻尾形（音節結尾）；/ɪr/、/er/、/ʊr/ 以母音符號＋捲舌 ㄦ 形並排組合顯示。每張卡有 IPA 與常見拼法，<b>常見拼法幾個就有幾個範例單字</b>（一個拼法對一個單字，附中文）：<b>點符號圖（或 IPA）單獨聽該音本身（44 音為真人示範音，組合音為真人剪接音）</b>，點範例單字開點讀筆、點 🔊 聽該單字，兩者分開；標「還不熟」的會在翻面練習優先重複出現。</p>
   <div class="p44-attr">符號圖引自公開網頁「人體音典」與「生命科學音典」（formosa-life.vercel.app），系統為蕭文乾博士臺灣雙語注音符號／SoR 美語，經作者同意非營利使用。<br>
   單音音檔剪輯自臺灣雙母語研究學會 YouTube「英語44音線上課程」（子音 L01–L24、母音 L01–L20「注音符號跟我念」示範段）：<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">臺灣雙母語研究學會 @MiOrg</a>；組合音（sk／sp／st／str／tr／dr）為真人單音剪接音。<br>
   符號來源：<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典 human-body-dictionary</a>　·　<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典 sci-life-dictionary</a>　·　官方商店：<a href="https://www.milinguall.com/shop" target="_blank" rel="noopener">milinguall.com/shop</a>　·　YouTube 頻道：<a href="https://www.youtube.com/@SoRTW" target="_blank" rel="noopener">SoR 腦科學英文教室 @SoRTW</a></div>
@@ -1763,7 +1783,7 @@ var PHONEMES = [
 ["er","diphthong","air","空氣","air, are, ear, eir","v-e.png+v-r.png","","組合顯示：/e/ 符號＋捲舌 ㄦ 形，唸 /e/ 後接捲舌 /r/"],
 ["ʊr","diphthong","tour","旅行","our, ure","v-uu.png+v-r.png","","組合顯示：/ʊ/ 符號＋捲舌 ㄦ 形，唸 /ʊ/ 後接捲舌 /r/"],
 /* 加贈組合音（符號為上下疊合形） */
-["sk","combo","school","學校","sk","combo-sk.png","","組合音：/s/＋/k/ 疊合"],
+["sk","combo","sky","天空","sk","combo-sk.png","","組合音：/s/＋/k/ 疊合"],
 ["sp","combo","spoon","湯匙","sp","combo-sp.png","","組合音：/s/＋/p/ 疊合"],
 ["st","combo","star","星星","st","combo-st.png","","組合音：/s/＋/t/ 疊合"],
 ["str","combo","street","街道","str","combo-str.png","","組合音：/s/＋/t/＋/r/ 疊合"],
@@ -1771,6 +1791,62 @@ var PHONEMES = [
 ["dr","combo","dream","夢","dr","combo-dr.png","","組合音：/d/＋/r/ 疊合，如 dream、drink"]
 ];
 var P44_TYPE = {consonant:"子音", vowel:"母音", diphthong:"雙母音", combo:"組合音"};
+/* 44音範例單字：常見拼法幾個就給幾個範例單字，一個拼法對一個單字
+   [對應拼法, 單字, 中文]，順序與 PHONEMES 第 5 欄的常見拼法逐一對應；
+   每個單字都真的含該拼法、且該拼法在字中唸這個音（逐張核對過）。 */
+var P44_EXAMPLES = {
+"p":[["p","pen","筆"],["pp","apple","蘋果"]],
+"b":[["b","book","書"],["bb","rabbit","兔子"]],
+"t":[["t","tea","茶"],["tt","letter","信／字母"],["-ed","walked","走（過去式）"]],
+"d":[["d","dog","狗"],["dd","ladder","梯子"],["-ed","played","玩（過去式）"]],
+"k":[["c","cat","貓"],["k","kite","風箏"],["ck","duck","鴨子"],["ch","school","學校"]],
+"g":[["g","go","去"],["gg","egg","蛋"],["gh","ghost","鬼"]],
+"f":[["f","fish","魚"],["ff","coffee","咖啡"],["ph","phone","電話"],["gh","laugh","笑"]],
+"v":[["v","very","很"],["f","of","的／屬於"]],
+"θ":[["th","think","想"]],
+"ð":[["th","this","這個"]],
+"s":[["s","sun","太陽"],["ss","class","班級／課"],["c","city","城市"],["sc","science","科學"]],
+"z":[["z","zoo","動物園"],["zz","jazz","爵士樂"],["s","nose","鼻子"]],
+"ʃ":[["sh","she","她"],["ti","nation","國家"],["ci","special","特別的"],["ch","chef","廚師"]],
+"ʒ":[["s","measure","測量"],["si","vision","視力"],["ge","garage","車庫"]],
+"tʃ":[["ch","chair","椅子"],["tch","watch","手錶／看"],["tu","nature","大自然"]],
+"dʒ":[["j","jump","跳"],["g","giraffe","長頸鹿"],["dge","bridge","橋"],["du","education","教育"]],
+"m":[["m","man","男人"],["mm","summer","夏天"],["mb","climb","爬"]],
+"n":[["n","no","不"],["nn","dinner","晚飯"],["kn","knee","膝蓋"],["gn","sign","標誌／簽名"]],
+"ŋ":[["ng","sing","唱歌"],["n","think","想"]],
+"l":[["l","leg","腿"],["ll","ball","球"]],
+"r":[["r","red","紅色"],["rr","carrot","紅蘿蔔"],["wr","write","寫"]],
+"w":[["w","we","我們"],["wh","what","什麼"],["u","queen","女王"]],
+"j":[["y","yes","是"]],
+"h":[["h","hat","帽子"],["wh","who","誰"]],
+"i":[["ee","see","看見"],["ea","eat","吃"],["e","he","他"],["ie","field","田野"],["ey","key","鑰匙"]],
+"ɪ":[["i","sit","坐"],["y","gym","健身房"]],
+"e":[["e","bed","床"],["ea","head","頭"],["a","said","說（過去式）"]],
+"æ":[["a","cat","貓"]],
+"ɑ":[["o","hot","熱"],["a","father","爸爸"]],
+"ɔ":[["aw","law","法律"],["au","August","八月"],["al","walk","走路"],["ough","bought","買（過去式）"]],
+"o":[["o","go","去"],["oa","boat","船"],["ow","snow","雪"]],
+"ʊ":[["oo","book","書"],["u","put","放"],["ou","could","可以"]],
+"u":[["oo","too","也"],["u","ruler","尺"],["ue","blue","藍色"],["ew","new","新的"],["ou","soup","湯"]],
+"ʌ":[["u","cup","杯子"],["o","love","愛"],["ou","young","年輕的"]],
+"ə":[["a","about","關於"],["e","open","打開"],["i","pencil","鉛筆"],["o","today","今天"],["u","support","支持"]],
+"ɝ":[["ir","bird","鳥"],["er","her","她的／她"],["ur","turn","轉彎"],["or","work","工作"],["ear","learn","學習"]],
+"aɪ":[["i","bike","腳踏車"],["ie","pie","派"],["igh","night","夜晚"],["y","fly","飛"]],
+"aʊ":[["ou","out","外面"],["ow","cow","牛"]],
+"ɔɪ":[["oi","coin","硬幣"],["oy","boy","男孩"]],
+"eɪ":[["a","cake","蛋糕"],["ai","rain","雨"],["ay","day","天"],["ei","eight","八"],["ey","they","他們"]],
+"oʊ":[["o","home","家"],["oa","road","路"],["ow","window","窗戶"],["oe","toe","腳趾"]],
+"ɪr":[["ear","ear","耳朵"],["eer","deer","鹿"],["ere","here","這裡"],["ier","pier","碼頭"]],
+"er":[["air","air","空氣"],["are","care","關心"],["ear","bear","熊"],["eir","their","他們的"]],
+"ʊr":[["our","tour","旅行"],["ure","sure","當然／確定"]],
+"sk":[["sk","sky","天空"]],
+"sp":[["sp","spoon","湯匙"]],
+"st":[["st","star","星星"]],
+"str":[["str","street","街道"]],
+"tr":[["tr","tree","樹"]],
+"dr":[["dr","dream","夢"]]
+};
+
 /* 字母組合家族（系列三：星想事成的英語學姐，306 支 Reel 不重複的全部組合；
    教學 157 支逐支觀看整理、306 支全處理，已更新為影片實際單字與中文並附原影片連結（第 5 欄），
    少數補充組合依標題整理、發音與同家族單字為一般英文知識補充）: [組合, 發音IPA, 說明, [[單字,中文],...], 原影片連結(逐支觀看者), 串詞複習影片連結(可空)] */
@@ -3082,7 +3158,7 @@ function renderP44(){
 function renderP44Browse(){
   var prog=p44Prog(),c=p44Counts(),pool=p44Pool();
   var head='<div class="meta"><span>顯示 '+pool.length+' / '+PHONEMES.length+' 張（44音＋組合音'+PHONEMES.filter(function(x){return x[1]==="combo"}).length+'）</span><span>✓ 記住了 '+c.known+' · ★ 還不熟 '+c.hard+'</span></div>'+
-    '<p class="p44-hint">👆 點符號圖＝聽該音單音（44 音為真人示範音，組合音為真人剪接音）· 點「聽 單字」＝聽例字</p>';
+    '<p class="p44-hint">👆 點符號圖＝聽該音單音（44 音為真人示範音，組合音為真人剪接音）· 常見拼法幾個就有幾個範例單字：點單字開點讀筆、點 🔊 聽該單字</p>';
   if(!pool.length){$("#p44Body").innerHTML=head+'<div class="empty">目前沒有標記「還不熟」的牌卡。先瀏覽全部牌卡，把不熟的標起來，這裡就會集中出現。</div>';return}
   $("#p44Body").innerHTML=head+'<div class="p44-grid">'+pool.map(function(x){
     var st=prog[x[0]];
@@ -3110,9 +3186,14 @@ function renderP44Browse(){
       '<span class="p44-ipa" data-p44sound="'+esc(x[0])+'" title="點一下聽 /'+esc(x[0])+'/ 單音">/'+esc(x[0])+'/ 🔊</span>'+
       '<span class="p44-audio-tag">'+p44AudioTag(x[0])+'</span>'+
       '<span class="p44-spell">常見拼法：'+esc(x[4])+'</span>'+
-      '<span class="p44-word">'+penWrap(x[2])+'</span><span class="p44-zh">'+esc(x[3])+'</span>'+
+      '<div class="p44-ex">'+(P44_EXAMPLES[x[0]]||[[x[4],x[2],x[3]]]).map(function(w){
+        return '<span class="p44-ex-row"><span class="p44-ex-spell">'+esc(w[0])+'</span>'+
+          '<span class="p44-ex-main"><span class="p44-ex-word">'+penWrap(w[1])+'</span>'+
+          '<span class="p44-ex-zh">'+esc(w[2])+'</span></span>'+
+          '<button type="button" class="p44-ex-say" data-speak="'+esc(w[1])+'" aria-label="聽 '+esc(w[1])+'" title="聽 '+esc(w[1])+'">🔊</button></span>';
+      }).join("")+'</div>'+
       (x[7]?'<span class="p44-note">'+esc(x[7])+'</span>':"")+
-      '<div class="p44-actions"><button type="button" class="speak" data-speak="'+esc(x[2])+'">🔊 聽 '+esc(x[2])+'</button>'+
+      '<div class="p44-actions">'+
       '<button type="button" class="'+(st==="hard"?"marked":"")+'" data-p44mark="hard" data-p44ipa="'+esc(x[0])+'">★ 還不熟</button>'+
       '<button type="button" class="'+(st==="known"?"marked":"")+'" data-p44mark="known" data-p44ipa="'+esc(x[0])+'">✓ 記住了</button></div></article>';
   }).join("")+"</div>";
@@ -3273,6 +3354,7 @@ var PEN_ZH={};
   function add(w,z){w=String(w||"").toLowerCase();if(w&&z&&!PEN_ZH[w])PEN_ZH[w]=z}
   SPLIT_WORDS.forEach(function(x){add(x[0],x[5])});
   PHONEMES.forEach(function(x){add(x[2],x[3])});
+  Object.keys(P44_EXAMPLES).forEach(function(k){P44_EXAMPLES[k].forEach(function(w){add(w[1],w[2])})});
   COMBOS.forEach(function(c){c[3].forEach(function(w){add(w[0],w[1])})});
   ROOTS.forEach(function(r){r[3].forEach(function(w){add(w[0],w[1])})});
   LESSONS.forEach(function(l){
