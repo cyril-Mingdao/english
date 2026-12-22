@@ -2699,49 +2699,81 @@ function quizPoolCounts(){
 /* 抽題：各來源輪流出題保持均衡；短輪次同一個字／同一張卡只出現一次；
    全部題數時全收，並把同 key 的題目隔開不相鄰。 */
 function buildQuizDeck(n){
-  var pool=quizPool(),groups={},order=[];
-  pool.forEach(function(d){
-    if(!groups[d.src]){groups[d.src]=[];order.push(d.src)}
-    groups[d.src].push(d);
-  });
-  order=shuffle(order);
-  order.forEach(function(s){groups[s]=shuffle(groups[s])});
-  var total=pool.length,want=n>0?Math.min(n,total):total;
-  var picked=[],usedKey={},idx={};
-  order.forEach(function(s){idx[s]=0});
-  function takePass(uniqueKey){
-    var progress=true;
-    while(picked.length<want&&progress){
-      progress=false;
-      for(var i=0;i<order.length&&picked.length<want;i++){
-        var g=groups[order[i]];
-        while(idx[order[i]]<g.length){
-          var d=g[idx[order[i]]++];
-          if(uniqueKey&&usedKey[d.key])continue;
-          usedKey[d.key]=1;picked.push(d);progress=true;break;
+  /* 不重複佇列：每個來源各一條洗牌佇列存 localStorage，依來源
+     輪流分配題數維持均衡；全部出完才重新洗牌，跨輪次不重複。
+     同 key 題目（同一課／同一單字的不同問法）本輪先避開，
+     被避開的留在佇列裡之後再出；避不開時才放行補齊。 */
+  return queueBatch(function(){
+    var pool=quizPool(),groups={},order=[];
+    pool.forEach(function(d,i){
+      d._i=i;
+      if(!groups[d.src]){groups[d.src]=[];order.push(d.src)}
+      groups[d.src].push(d);
+    });
+    order=shuffle(order);
+    var total=pool.length,want=n>0?Math.min(n,total):total;
+    var picked=[],pickedSet={},usedKey={},bySrc={};
+    order.forEach(function(src){bySrc[src]=[]});
+    function alloc(wantN){
+      var counts={},left=wantN;
+      order.forEach(function(src){counts[src]=0});
+      while(left>0){
+        var progress=false;
+        for(var oi=0;oi<order.length&&left>0;oi++){
+          var src=order[oi];
+          if(bySrc[src].length+counts[src]<groups[src].length){
+            counts[src]++;left--;progress=true;
+          }
         }
+        if(!progress)break;
+      }
+      return counts;
+    }
+    function drawPhase(uniqueKey){
+      while(picked.length<want){
+        var counts=alloc(want-picked.length),progress=false;
+        order.forEach(function(src){
+          if(!counts[src]||picked.length>=want)return;
+          var g=groups[src],byIdx={};
+          g.forEach(function(d){byIdx[d._i]=d});
+          var got=queueDraw("quiz:"+src,g.map(function(d){return d._i}),
+            Math.min(counts[src],want-picked.length),null,
+            function(k){
+              var d=byIdx[k];
+              return !pickedSet[k]&&(!uniqueKey||!usedKey[d.key]);
+            },bySrc[src].map(function(d){return d._i}));
+          got.forEach(function(k){
+            var d=byIdx[k];
+            bySrc[src].push(d);picked.push(d);
+            pickedSet[d._i]=1;usedKey[d.key]=1;progress=true;
+          });
+        });
+        if(!progress)break;
       }
     }
-  }
-  takePass(true);
-  if(picked.length<want){
-    order.forEach(function(s){idx[s]=0});
-    /* 第二輪：補齊時不再限制 key，但不重複同一題 */
-    var rest=shuffle(pool.filter(function(d){return picked.indexOf(d)<0}));
-    for(var i=0;i<rest.length&&picked.length<want;i++)picked.push(rest[i]);
-  }
-  /* 同 key 隔開：與前 4 題 key 相同就往後換 */
-  for(var i=1;i<picked.length;i++){
-    var clash=false;
-    for(var j=Math.max(0,i-4);j<i;j++)if(picked[j].key===picked[i].key)clash=true;
-    if(!clash)continue;
-    for(var k=i+1;k<picked.length;k++){
-      var okSwap=true;
-      for(var m=Math.max(0,i-4);m<i;m++)if(picked[m].key===picked[k].key)okSwap=false;
-      if(okSwap){var t=picked[i];picked[i]=picked[k];picked[k]=t;break}
+    drawPhase(true);
+    if(picked.length<want)drawPhase(false);
+    /* 依來源輪流交錯排列，不整段同一來源 */
+    var deck=[],pos={};
+    order.forEach(function(src){pos[src]=0});
+    while(deck.length<picked.length){
+      order.forEach(function(src){
+        if(pos[src]<bySrc[src].length)deck.push(bySrc[src][pos[src]++]);
+      });
     }
-  }
-  return picked.map(function(d){return d.make()});
+    /* 同 key 隔開：與前 4 題 key 相同就往後換 */
+    for(var i=1;i<deck.length;i++){
+      var clash=false;
+      for(var j=Math.max(0,i-4);j<i;j++)if(deck[j].key===deck[i].key)clash=true;
+      if(!clash)continue;
+      for(var k=i+1;k<deck.length;k++){
+        var okSwap=true;
+        for(var m=Math.max(0,i-4);m<i;m++)if(deck[m].key===deck[k].key)okSwap=false;
+        if(okSwap){var t=deck[i];deck[i]=deck[k];deck[k]=t;break}
+      }
+    }
+    return deck.map(function(d){return d.make()});
+  });
 }
 
 /* ============ 點讀筆資料層（單字→音素） ============ */
@@ -2769,7 +2801,7 @@ var PEN_EXC = {
 "comfortable":"ˈk ʌ m f . t ə . b ə l","interesting":"ˈɪ n . t r ə s . t ɪ ŋ","different":"ˈd ɪ f . r ə n t",
 "family":"ˈf æ . m ə . l i","camera":"ˈk æ . m ə . r ə","general":"ˈdʒ e . n ə . r ə l","several":"ˈs e . v ə . r ə l",
 "animal":"ˈæ . n ə . m ə l","elephant":"ˈe . l ə . f ə n t","capital":"ˈk æ . p ɪ . t ə l","hospital":"ˈh ɑ s . p ɪ . t ə l",
-"never":"ˈn e . v ə r","ever":"ˈe . v ə r","very":"ˈv e . r i","lemon":"ˈl e . m ə n","melon":"ˈm e . l ə n",
+"never":"ˈn e . v ə r","ever":"ˈe . v ə r","very":"ˈv e . r i","lemon":"ˈl e m . ə n","melon":"ˈm e . l ə n",
 "second":"ˈs e . k ə n d","present":"ˈp r e . z ə n t","record":"ˈr e . k ə r d","memory":"ˈm e . m ə . r i",
 "enemy":"ˈe . n ə . m i","melody":"ˈm e . l ə . d i","level":"ˈl e . v ə l","travel":"ˈt r æ . v ə l","model":"ˈm ɑ . d ə l",
 "about":"ə . ˈb aʊ t","above":"ə . ˈb ʌ v","alone":"ə . ˈl oʊ n","along":"ə . ˈl ɔ ŋ","around":"ə . ˈr aʊ n d",
@@ -3025,7 +3057,134 @@ var PEN_EXC = {
 "taco":"ˈt ɑ . k oʊ","sushi":"ˈs u . ʃ i","croissant":"k w ɑ . ˈs ɑ n t",
 "rendezvous":"ˈr ɑ n . d ə . ˌv u","ballet":"b æ . ˈl eɪ",
 "buffet":"b ə . ˈf eɪ","chalet":"ʃ æ . ˈl eɪ","gourmet":"ɡ ʊ r . ˈm eɪ",
-"fiance":"f i . ˈɑ n . s eɪ","fiancee":"f i . ˈɑ n . s eɪ"
+"fiance":"f i . ˈɑ n . s eɪ","fiancee":"f i . ˈɑ n . s eɪ",
+/* 全站掃描修正（2026-12-22）：本站所有單字（學習卡／組合／字根／測驗／
+   點讀筆中文表／手掌頁）逐字核對維基詞典美式音標，規則推測錯誤者整字入表；
+   含 liver／river 短 i 閉音節、-ive／-iver 例外、重音錯誤與弱化母音。
+   與上方重複的詞以本表為準（JS 物件後者覆寫前者）。 */
+"abduct":"æ b . ˈd ʌ k t","abrupt":"ə . ˈb r ʌ p t","abstain":"ə b . ˈs t eɪ n","abuse":"ə . ˈb j u s",
+"accede":"ə k . ˈs i d","achieve":"ə . ˈtʃ i v","activities":"æ k . ˈt ɪ v . ɪ . t i z","actual":"ˈæ k . tʃ u . ə l",
+"advance":"ə d . ˈv æ n s","aggressive":"ə . ˈɡ r e s . ɪ v","almost":"ˈɔ l . m oʊ s t","also":"ˈɔ l . s oʊ",
+"always":"ˈɔ l . w eɪ z","america":"ə . ˈm e . r ɪ . k ə","analogy":"ə . ˈn æ l . ə . dʒ i","anarchy":"ˈæ . n ɚ . k i",
+"anchor":"ˈæ ŋ . k ɚ","angry":"ˈæ ŋ . ɡ r i","announce":"ə . ˈn aʊ n s","announcement":"ə . ˈn aʊ n s . m ə n t",
+"annoy":"ə . ˈn ɔɪ","another":"ə . ˈn ʌ . ð ɚ","anywhere":"ˈe n . i . w e r","apology":"ə . ˈp ɑ . l ə . dʒ i",
+"appeal":"ə . ˈp i l","appear":"ə . ˈp ɪ r","application":"æ p . l ɪ . ˈk eɪ . ʃ ə n","april":"ˈeɪ . p r ə l",
+"argue":"ˈɑ r . ɡ j u","arrange":"ə . ˈr eɪ n dʒ","arrival":"ə . ˈr aɪ . v ə l","assign":"ə . ˈs aɪ n",
+"assist":"ə . ˈs ɪ s t","attack":"ə . ˈt æ k","attention":"ə . ˈt e n . ʃ ə n","audible":"ˈɔ . d ɪ . b ə l",
+"audience":"ˈɔ d . i . ə n s","audition":"ɔ . ˈd ɪ ʃ . ə n","auditorium":"ɔ . d ɪ . ˈt ɔ . r i . ə m","august":"ˈɔ . ɡ ə s t",
+"aware":"ə . ˈw e r","awareness":"ə . ˈw e r . n ə s","baseball":"ˈb eɪ s . b ɔ l","basically":"ˈb eɪ . s ɪ . k ə . l i",
+"basketball":"ˈb æ s . k ɪ t . b ɔ l","beau":"b oʊ","beginner":"b ə . ˈɡ ɪ n . ɚ","beside":"b ɪ . ˈs aɪ d",
+"billion":"ˈb ɪ . l j ə n","biscuit":"ˈb ɪ s . k ɪ t","bottom":"ˈb ɑ . t ə m","brow":"b r aʊ",
+"build":"b ɪ l d","builder":"ˈb ɪ l . d ɚ","building":"ˈb ɪ l d . ɪ ŋ","burger":"ˈb ɝ . ɡ ɚ",
+"busying":"ˈb ɪ . z i . ɪ ŋ","butterfly":"ˈb ʌ . t ə . f l aɪ","calf":"k æ f","captive":"ˈk æ p . t ɪ v",
+"caramel":"ˈk ɑ r . m ə l","catalogue":"ˈk æ t . ə . l ɔ ɡ","century":"ˈs e n . tʃ ə . r i","chance":"tʃ æ n s",
+"cheese":"tʃ i z","chewy":"ˈtʃ u . i","childish":"ˈtʃ aɪ l . d ɪ ʃ","children":"ˈtʃ ɪ l . d r ə n",
+"chinese":"tʃ aɪ . ˈn i z","cinema":"ˈs ɪ n . ə . m ə","citizen":"ˈs ɪ . t ɪ . z ə n","civil":"ˈs ɪ v . ə l",
+"closely":"ˈk l oʊ . s l i","coconut":"ˈk oʊ . k ə . n ʌ t","coffee":"ˈk ɑ f . i","color":"ˈk ʌ l . ɚ",
+"comb":"k oʊ m","communicate":"k ə . ˈm j u . n ɪ . k eɪ t","community":"k ə . ˈm j u . n ə . t i","compel":"k ə m . ˈp e l",
+"competition":"k ɑ m . p ə . ˈt ɪ ʃ . ə n","conclusion":"k ə n . ˈk l u . ʒ ə n","condition":"k ə n . ˈd ɪ ʃ . ə n","confer":"k ə n . ˈf ɝ",
+"conform":"k ə n . ˈf ɔ r m","congress":"ˈk ɑ ŋ . ɡ r ə s","consider":"k ə n . ˈs ɪ d . ɚ","consist":"k ə n . ˈs ɪ s t",
+"contain":"k ə n . ˈt eɪ n","contend":"k ə n . ˈt e n d","content":"ˈk ɑ n . t e n t","contrive":"k ə n . ˈt r aɪ v",
+"corrupt":"k ə . ˈr ʌ p t","creative":"k r i . ˈeɪ . t ɪ v","cue":"k j u","current":"ˈk ɝ . ə n t",
+"currently":"ˈk ɝ . ə n t . l i","custom":"ˈk ʌ . s t ə m","customer":"ˈk ʌ s . t ə . m ɚ","dance":"d æ n s",
+"december":"d ɪ . ˈs e m . b ɚ","deduce":"d ɪ . ˈd u s","defer":"d ɪ . ˈf ɝ","degrade":"d ɪ . ˈɡ r eɪ d",
+"deject":"d ɪ . ˈdʒ e k t","deliver":"d ɪ . ˈl ɪ v . ɚ","demit":"d ɪ . ˈm ɪ t","deport":"d ɪ . ˈp ɔ r t",
+"deprive":"d ɪ . ˈp r aɪ v","derive":"d ɪ . ˈr aɪ v","describe":"d ɪ . ˈs k r aɪ b","description":"d ɪ . ˈs k r ɪ p . ʃ ə n",
+"desert":"ˈd e . z ɚ t","deserve":"d ɪ . ˈz ɝ v","desist":"d ɪ . ˈs ɪ s t","detective":"d ɪ . ˈt e k . t ɪ v",
+"dialogue":"ˈd aɪ . ə . l ɔ ɡ","difference":"ˈd ɪ f . ə . r ə n s","direction":"d ɪ . ˈr e k . ʃ ə n","dismiss":"d ɪ . ˈs m ɪ s",
+"dispel":"d ɪ . ˈs p e l","disrupt":"d ɪ s . ˈr ʌ p t","distend":"d ɪ . ˈs t e n d","dive":"d aɪ v",
+"diver":"ˈd aɪ . v ɚ","divide":"d ɪ . ˈv aɪ d","door":"d ɔ r","driven":"ˈd r ɪ v . ə n",
+"driver":"ˈd r aɪ . v ɚ","eager":"ˈi . ɡ ɚ","educate":"ˈe dʒ . ə . k eɪ t","effective":"ɪ . ˈf e k . t ɪ v",
+"efficiency":"ɪ . ˈf ɪ ʃ . ə n . s i","ego":"ˈi . ɡ oʊ","eject":"ɪ . ˈdʒ e k t","eleven":"ə . ˈl e v . ə n",
+"email":"ˈi . m eɪ l","emit":"ɪ . ˈm ɪ t","emotional":"ɪ . ˈm oʊ . ʃ ə . n ə l","employ":"ɪ m . ˈp l ɔɪ",
+"encourage":"ɪ n . ˈk ʌ r . ɪ dʒ","energy":"ˈe n . ɚ . dʒ i","entertain":"e n . t ɚ . ˈt eɪ n","episode":"ˈe . p ɪ . s oʊ d",
+"erupt":"ɪ . ˈr ʌ p t","escape":"ɪ . ˈs k eɪ p","especially":"ɪ . ˈs p e ʃ . ə . l i","establish":"ɪ . ˈs t æ b . l ɪ ʃ",
+"everywhere":"ˈe v . r i . w e r","exactly":"ɪ ɡ . ˈz æ k . l i","exchange":"e k s . ˈtʃ eɪ n dʒ","excite":"ɪ k . ˈs aɪ t",
+"excited":"ɪ k . ˈs aɪ . t ɪ d","exclusive":"ɪ k s . ˈk l u . s ɪ v","expect":"ɪ k . ˈs p e k t","expel":"ɪ k . ˈs p e l",
+"expired":"ɪ k . ˈs p aɪ ɚ d","extend":"e k . ˈs t e n d","extension":"ɪ k . ˈs t e n . ʃ ə n","extraordinary":"ɪ k . ˈs t r ɔ r . d ɪ . n e . r i",
+"facilitate":"f ə . ˈs ɪ l . ɪ . t eɪ t","factual":"ˈf æ k . tʃ u . ə l","fasten":"ˈf æ s . ə n","favourite":"ˈf eɪ v . r ɪ t",
+"festive":"ˈf e s . t ɪ v","fever":"ˈf i . v ɚ","foreigner":"ˈf ɔ r . ɪ . n ɚ","forgive":"f ɚ . ˈɡ ɪ v",
+"forgiven":"f ɚ . ˈɡ ɪ v . ə n","forgiver":"f ɚ . ˈɡ ɪ v . ɚ","formula":"ˈf ɔ r . m j ə . l ə","fourth":"f ɔ r θ",
+"freedom":"ˈf r i . d ə m","friday":"ˈf r aɪ . d eɪ","frigid":"ˈf r ɪ . dʒ ɪ d","fully":"ˈf ʊ l . i",
+"garage":"ɡ ə . ˈr ɑ ʒ","generally":"ˈdʒ e n . r ə . l i","geography":"dʒ i . ˈɑ . ɡ r ə . f i","gild":"ɡ ɪ l d",
+"given":"ˈɡ ɪ v . ə n","giver":"ˈɡ ɪ v . ɚ","glance":"ɡ l æ n s","govern":"ˈɡ ʌ v . ɚ n",
+"gradual":"ˈɡ r æ dʒ . u . ə l","graduate":"ˈɡ r æ . dʒ u . eɪ t","graduation":"ɡ r æ dʒ . u . ˈeɪ . ʃ ə n","grandfather":"ˈɡ r æ n d . ˌf ɑ . ð ɚ",
+"grandmother":"ˈɡ r æ n d . ˌm ʌ . ð ɚ","hands":"h æ n d z","handsome":"ˈh æ n . s ə m","happily":"ˈh æ p . ə . l i",
+"he'll":"h i l","heavily":"ˈh e v . ɪ . l i","hero":"ˈh ɪ . r oʊ","hive":"h aɪ v",
+"homesick":"ˈh oʊ m . s ɪ k","hopefully":"ˈh oʊ p . f ə . l i","hundred":"ˈh ʌ n . d r ə d","hunger":"ˈh ʌ ŋ . ɡ ɚ",
+"hurry":"ˈh ɝ . i","husband":"ˈh ʌ z . b ə n d","icon":"ˈaɪ . k ɑ n","immediate":"ɪ . ˈm i . d i . ɪ t",
+"immediately":"ɪ . ˈm i . d i . ɪ t . l i","impel":"ɪ m . ˈp e l","inaudible":"ɪ n . ˈɔ . d ə . b ə l","inclusion":"ɪ n . ˈk l u . ʒ ə n",
+"incorrect":"ɪ n . k ə . ˈr e k t","induce":"ɪ n . ˈd u s","infer":"ɪ n . ˈf ɝ","inform":"ɪ n . ˈf ɔ r m",
+"inject":"ɪ n . ˈdʒ e k t","inscribe":"ɪ n . ˈs k r aɪ b","insist":"ɪ n . ˈs ɪ s t","intend":"ɪ n . ˈt e n d",
+"interested":"ˈɪ n . t r ə s . t ɪ d","interesting":"ˈɪ n . t r ə s . t ɪ ŋ","interject":"ɪ n . t ɚ . ˈdʒ e k t","internet":"ˈɪ n . t ɚ . n e t",
+"interrupt":"ɪ n . t ə . ˈr ʌ p t","into":"ˈɪ n . t u","introduction":"ɪ n . t r ə . ˈd ʌ k . ʃ ə n","invalid":"ɪ n . ˈv æ . l ɪ d",
+"invisible":"ɪ n . ˈv ɪ z . ə . b ə l","invite":"ɪ n . ˈv aɪ t","ion":"ˈaɪ . ɑ n","iris":"ˈaɪ . r ɪ s",
+"irrupt":"ɪ . ˈr ʌ p t","italian":"ɪ . ˈt æ l . j ə n","item":"ˈaɪ . t ə m","japan":"dʒ ə . ˈp æ n",
+"june":"dʒ u n","key":"k i","keyboard":"ˈk i . b ɔ r d","kindergarten":"ˈk ɪ n . d ɚ . ɡ ɑ r . t ə n",
+"koala":"k oʊ . ˈɑ . l ə","lemme":"ˈl e m . i","liquid":"ˈl ɪ . k w ɪ d","listener":"ˈl ɪ s . ə . n ɚ",
+"lively":"ˈl aɪ v . l i","liven":"ˈl aɪ . v ə n","liver":"ˈl ɪ v . ɚ","livid":"ˈl ɪ v . ɪ d",
+"logical":"ˈl ɑ dʒ . ɪ . k ə l","loser":"ˈl u . z ɚ","lover":"ˈl ʌ v . ɚ","lyric":"ˈl ɪ . r ɪ k",
+"macchiato":"m ɑ . k i . ˈɑ . t oʊ","magazine":"m æ . ɡ ə . ˈz i n","maintain":"m eɪ n . ˈt eɪ n","manager":"ˈm æ n . ə . dʒ ɚ",
+"manufacture":"m æ . n j u . ˈf æ k . tʃ ɚ","manuscript":"ˈm æ n . j ə . s k r ɪ p t","married":"ˈm æ r . ɪ d","massive":"ˈm æ . s ɪ v",
+"menu":"ˈm e n . j u","merrily":"ˈm e r . ɪ . l i","method":"ˈm e θ . ə d","miner":"ˈm aɪ . n ɚ",
+"minus":"ˈm aɪ . n ə s","miracle":"ˈm ɪ . r ə . k ə l","missile":"ˈm ɪ . s ə l","monarch":"ˈm ɑ . n ɚ k",
+"monkey":"ˈm ʌ ŋ . k i","mono":"ˈm ɑ . n oʊ","monologue":"ˈm ɑ n . ə . l ɔ ɡ","monsters":"ˈm ɑ n . s t ɚ z",
+"most":"m oʊ s t","motive":"ˈm oʊ . t ɪ v","motorcycle":"ˈm oʊ . t ɚ . s aɪ . k ə l","movable":"ˈm u . v ə . b ə l",
+"movie":"ˈm u . v i","museum":"m j u . ˈz i . ə m","native":"ˈn eɪ . t ɪ v","naturally":"ˈn æ tʃ . ə . r ə . l i",
+"normal":"ˈn ɔ r . m ə l","notebook":"ˈn oʊ t . b ʊ k","november":"n oʊ . ˈv e m . b ɚ","number":"ˈn ʌ m . b ɚ",
+"obtain":"ə b . ˈt eɪ n","occlusion":"ə . ˈk l u . ʒ ə n","october":"ɑ k . ˈt oʊ . b ɚ","oh":"oʊ",
+"okay":"oʊ . ˈk eɪ","olive":"ˈɑ l . ɪ v","omelet":"ˈɑ m . l ə t","onion":"ˈʌ n . j ə n",
+"only":"ˈoʊ n . l i","onset":"ˈɑ n . s e t","operation":"ɑ . p ə . ˈr eɪ . ʃ ə n","opportunity":"ɑ . p ɚ . ˈt u . n ə . t i",
+"ordinary":"ˈɔ r . d ə . n e . r i","organization":"ɔ r . ɡ ə . n ɪ . ˈz eɪ . ʃ ə n","original":"ə . ˈr ɪ dʒ . ɪ . n ə l","outdoor":"aʊ t . ˈd ɔ r",
+"outlive":"aʊ t . ˈl ɪ v","outstanding":"aʊ t . ˈs t æ n . d ɪ ŋ","pajamas":"p ə . ˈdʒ ɑ . m ə z","palm":"p ɑ m",
+"parked":"p ɑ r k t","passive":"ˈp æ . s ɪ v","password":"ˈp æ s . w ɝ d","pencil":"ˈp e n . s ə l",
+"penne":"ˈp e n . eɪ","perform":"p ɚ . ˈf ɔ r m","period":"ˈp ɪ . r i . ə d","persist":"p ɚ . ˈs ɪ s t",
+"personal":"ˈp ɝ . s ə . n ə l","pertain":"p ɚ . ˈt eɪ n","phrase":"f r eɪ z","pilot":"ˈp aɪ . l ə t",
+"pineapple":"ˈp aɪ . n ə . p ə l","pirate":"ˈp aɪ . r ə t","pneumonia":"n u . ˈm oʊ . n i . ə","poetry":"ˈp oʊ . ə . t r i",
+"polite":"p ə . ˈl aɪ t","ponytail":"ˈp oʊ . n i . t eɪ l","population":"p ɑ . p j ə . ˈl eɪ . ʃ ə n","position":"p ə . ˈz ɪ ʃ . ə n",
+"positive":"ˈp ɑ . z ə . t ɪ v","precede":"p r ɪ . ˈs i d","preclusion":"p r ɪ . ˈk l u . ʒ ə n","prescribe":"p r ə . ˈs k r aɪ b",
+"pretend":"p r ə . ˈt e n d","preview":"ˈp r i . v j u","primary":"ˈp r aɪ . m e . r i","princess":"ˈp r ɪ n . s e s",
+"procedure":"p r ə . ˈs i . dʒ ɚ","production":"p r ə . ˈd ʌ k . ʃ ə n","propel":"p r ə . ˈp e l","protect":"p r ə . ˈt e k t",
+"provide":"p r ə . ˈv aɪ d","psych":"s aɪ k","pulsate":"ˈp ʌ l . s eɪ t","pulsatile":"ˈp ʌ l . s ə . t ɪ l",
+"punish":"ˈp ʌ n . ɪ ʃ","pyramid":"ˈp ɪ . r ə . m ɪ d","quarter":"ˈk w ɔ r . t ɚ","quiver":"ˈk w ɪ v . ɚ",
+"raise":"r eɪ z","ramen":"ˈr ɑ m . ə n","raspberry":"ˈr æ z . b e . r i","rather":"ˈr æ ð . ɚ",
+"ration":"ˈr æ . ʃ ə n","recede":"r ɪ . ˈs i d","recent":"ˈr i . s ə n t","recently":"ˈr i . s ə n t . l i",
+"reclusive":"r ɪ . ˈk l u . s ɪ v","reduce":"r ə . ˈd u s","refer":"r ɪ . ˈf ɝ","reform":"r i . ˈf ɔ r m",
+"refreshed":"r ɪ . ˈf r e ʃ t","reject":"r ɪ . ˈdʒ e k t","relation":"r ɪ . ˈl eɪ . ʃ ə n","relative":"ˈr e . l ə . t ɪ v",
+"relive":"r i . ˈl ɪ v","remain":"r ɪ . ˈm eɪ n","remark":"r ɪ . ˈm ɑ r k","remit":"r ɪ . ˈm ɪ t",
+"removal":"r ɪ . ˈm u . v ə l","remove":"r ɪ . ˈm u v","repeal":"r ə . ˈp i l","repel":"r ɪ . ˈp e l",
+"repulse":"r ɪ . ˈp ʌ l s","require":"r ɪ . ˈk w aɪ r","research":"ˈr i . s ɝ tʃ","resist":"r ɪ . ˈz ɪ s t",
+"retain":"r ɪ . ˈt eɪ n","revival":"r ɪ . ˈv aɪ . v ə l","revive":"r ɪ . ˈv aɪ v","rigid":"ˈr ɪ . dʒ ɪ d",
+"riven":"ˈr ɪ v . ə n","river":"ˈr ɪ v . ɚ","romance":"r oʊ . ˈm æ n s","romans":"ˈr oʊ . m ə n z",
+"rome":"r oʊ m","salt":"s ɔ l t","salty":"ˈs ɔ l . t i","saturday":"ˈs æ t . ɚ . d eɪ",
+"scrambled":"ˈs k r æ m . b ə l d","seaport":"ˈs i . p ɔ r t","seclusion":"s ə . ˈk l u . ʒ ə n","seldom":"ˈs e l . d ə m",
+"sensitive":"ˈs e n . s ə . t ɪ v","september":"s e p . ˈt e m . b ɚ","series":"ˈs ɪ r . i z","sevenish":"ˈs e v . ə . n ɪ ʃ",
+"shiver":"ˈʃ ɪ v . ɚ","shoes":"ʃ u z","similar":"ˈs ɪ . m ə . l ɚ","siren":"ˈs aɪ . r ə n",
+"situation":"s ɪ t . j u . ˈeɪ . ʃ ə n","sliver":"ˈs l ɪ v . ɚ","sometimes":"ˈs ʌ m . t aɪ m z","sour":"ˈs aʊ . ɚ",
+"species":"ˈs p i . ʃ i z","spicy":"ˈs p aɪ . s i","spirit":"ˈs p ɪ . r ɪ t","stages":"ˈs t eɪ . dʒ ɪ z",
+"strive":"s t r aɪ v","striver":"ˈs t r aɪ . v ɚ","submit":"s ə b . ˈm ɪ t","subscribe":"s ə b . ˈs k r aɪ b",
+"subsist":"s ə b . ˈs ɪ s t","successfully":"s ə k . ˈs e s . f ə . l i","sufficient":"s ə . ˈf ɪ ʃ . ə n t","sunday":"ˈs ʌ n . d eɪ",
+"supercalifragilisticexpialidocious":"s u . p ɚ . k æ . l ə f . r æ . dʒ ə . l ɪ . s t ɪ . k e k . s p i . æ . l ə . ˈd oʊ . ʃ ə s","survival":"s ɚ . ˈv aɪ . v ə l","survive":"s ɚ . ˈv aɪ v","survivor":"s ɚ . ˈv aɪ . v ɚ",
+"sustain":"s ə . ˈs t eɪ n","swamped":"s w ɑ m p t","swap":"s w ɑ p","system":"ˈs ɪ s . t ə m",
+"taichung":"ˈt aɪ . ˈtʃ ʊ ŋ","taiwan":"t aɪ . ˈw ɑ n","tallish":"ˈt ɔ . l ɪ ʃ","teaches":"ˈt i . tʃ ɪ z",
+"techno":"ˈt e k . n oʊ","temperature":"ˈt e m . p ɚ . ə . tʃ ɚ","tendency":"ˈt e n . d ə n . s i","thankfully":"ˈθ æ ŋ k . f ə . l i",
+"their":"ð e r","thing":"θ ɪ ŋ","thousand":"ˈθ aʊ . z ə n d","thrive":"θ r aɪ v",
+"thursday":"ˈθ ɝ z . d eɪ","timid":"ˈt ɪ . m ɪ d","tissue":"ˈt ɪ ʃ . u","toilet":"ˈt ɔɪ . l ə t",
+"torture":"ˈt ɔ r . tʃ ɚ","tradition":"t r ə . ˈd ɪ ʃ . ə n","transfer":"t r æ n s . ˈf ɝ","transform":"t r æ n s . ˈf ɔ r m",
+"transmit":"t r æ n s . ˈm ɪ t","transport":"t r æ n s . ˈp ɔ r t","traveler":"ˈt r æ . v ə . l ɚ","truth":"t r u θ",
+"tuesday":"ˈt u z . d eɪ","twenty":"ˈt w e n . t i","uncomfortable":"ʌ n . ˈk ʌ m . f ɚ . t ə . b ə l","understanding":"ʌ n . d ɚ . ˈs t æ n . d ɪ ŋ",
+"unfair":"ʌ n . ˈf e r","upgrade":"ʌ p . ˈɡ r eɪ d","used":"j u z d","useful":"ˈj u s . f ə l",
+"usually":"ˈj u . ʒ ə . l i","valuable":"ˈv æ l . j ə . b ə l","venti":"ˈv e n . t i","virus":"ˈv aɪ . r ə s",
+"visitor":"ˈv ɪ z . ɪ . t ɚ","vivid":"ˈv ɪ v . ɪ d","vocab":"ˈv oʊ . k æ b","vocabulary":"v oʊ . ˈk æ . b j ə . l e . r i",
+"waterproof":"ˈw ɔ t . ɚ . p r u f","western":"ˈw e s . t ɚ n","what":"w ʌ t","whenever":"w e n . ˈe . v ɚ",
+"whistle":"ˈw ɪ s . ə l","wicked":"ˈw ɪ . k ɪ d","windy":"ˈw ɪ n . d i","wise":"w aɪ z",
+"without":"w ɪ . ˈð aʊ t","wolves":"w ʊ l v z","wonder":"ˈw ʌ n . d ɚ","worried":"ˈw ɝ . i d",
+"worry":"ˈw ɝ . i","wow":"w aʊ","yet":"j e t","yogurt":"ˈj oʊ . ɡ ɚ t",
+"yolk":"j oʊ k","you're":"j ʊ r",
+"absolutely":"ˈæ b . s ə . l u t . l i","advertisement":"ˈæ d . v ɚ . t aɪ z . m ə n t",
+"permission":"p ɚ . ˈm ɪ ʃ . ə n","admission":"ə d . ˈm ɪ ʃ . ə n","omission":"oʊ . ˈm ɪ ʃ . ə n",
+"secretary":"ˈs e . k r ə . t e . r i","suggest":"s ə ɡ . ˈdʒ e s t",
+"hierarchy":"ˈh aɪ . ə . r ɑ r . k i","engineer":"e n . dʒ ɪ . ˈn ɪ r","etiquette":"ˈe . t ɪ . k e t"
 };
 var PEN_VOWELS = {"i":1,"ɪ":1,"e":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"o":1,"ʊ":1,"u":1,"ʌ":1,"ə":1,"ɝ":1,"ɚ":1,"aɪ":1,"aʊ":1,"ɔɪ":1,"eɪ":1,"oʊ":1};
 function penParseExc(s){
@@ -3036,6 +3195,9 @@ function penParseExc(s){
   });
   return {syl:syl,stress:stress};
 }
+/* 音節切分：單子音在兩母音之間，原則歸下一音節聲母（TI-ger／FI-nal）；
+   但前一母音是短母音（ɪ e æ ɑ ɔ ʊ ʌ）時子音收尾成閉音節
+   （LIV-er／RIV-er／CIT-y／LEM-on／OL-ive），與字典音節點一致。 */
 function penSyllabify(ph){
   var nuclei=[];
   ph.forEach(function(p,i){if(PEN_VOWELS[p])nuclei.push(i)});
@@ -3047,7 +3209,7 @@ function penSyllabify(ph){
   for(var k=0;k<nuclei.length-1;k++){
     var a=nuclei[k],b=nuclei[k+1],cons=ph.slice(a+1,b),cut;
     if(cons.length===0)cut=b;
-    else if(cons.length===1)cut=cons[0]==="ŋ"?b:a+1;
+    else if(cons.length===1)cut=cons[0]==="ŋ"||"ɪeæɑɔʊʌ".indexOf(ph[a])>-1?b:a+1;
     else{
       cut=b-1;
       for(var take=Math.min(3,cons.length);take>=2;take--){
@@ -3089,6 +3251,7 @@ function penScan(w){
     var ev=/[aeiouy]/.test(w.slice(0,i));
     if(i>0){
       if(rest==="tion"){ph.push("ʃ","ə","n");break}
+      if(rest==="ssion"){ph.push("ʃ","ə","n");break} /* mission／permission／admission */
       if(rest==="sion"){ph.push(isV(w[i-1])?"ʒ":"ʃ","ə","n");break}
       if(rest==="cian"){ph.push("ʃ","ə","n");break}
       if(rest==="ture"){ph.push("tʃ","ə","r");break}
@@ -3113,9 +3276,13 @@ function penScan(w){
       if(rest==="eous"){ph.push("i","ə","s");break}
       if(rest==="ical"){ph.push("ɪ","k","ə","l");break}
       if(rest==="ic"){ph.push("ɪ","k");break}
-      if(rest==="ive"){ph.push("ɪ","v");break}
+      /* -ive 字尾分兩類：前面已有母音的字尾後綴唸短 /ɪv/
+         （active／native／olive／motive）；單音節 C+ive 唸長 /aɪv/
+         （five／dive／strive／hive，give／live 在例外表唸短）；
+         多音節長音動詞 arrive／survive／revive 等在例外表。 */
+      if(rest==="ive"&&ev){ph.push("ɪ","v");break}
       if((rest==="ent"||rest==="ant")&&ev){ph.push("ə","n","t");break}
-      if(rest==="ence"||rest==="ance"){ph.push("ə","n","s");break}
+      if((rest==="ence"||rest==="ance")&&ev){ph.push("ə","n","s");break} /* dance／chance 的 a 不弱化 */
       if((rest==="en"||rest==="on"||rest==="an"||rest==="in")&&ev){ph.push("ə","n");break}
       if((rest==="al"||rest==="el")&&ev){ph.push("ə","l");break}
       if((rest==="er"||rest==="or")&&ev||rest==="our"&&n>4||rest==="re"&&n>4){ph.push("ə","r");break}
@@ -3258,6 +3425,10 @@ function penScan(w){
       /* 單一母音：magic e / 開音節 / 閉音節 */
       var next=w[i+1]||"",next2=w[i+2]||"";
       var longV={"a":"eɪ","e":"i","i":"aɪ","o":"oʊ","u":"u"};
+      /* -iver／-iven 的 i 唸短 /ɪ/（liver／river／shiver／given／driven），
+         不是開音節長音；diver／driver／striver／liven 等長音在例外表／排除名單 */
+      if(c==="i"&&/^ive[rn]/.test(rest)&&!/(diver|driver|striver|arriver|reviver|liven)$/.test(w)){
+        ph.push("ɪ");i+=1;firstVowel=false;continue}
       if(c==="a"&&rest.indexOf("ation")===0){ph.push("eɪ");i+=1;firstVowel=false;continue}
       if(c==="a"&&next==="n"&&next2==="g"&&(w[i+3]==="e"||w[i+3]==="i")){ph.push("eɪ");i+=1;firstVowel=false;continue}
       if(c==="a"&&rest==="aste"){ph.push("eɪ");i+=1;firstVowel=false;continue}
@@ -3294,7 +3465,9 @@ function penScan(w){
     if(c==="c"){ph.push(w[i+1]&&"eiy".indexOf(w[i+1])>-1?"s":"k");i+=1;continue}
     if(c==="g"){
       if(w[i+1]==="g"){ph.push("ɡ");i+=2;continue} /* gg 只唸一次 /ɡ/（egg、bigger） */
-      ph.push(w[i+1]&&"eiy".indexOf(w[i+1])>-1?"dʒ":"ɡ");i+=1;continue}
+      /* g+e/i/y 多唸 /dʒ/，但 give／giver／gild／gift／girl／get／gear 等唸硬 /ɡ/ */
+      var gHard=/^(giv|gild|gift|girl|giggle|get|gear|geese|gauge)/.test(w.slice(i));
+      ph.push(!gHard&&w[i+1]&&"eiy".indexOf(w[i+1])>-1?"dʒ":"ɡ");i+=1;continue}
     if(c==="x"){
       if(i===1&&w[0]==="e"&&isV(w[i+1]||""))ph.push("ɡ","z");
       else ph.push("k","s");
@@ -3336,7 +3509,9 @@ function penStemPhonemes(w){
     var stem=m[1],dedup=false,stemOrig=stem;
     if(/(.)\1$/.test(stem)&&"bcdfgklmnprstz".indexOf(stem[stem.length-1])>-1){stem=stem.slice(0,-1);dedup=true}
     if(dedup&&!PEN_EXC[stem])stem=stemOrig;
-    if(!dedup&&!PEN_EXC[stem]&&/[^aeiou][aeiou][bcdfgklmnprstvz]$/.test(stem)&&!/^(read|meet|speak|teach)/.test(stem))stem=stem+"e";
+    if(!dedup&&!PEN_EXC[stem]&&((PEN_EXC[stem+"e"]&&/[aeiouy]/.test(stem))||/(c|[^n]g)$/.test(stem)||
+      /[^aeiou][aeiou][bcdfgklmnprstvz]$/.test(stem))&&!/^(read|meet|speak|teach)/.test(stem))stem=stem+"e";
+      /* dancing／managing／using：原形字尾 e 去掉才加 -ing，還原 e 再判讀 */
     var base=penWordPhonemes(stem);
     if(base)return base.concat(["ɪ","ŋ"]);
   }
@@ -3347,7 +3522,8 @@ function penStemPhonemes(w){
       if(!PEN_EXC[stem2])stem2=stem2Orig;
     }
     else if(PEN_EXC[stem2]){/* 例外詞幹直接用 */}
-    else if(/[^aeiou][aeiou][bcdfgklmnprstvz]$/.test(stem2))stem2=stem2+"e";
+    else if((PEN_EXC[stem2+"e"]&&/[aeiouy]/.test(stem2))||/(c|[^n]g)$/.test(stem2)||
+      /[^aeiou][aeiou][bcdfgklmnprstvz]$/.test(stem2))stem2=stem2+"e"; /* danced／managed／iced */
     var base2=penWordPhonemes(stem2);
     if(base2){
       var last=base2[base2.length-1];
@@ -3379,6 +3555,8 @@ function penStemPhonemes(w){
   if(w.length>4&&(m=w.match(/^(.*)est$/))){
     var stem7=m[1];
     if(/(.)\1$/.test(stem7))stem7=stem7.slice(0,-1);
+    /* chest／nest／best／quest 不是最高級，詞幹太短或無母音就不套 -est */
+    if(stem7.length<3||!/[aeiouy]/.test(stem7))return null;
     var base7=penWordPhonemes(stem7);
     if(base7)return base7.concat(["ɪ","s","t"]);
   }
@@ -3396,10 +3574,23 @@ function penWordPhonemes(w){
   var ph=penScan(w).filter(function(x,i,a){return !(x==="r"&&a[i-1]==="r")});
   return ph.length?ph:null;
 }
+/* 非重音音節的收尾子音，若下一音節以母音開頭，歸下一音節聲母
+   （be-side／de-duce／e-mo-tional／vis-i-tor），拼字切法才一致；
+   重音音節的閉音節不動（LIV-er／CIT-y）。 */
+function penAdjustSyl(syl,stress){
+  if(!syl)return syl;
+  var out=syl.map(function(x){return x.slice()});
+  for(var i=0;i<out.length-1;i++){
+    if(i!==stress&&out[i].length>=2&&out[i+1].length&&PEN_VOWELS[out[i+1][0]]&&
+       !PEN_VOWELS[out[i][out[i].length-1]]&&out[i][out[i].length-1]!=="ŋ")
+      out[i+1].unshift(out[i].pop());
+  }
+  return out;
+}
 function penAnalyze(raw){
   var w=String(raw||"").toLowerCase().replace(/[^a-z']/g,"");
   if(!w)return null;
-  if(PEN_EXC[w]){var pe=penParseExc(PEN_EXC[w]);return {word:w,syl:pe.syl,stress:pe.stress,known:true,src:"dict"}}
+  if(PEN_EXC[w]){var pe=penParseExc(PEN_EXC[w]);return {word:w,syl:penAdjustSyl(pe.syl,pe.stress),stress:pe.stress,known:true,src:"dict"}}
   var suffix=null;
   var cm=w.match(/^(.*?)(n't|'re|'ve|'ll|'d|'m|'s)$/);
   if(cm&&cm[1].length>=1&&!PEN_EXC[w]){
@@ -3416,22 +3607,25 @@ function penAnalyze(raw){
   w=w.replace(/'/g,"");
   if(PEN_EXC[w]){
     var p=penParseExc(PEN_EXC[w]);
-    return {word:w,syl:p.syl,stress:p.stress,known:true,src:"dict"};
+    return {word:w,syl:penAdjustSyl(p.syl,p.stress),stress:p.stress,known:true,src:"dict"};
   }
   var ph=penWordPhonemes(w);
   if(!ph||!ph.some(function(x){return PEN_VOWELS[x]}))return {word:w,syl:null,stress:-1,known:false,src:null};
-  var syl=penSyllabify(ph);
-  return {word:w,syl:syl,stress:syl.length===1?0:penGuessStress(w,syl),
+  var syl=penSyllabify(ph),st=syl.length===1?0:penGuessStress(w,syl);
+  return {word:w,syl:penAdjustSyl(syl,st),stress:st,
     stressGuess:syl.length>1,known:true,src:"rule"};
 }
-function penOrthoSplit(w,nSyl){
-  /* 依母音群把拼字切成 nSyl 塊（切不出來回傳 null） */
+function penOrthoSplit(w,nSyl,syl){
+  /* 依母音群把拼字切成 nSyl 塊（切不出來回傳 null）；
+     有音素音節 syl 時，單子音歸前音節收尾就切在子音後（LIV-er），
+     歸後音節聲母就切在子音前（TI-ger），拼字切法與音標一致。 */
   if(nSyl<=1)return w;
   var sufs=["less","ness","ful","ment","able","ible"];
   for(var si=0;si<sufs.length;si++){
     var suf=sufs[si];
     if(w.length>suf.length+2&&w.slice(-suf.length)===suf&&nSyl>=2){
-      var head=penOrthoSplit(w.slice(0,-suf.length),nSyl-1);
+      var head=penOrthoSplit(w.slice(0,-suf.length),nSyl-1,
+        syl&&syl.length===nSyl?syl.slice(0,nSyl-1):null);
       if(head)return head+"-"+suf;
     }
   }
@@ -3446,7 +3640,8 @@ function penOrthoSplit(w,nSyl){
   }
   if(/[^aeiou]le$/.test(w)&&groups.length===nSyl-1){
     var cut=w.length-3;
-    var head2=penOrthoSplit(w.slice(0,cut),nSyl-1);
+    var head2=penOrthoSplit(w.slice(0,cut),nSyl-1,
+      syl&&syl.length===nSyl?syl.slice(0,nSyl-1):null);
     return head2?head2+"-"+w.slice(cut):null;
   }
   if(groups.length!==nSyl)return null;
@@ -3467,12 +3662,20 @@ function penOrthoSplit(w,nSyl){
     if(u.length===0)cutAt=end;
     else if(u.length===1){
       var longVowelGroup=(end-groups[g][0])>=2;
+      if(syl&&syl[g]&&syl[g].length&&!PEN_VOWELS[syl[g][syl[g].length-1]])cutAt=nextStart;
+      else
       if(u[0]==="ck"||u[0]==="ng"||u[0]==="tch")cutAt=nextStart;
       else if((u[0]==="ch"||u[0]==="sh"||u[0]==="th"||u[0]==="ph")&&!longVowelGroup)cutAt=nextStart;
       else cutAt=end;
     }
     else if(u.length===2)cutAt=end+u[0].length;
-    else cutAt=end+u[0].length+u[1].length;
+    else{
+      /* 多子音群：後段是聲母群就切在它前面（sub-scribe／water-proof／
+         out-standing），否則切在第二個子音後（rasp-ber-ry） */
+      var tail=u.slice(1).join("");
+      cutAt=/^(spr|str|skr|spl|skw|pr|br|tr|dr|kr|gr|pl|bl|kl|gl|fl|sl|sp|st|sk|sm|sn|sw|scr)$/.test(tail)
+        ?end+u[0].length:end+u[0].length+u[1].length;
+    }
     parts.push(w.slice(start,cutAt));start=cutAt;
   }
   parts.push(w.slice(start));
@@ -3500,6 +3703,67 @@ function optsLayoutClass(texts){
   return " opts-long";
 }
 function store(key,val){try{if(val===undefined){var v=localStorage.getItem(key);return v?JSON.parse(v):null}localStorage.setItem(key,JSON.stringify(val))}catch(e){return null}}
+
+/* ============ 不重複出題佇列 ============
+   每個題庫先洗牌成佇列存 localStorage，依序出題；全部出完才重新
+   洗牌，跨輪次、跨開啟都不重複，同一輪內也不重複。
+   每池存 {q:還沒出的, d:這一輪已出的}；題庫增刪時自動剔除不存在
+   的題、新題洗牌併入佇列。filterFn＝這一題型只出子集（如單詞家族
+   從跟讀池出）；acceptFn＝暫時跳過（測驗同 key 題目本輪先避開，
+   留在佇列裡之後再出，不算出過）。 */
+var QUEUE_KEY="eng-queue-v1",queueCache=null,queueBatchDepth=0;
+function queueState(){if(!queueCache)queueCache=store(QUEUE_KEY)||{};return queueCache}
+function queueFlush(){store(QUEUE_KEY,queueCache)}
+function queueBatch(fn){
+  queueBatchDepth++;
+  try{return fn()}finally{queueBatchDepth--;if(!queueBatchDepth)queueFlush()}
+}
+function queueDraw(name,keys,count,filterFn,acceptFn,avoidKeys){
+  var st=queueState(),pool=st[name]||{q:[],d:[]},valid={},i,k;
+  keys.forEach(function(x){valid[x]=1});
+  function prune(arr,exclude){
+    var seen={},out=[];
+    (arr||[]).forEach(function(x){
+      if(valid[x]&&!seen[x]&&!(exclude&&exclude[x])){seen[x]=1;out.push(x)}
+    });
+    return out;
+  }
+  pool.q=prune(pool.q);
+  var inQ={};pool.q.forEach(function(x){inQ[x]=1});
+  pool.d=prune(pool.d,inQ);
+  var known={};pool.q.concat(pool.d).forEach(function(x){known[x]=1});
+  var missing=keys.filter(function(x){return !known[x]});
+  if(missing.length)pool.q=pool.q.concat(shuffle(missing));
+  var out=[],outSet={},avoidSet={},guard=0;
+  (avoidKeys||[]).forEach(function(x){avoidSet[x]=1});
+  while(out.length<count&&guard++<1000){
+    var eligibleLeft=false,i=0;
+    while(i<pool.q.length&&out.length<count){
+      var k=pool.q[i];
+      if(outSet[k]||avoidSet[k]||(filterFn&&!filterFn(k))){i++;continue}
+      eligibleLeft=true;
+      if(acceptFn&&!acceptFn(k)){i++;continue}
+      pool.q.splice(i,1);
+      out.push(k);outSet[k]=1;pool.d.push(k);
+    }
+    if(out.length>=count)break;
+    if(eligibleLeft)break; /* 剩下的都被 acceptFn 暫時擋住，留待之後 */
+    var eligible=keys.filter(function(x){return !filterFn||filterFn(x)});
+    if(eligible.length<=out.length)break; /* 子集比要抽的還少，無法不重複 */
+    if(!eligible.some(function(x){return !outSet[x]&&!avoidSet[x]}))break;
+    /* 這一輪出完了：重新洗牌。非子集的剩餘題目排前面，
+       子集新佇列接在後面（filterFn 抽取時會掃描找到）。 */
+    var eligSet={};eligible.forEach(function(x){eligSet[x]=1});
+    var rest=pool.q.filter(function(x){return !eligSet[x]});
+    pool.d=pool.d.filter(function(x){return !eligSet[x]});
+    var fresh=shuffle(eligible.filter(function(x){return !outSet[x]&&!avoidSet[x]}));
+    var avoided=eligible.filter(function(x){return avoidSet[x]&&!outSet[x]});
+    pool.q=rest.concat(fresh).concat(shuffle(avoided));
+  }
+  st[name]=pool;
+  if(!queueBatchDepth)queueFlush();
+  return out;
+}
 
 /* ============ 等級系統 ============
    XP 沿用學習模式既有累計（eng-learn-v1 的 xp，不歸零）；
@@ -5064,7 +5328,7 @@ function sorBodyHtml(r,idx,noteOverride){
   }else if(r.known&&r.syl){
     var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===r.lower})[0];
     var ortho=(splitWord&&splitWord[1].split("-").length===r.syl.length)?splitWord[1]
-      :penOrthoSplit(r.lower.replace(/'/g,""),r.syl.length);
+      :penOrthoSplit(r.lower.replace(/'/g,""),r.syl.length,r.syl);
     if(ortho&&r.stress>=0){
       var parts=ortho.split("-");
       if(parts.length===r.syl.length&&parts[r.stress]){
@@ -5204,6 +5468,7 @@ function dictIpaTokens(text){
     .replace(/əʊ/g,"\uE001").replace(/aɪ/g,"\uE002").replace(/aʊ/g,"\uE003")
     .replace(/ɔɪ/g,"\uE004").replace(/eɪ/g,"\uE005").replace(/oʊ/g,"\uE006")
     .replace(/æɪ/g,"\uE002").replace(/ɑj/g,"\uE002").replace(/ɪj/g,"i")
+    .replace(/oɪ/g,"\uE004").replace(/ɑɪ/g,"\uE002")
     .replace(/əʉ/g,"\uE006").replace(/ɐʉ/g,"\uE006")
     .replace(/ɹ/g,"r").replace(/g/g,"ɡ").replace(/ɛ/g,"e").replace(/ɒ/g,"ɑ")
     .replace(/ɜː/g,"ɝ").replace(/ɜ/g,"ɝ")
@@ -5216,7 +5481,10 @@ function dictIpaTokens(text){
     .replace(/ʋ/g,"v").replace(/ɽ/g,"r").replace(/ʂ/g,"ʃ").replace(/ʐ/g,"ʒ")
     .replace(/ɫ/g,"l").replace(/ɦ/g,"h").replace(/ʍ/g,"w")
     .replace(/ɾ/g,"t").replace(/ʔ/g,"").replace(/ː/g,"")
-    .replace(/\(w\)/g,"w").replace(/[()]/g,"")
+    /* 括號可選子音（(h)／(t)／(p)／(ɹ)）不入符號，只唸一種；
+       括號母音（(ə)）保留，免得 century 變成 /sɛnʃri/ */
+    .replace(/\(([^)]*)\)/g,function(_,inner){
+      return /^[pbtdkɡfvθðszʃʒhmnŋlrwjɹ]$/.test(inner)?"":inner})
     .replace(/[\u0300-\u036f]/g,"")
     .replace(/x/g,"ks");
   var multi=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ"],
@@ -5236,7 +5504,8 @@ function dictIpaTokens(text){
   if(!items.some(function(x){return PEN_VOWELS[x]}))return null;
   var merged=[];
   for(i=0;i<items.length;i++){
-    if((items[i]==="ə"||items[i]==="ɝ")&&items[i+1]==="r"){
+    /* ə+r 合併成 ɚ，但 r 是重音音節聲母時不合併（arrange／corrupt） */
+    if((items[i]==="ə"||items[i]==="ɝ")&&items[i+1]==="r"&&stressAt!==i+1){
       merged.push(items[i]==="ə"?"ɚ":"ɝ");
       if(stressAt>i+1)stressAt--;
       i++;continue;
@@ -5263,9 +5532,11 @@ function dictIpaTokens(text){
   if(!syl)syl=penSyllabify(tokens);
   if(syl.length===1)stress=0;
   else if(stressAt>=0){
-    /* ˈ 後第一個音素落在第幾個音節，就是重音音節 */
+    /* ˈ 後第一個母音落在第幾個音節，就是重音音節
+       （聲母子音可能被切到前一音節收尾，如 beside／emotional） */
     var tokIdx=merged.slice(0,stressAt)
       .filter(function(x){return x!=="."}).length,acc=0;
+    while(tokIdx<tokens.length&&!PEN_VOWELS[tokens[tokIdx]])tokIdx++;
     stress=syl.length-1;
     for(var k=0;k<syl.length;k++){
       if(tokIdx<acc+syl[k].length){stress=k;break}
@@ -5280,7 +5551,8 @@ function accentRank(accent){
   if(!accent)return 1;
   var toks=String(accent).split(",").map(function(x){return x.trim()});
   for(var i=0;i<toks.length;i++)
-    if(toks[i]==="GA"||toks[i]==="US"||/General American/.test(toks[i]))return 0;
+    if(toks[i]==="GA"||toks[i]==="US"||toks[i]==="GenAm"||toks[i]==="AmE"||
+       /General American|American English/.test(toks[i]))return 0;
   if(/^(RP|UK|CA|AU|NZ|Canada|Australia|New Zealand|Ireland|Scotland|Wales|England|Southern England|British|American)$/.test(toks[0]))return 2;
   return 3;
 }
@@ -5652,21 +5924,29 @@ function sorSearchHtml(q){
     html+='<p class="sor-note">一次顯示前 6 個單字的字卡，其餘單字請分開搜尋。</p>';
   return {html:html,words:shown};
 }
-var penCur=null;
-function openPen(word){
-  var r=penResolve(word),display=r.word,lower=r.lower,syl=r.syl,stress=r.stress,known=r.known;
-  penCur={word:display,syl:syl};
+var penCur=null,penSeq=0;
+/* 課文裡的音節片段／字母組合（stu、tion、ger…）不是完整單字，
+   不查外部字典，避免抓到別的語言或別的義項唸法。 */
+var PEN_NODICT={};
+("cher stu dent com pu ter ma du ca kn wr gn mb sten stle tion sion er or ar pho gra phy re nun ci vo cab lar kin der gar comf ble ish su per li fra gi lis tic ex pi cious ain sh ing ger ave logy que ba na fa ha la mi ni pa pe ri si ti di ki ae ai ea eir ew ou ow eer alm ani da de le nee oo phot pres ta ut cas ska fra")
+ .split(" ").forEach(function(x){PEN_NODICT[x]=1});
+function penSheetHtml(r,opts){
+  opts=opts||{};
+  var display=r.word,lower=r.lower,syl=r.syl,stress=r.stress,known=r.known;
   var splitWord=SPLIT_WORDS.filter(function(x){return x[0]===lower})[0];
   var ortho=null,ipaText="";
   if(syl){
-    ipaText="/"+syl.map(function(s,i){return (i===stress?"ˈ":"")+s.join("")}).join("·")+"/";
-    if(splitWord)ortho=splitWord[1];
+    ipaText=r.dictText||("/"+syl.map(function(s,i){return (i===stress?"ˈ":"")+s.join("")}).join("·")+"/");
+    if(splitWord&&splitWord[1].split("-").length===syl.length)ortho=splitWord[1];
     else{
-      ortho=penOrthoSplit(lower.replace(/'/g,""),syl.length);
+      ortho=penOrthoSplit(lower.replace(/'/g,""),syl.length,syl);
       if(ortho&&stress>=0){
         var parts=ortho.split("-");
-        if(parts[stress])parts[stress]=parts[stress].toUpperCase();
-        ortho=parts.join("-");
+        if(parts.length===syl.length&&parts[stress]){
+          parts=parts.map(function(x){return x.toLowerCase()});
+          parts[stress]=parts[stress].toUpperCase();
+          ortho=parts.join("-");
+        }
       }
     }
   }
@@ -5675,7 +5955,9 @@ function openPen(word){
     '<div class="pen-title"><div class="pen-big">'+esc(display)+"</div>"+
     penZhHtml(display,zh)+"</div></div>"+
     '<button type="button" class="pen-close" id="penClose" aria-label="關閉點讀筆">✕</button></div>';
-  if(known&&syl){
+  if(opts.loading){
+    h+='<p class="pen-ipa">📖 查字典中…</p>';
+  }else if(known&&syl){
     if(ortho)h+='<div class="pen-split">'+esc(display)+" = "+esc(ortho)+"</div>";
     h+='<p class="pen-ipa">'+esc(ipaText)+(stress>=0?(r.stressGuess?"（ˈ 推測重音）":"（ˈ 重音）"):"")+" · 點符號聽單音</p>"+
       '<div class="pen-syls">'+penSylHtml(syl,stress)+"</div>";
@@ -5685,18 +5967,64 @@ function openPen(word){
     if(guess)h+='<div class="pen-split">'+esc(display)+" = "+esc(guess)+"</div>";
     h+='<p class="pen-ipa">此字尚無 SoR 符號對照，先聽整字發音、自己拆拆看。</p>';
   }
+  if(opts.note)h+='<p class="pen-note">'+esc(opts.note)+"</p>";
   h+='<div class="pen-actions">'+
     '<button type="button" class="btn solid" data-pen-say="0.85">🔊 整字重播</button>'+
     '<button type="button" class="btn" data-pen-say="0.55">🐢 慢速唸</button></div>'+
     '<p class="pen-note">SoR 符號經蕭文乾博士同意非營利使用（<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>／<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>）；44 音剪輯自<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">英語44音線上課程</a>。</p>';
-  $("#penSheet").innerHTML=h;
+  return h;
+}
+function penRender(r,opts,focusClose){
+  penCur={word:r.word,syl:r.syl};
+  $("#penSheet").innerHTML=penSheetHtml(r,opts);
   hydrateGtZh($("#penSheet"));
   $("#penOverlay").classList.add("on");
   $("#penClose").addEventListener("click",closePen);
-  $("#penClose").focus();
-  speak(display,0.8);
+  if(focusClose)$("#penClose").focus();
+}
+/* 點讀筆優先字典音標：本站字典（PEN_EXC，音標依維基詞典美式主唸法
+   核對）與字母／組合直接顯示；其餘先查維基詞典（備援 dictionaryapi.dev），
+   查到才顯示音節與 SoR 符號，查不到才退回規則拆解並標明僅供參考。 */
+function openPen(word){
+  var r=penResolve(word),seq=++penSeq;
+  var zh=penZh(r.word)||"";
+  var needDict=(r.src==="rule"||!r.known)&&r.lower.length>2&&!PEN_NODICT[r.lower]&&
+    !/片段|字母組合|字尾|字首|字母名/.test(zh);
+  if(!needDict){
+    penRender(r,{},true);
+    speak(r.word,0.8);
+    return;
+  }
+  penRender(r,{loading:true},true);
+  speak(r.word,0.8);
+  dictLookupWord(r.lower).then(function(res){
+    if(seq!==penSeq)return; /* 已點別的字或已關閉，舊結果不覆蓋 */
+    var w=res.wikt,b=res.backup;
+    var pickW=w&&w.state==="ok"?pickVariant(w.variants):null;
+    var pickB=!pickW&&b&&b.state==="ok"?pickVariant(b.variants):null;
+    var pick=pickW||pickB;
+    if(pick){
+      var r2={word:r.word,lower:r.lower,known:true,src:pickW?"wikt":"dictapi",
+        dictText:pick.primary.text,
+        syl:penAdjustSyl(pick.primary.ipa.syl,pick.primary.ipa.stress),
+        stress:pick.primary.ipa.stress,stressGuess:false};
+      var note=pickW?"音標引自維基詞典。":"備援字典音標。";
+      if(pick.others.length)
+        note+="字典另有唸法："+pick.others.slice(0,3).map(function(o){
+          return o.text+(o.accent?"（"+o.accent+"）":"")}).join("、")+"。";
+      penRender(r2,{note:note},false);
+    }else{
+      var offline=(w&&w.state==="err")||(b&&b.state==="err");
+      penRender(r,{note:offline?"字典連不上，規則拆解僅供參考。"
+        :"字典查不到，規則拆解僅供參考。"},false);
+    }
+  }).catch(function(){
+    if(seq!==penSeq)return;
+    penRender(r,{note:"字典連不上，規則拆解僅供參考。"},false);
+  });
 }
 function closePen(){
+  penSeq++;
   $("#penOverlay").classList.remove("on");
   try{speechSynthesis.cancel()}catch(e){}
   p44StopAudio();
@@ -5840,19 +6168,34 @@ function keyPositions(sentence){
   return picked;
 }
 function buildDaily(){
-  var pool=shuffle(speakPool()),splits=shuffle(SPLIT_WORDS),cards=shuffle(PHONEMES),quizzes=shuffle(QUIZ);
-  var combos=shuffle(COMBOS),roots=shuffle(ROOTS);
-  var famPool=shuffle(speakPool().filter(function(i){return LESSONS[i][0]==="family"}));
-  var pattern=["speak","combo","split","p44","family","root","speak","split","p44","quiz"];
-  var si=0,wi=0,ci=0,qi=0,bi=0,fi=0,ri=0;
-  return pattern.map(function(t){
-    if(t==="speak")return {type:t,idx:pool[si++%pool.length]};
-    if(t==="family")return {type:"speak",idx:famPool.length?famPool[fi++%famPool.length]:pool[si++%pool.length]};
-    if(t==="combo")return {type:t,c:combos[bi++%combos.length]};
-    if(t==="root")return {type:t,r:roots[ri++%roots.length]};
-    if(t==="split")return {type:t,w:splits[wi++%splits.length]};
-    if(t==="p44")return {type:t,x:cards[ci++%cards.length]};
-    return {type:t,q:quizzes[qi++%quizzes.length]};
+  /* 每種題型各有不重複佇列（存 localStorage）：全部出完才重新洗牌，
+     跨輪次不重複。跟讀與單詞家族共用同一池（家族是子集），
+     同一課不會在同一輪出現兩次；選擇題與測驗「易錯點」共用佇列。 */
+  return queueBatch(function(){
+    var speakKeys=speakPool(),famSet={};
+    speakKeys.forEach(function(i){if(LESSONS[i][0]==="family")famSet[i]=1});
+    var splitByWord={},p44ByKey={};
+    SPLIT_WORDS.forEach(function(w){splitByWord[w[0]]=w});
+    PHONEMES.forEach(function(x){p44ByKey[x[0]]=x});
+    var pattern=["speak","combo","split","p44","family","root","speak","split","p44","quiz"];
+    var drawn={speak:[],split:[],p44:[]};
+    function draw(name,keys,filterFn,bucket){
+      var k=queueDraw(name,keys,1,filterFn,null,bucket)[0];
+      bucket.push(k);return k;
+    }
+    return pattern.map(function(t){
+      if(t==="speak")return {type:t,idx:draw("learn-speak",speakKeys,null,drawn.speak)};
+      if(t==="family"){
+        var f=queueDraw("learn-speak",speakKeys,1,function(k){return !!famSet[k]},null,drawn.speak);
+        if(f.length){drawn.speak.push(f[0]);return {type:"speak",idx:f[0]}}
+        return {type:"speak",idx:draw("learn-speak",speakKeys,null,drawn.speak)};
+      }
+      if(t==="combo")return {type:t,c:comboByKey(queueDraw("learn-combo",COMBOS.map(function(c){return c[0]}),1)[0])};
+      if(t==="root")return {type:t,r:rootByKey(queueDraw("learn-root",ROOTS.map(function(r){return r[0]}),1)[0])};
+      if(t==="split")return {type:t,w:splitByWord[draw("learn-split",SPLIT_WORDS.map(function(w){return w[0]}),null,drawn.split)]};
+      if(t==="p44")return {type:t,x:p44ByKey[draw("learn-p44",PHONEMES.map(function(x){return x[0]}),null,drawn.p44)]};
+      return {type:t,q:QUIZ[queueDraw("quiz:易錯點",QUIZ.map(function(_,i){return i}),1)[0]]};
+    });
   });
 }
 /* 麥克風權限：實測公開分享頁外層框架 permissions policy 未放行 microphone
@@ -5949,11 +6292,13 @@ function renderLearnHome(){
 function startLearn(mode,idxList){
   var qs;
   if(mode==="saved"){
-    var list=shuffle(idxList||[]);
-    qs=list.slice(0,10).map(function(i){return {type:"speak",idx:i}});
+    var list=(idxList||[]).slice();
+    qs=queueDraw("learn-saved",list,Math.min(10,list.length))
+      .map(function(i){return {type:"speak",idx:i}});
   }else qs=buildDaily();
   if(!qs.length){renderLearnHome();return}
-  learnState={mode:mode,qs:qs,i:0,correct:0,xp:0,spoken:0,answeredCount:0,revealed:false,startTs:Date.now(),done:false};
+  learnState={mode:mode,qs:qs,savedList:mode==="saved"?(idxList||[]).slice():null,
+    i:0,correct:0,xp:0,spoken:0,answeredCount:0,revealed:false,startTs:Date.now(),done:false};
   renderLearnQ();
 }
 function segsHtml(st){
@@ -5968,7 +6313,7 @@ function learnShell(kind,inner){
     '<button type="button" class="sp-x" id="learnRestart" aria-label="重新開始">↻</button></div>'+
     '<div class="sp-card" id="learnCard"><div class="sp-kind">'+kind+" · 第 "+(st.i+1)+" / "+st.qs.length+' 題</div>'+inner+"</div></div>";
   $("#learnQuit").addEventListener("click",quitLearn);
-  $("#learnRestart").addEventListener("click",function(){stopRecog();clearOwnVoice();savePartial();startLearn(st.mode,st.mode==="saved"?st.qs.map(function(q){return q.idx}):null)});
+  $("#learnRestart").addEventListener("click",function(){stopRecog();clearOwnVoice();savePartial();startLearn(st.mode,st.mode==="saved"?(st.savedList||st.qs.map(function(q){return q.idx})):null)});
   $("#learnCard").addEventListener("click",function(e){
     if(learnState&&learnState.revealed&&!e.target.closest("button,a"))nextLearn();
   });
@@ -6015,7 +6360,7 @@ function finishLearn(){
   document.body.classList.add("learn-focus");
   var st=learnState,r=persistSession(true,true);
   var pct=Math.round(st.correct/st.qs.length*100);
-  var mode=st.mode,savedIdxs=st.qs.map(function(q){return q.idx});
+  var mode=st.mode,savedIdxs=st.savedList||st.qs.map(function(q){return q.idx});
   learnState=null;
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-card sp-done">'+
     '<div class="sp-bolt"><svg width="84" height="102" viewBox="0 0 72 88" aria-hidden="true"><polygon points="52,0 34,30 46,30 38,52 64,20 50,20" fill="#ffd60a"/><polygon points="38,14 8,58 28,58 18,88 56,40 34,40" fill="#111"/></svg></div>'+
