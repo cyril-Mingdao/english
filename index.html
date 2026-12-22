@@ -3787,7 +3787,6 @@ function doSearch(){
   if(!sor.html&&!hitN){box.innerHTML='<div class="empty">找不到「'+esc(qRaw)+'」，換個關鍵字試試（例如：development、-less、mit、重音、餐廳、go home）。</div>';return}
   var h=sor.html;
   if(hitN)h+='<h2 class="sec">'+(sor.html?"學習卡搜尋結果":"搜尋結果")+"（"+hitN+"）</h2>";
-  else if(sor.html)h+='<p class="sor-none">學習卡裡沒有「'+esc(qRaw)+'」相關內容，先用上面的 SoR 字卡練發音。</p>';
   if(comboHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+comboHits.map(comboCard).join("")+"</div>";
   if(rootHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+rootHits.map(rootCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
