@@ -1548,6 +1548,55 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   white-space:nowrap}
 .visit-badge b{color:inherit;font-size:inherit;font-weight:700}
 .visit-badge span{opacity:.8;font-size:inherit;font-weight:500;margin-left:2px}
+
+/* ===== 手掌長母音 ===== */
+.palm-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:6px}
+.palm-finger{background:var(--surface);border:3px solid var(--line);border-radius:999px 999px 20px 20px;
+  box-shadow:4px 4px 0 var(--line);padding:18px 10px 14px;display:flex;flex-direction:column;min-width:0}
+.palm-finger.f-a{margin-top:64px}.palm-finger.f-e{margin-top:28px}.palm-finger.f-i{margin-top:0}
+.palm-finger.f-o{margin-top:20px}.palm-finger.f-u{margin-top:84px;background:var(--yellow-soft)}
+.palm-head{background:none;border:0;color:inherit;width:100%;padding:2px 0 10px;min-height:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:24px}
+.palm-head .lt{font-family:"Archivo",sans-serif;font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.05}
+.palm-head .ipa{font-family:"Archivo",sans-serif;font-size:clamp(14px,2.6vw,21px);font-weight:900;color:var(--muted);line-height:1.2;white-space:nowrap}
+.palm-head .sym{display:flex;gap:2px;justify-content:center;background:var(--symbol-bg);
+  border:2px solid var(--line-soft);border-radius:14px;padding:4px;margin-top:4px}
+.palm-head .sym img{width:clamp(34px,5vw,48px);height:clamp(34px,5vw,48px);object-fit:contain;display:block}
+.palm-head.playing,.palm-spell.playing{box-shadow:0 0 0 4px var(--yellow)}
+.palm-rows{display:flex;flex-direction:column}
+.palm-row{border-top:2px dashed var(--line-soft);padding:9px 2px;display:flex;flex-direction:column;
+  align-items:center;gap:1px;text-align:center;min-width:0}
+.palm-spell{background:var(--yellow);color:#111;border:2.5px solid #111;border-radius:999px;
+  font-family:"Archivo",sans-serif;font-weight:900;font-size:16px;line-height:1.25;
+  padding:2px 12px;min-height:34px;max-width:100%}
+.palm-spell:active{transform:translate(1px,1px)}
+.palm-wordline{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%}
+.palm-wordline .pen-word{font-family:"Archivo",sans-serif;font-weight:900;font-size:19px}
+.palm-say{background:none;border:0;padding:0 2px;min-height:32px;font-size:16px;line-height:1}
+.palm-zh{color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.4}
+.palm-palm{margin-top:16px;background:var(--black);color:#fff;border:3px solid var(--line);
+  border-radius:20px 20px 44px 44px;box-shadow:4px 4px 0 var(--line);padding:16px 18px 18px}
+.palm-palm .palm-head{color:#fff;width:auto;margin:0 auto}
+.palm-palm .palm-head .ipa{color:var(--yellow)}
+.palm-palm .palm-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+.palm-palm .palm-row{border-top:2px dashed rgba(255,255,255,.35)}
+.palm-palm .palm-zh{color:#d8d8d0}
+.palm-note{margin:16px 0 0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.6}
+@media(max-width:640px){
+  .palm-hand{gap:6px}
+  .palm-finger{border-width:2.5px;border-radius:999px 999px 14px 14px;box-shadow:3px 3px 0 var(--line);padding:12px 4px 10px}
+  .palm-finger.f-a{margin-top:40px}.palm-finger.f-e{margin-top:18px}.palm-finger.f-o{margin-top:12px}.palm-finger.f-u{margin-top:52px}
+  .palm-head{padding-bottom:6px}
+  .palm-head .sym{padding:2px;border-radius:10px}
+  .palm-head .sym img{width:28px;height:28px}
+  .palm-row{padding:7px 0}
+  .palm-spell{font-size:13.5px;padding:1px 8px;min-height:30px;border-width:2px}
+  .palm-wordline{flex-direction:column;gap:0}
+  .palm-wordline .pen-word{font-size:15px}
+  .palm-say{font-size:13px;min-height:28px;padding:0 1px}
+  .palm-zh{font-size:12.5px}
+  .palm-palm{padding:12px 10px 14px;border-radius:16px 16px 32px 32px}
+}
 </style>
 </head>
 <body>
@@ -1684,6 +1733,15 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   <div class="meta"><span id="planMeta"></span><span>拆字四步驟：找母音 → 切音節 → 判長短音 → 找重音</span></div>
   <div class="days" id="planDays"></div>
   <div class="notebox">14 天後接發音進階：連讀、閃音 t、dark L（「發音拼讀」類別），或每天半支 EP 跟讀。</div>
+</section>
+
+
+<!-- 手掌長母音 -->
+<section class="view" id="view-palm">
+  <h2>✋ 手掌長母音</h2>
+  <p class="lede">五根手指記 A、E、I、O、U 的長母音，手掌記 /u/。點手指、拼法、單字都發音；點單字開點讀筆。</p>
+  <div id="palmBody"></div>
+  <p class="palm-note">記法：伸出手掌，依序唸 A /eɪ/、E /i/、I /aɪ/、O /oʊ/、U /ju/，最後拍手掌唸 /u/。</p>
 </section>
 
 </div>
@@ -3414,6 +3472,7 @@ function go(view){
   if(view==="learn"&&!learnState)renderLearnHome();
   if(view==="saved")renderSaved();
   if(view==="home")renderHomeLearn();
+  if(view==="palm")renderPalm();
 }
 $("#nav").innerHTML=NAV.map(function(n){return '<button type="button" data-go="'+n[0]+'">'+n[1]+"</button>"}).join("");
 /* 全螢幕鈕（導覽列右側四角框，點了進全螢幕、再點退出） */
@@ -3454,11 +3513,48 @@ document.addEventListener("click",function(e){
   var c=e.target.closest("[data-cat]");if(c){openCat(c.dataset.cat);return}
 });
 
+
+/* ============ 手掌長母音 ============
+   五指 A/eɪ/ E/i/ I/aɪ/ O/oʊ/ U/ju/＋手掌 /u/。
+   手指與拼法點了播單音（真人示範音，p44Speak），範例單字點讀筆＋🔊 整字。 */
+var PALM_FINGERS=[
+  {cls:"f-a",letter:"A",ipa:"eɪ",sym:["v-ei.png"],rows:[["ai","rain","下雨"],["ay","play","玩"],["a_e","name","名字"]]},
+  {cls:"f-e",letter:"E",ipa:"i",sym:["v-i.png"],rows:[["ee","bee","蜜蜂"],["ea","tea","茶"],["ey","key","鑰匙"],["e_e","eve","前夕"],["-e","she","她"]]},
+  {cls:"f-i",letter:"I",ipa:"aɪ",sym:["v-ai.png"],rows:[["ie","lie","躺"],["i_e","bike","腳踏車"],["igh","high","高的"],["-y","fly","飛"]]},
+  {cls:"f-o",letter:"O",ipa:"oʊ",sym:["v-oh.png"],rows:[["oa","boat","船"],["oe","toe","腳趾"],["ow","snow","雪"],["o_e","note","筆記"]]},
+  {cls:"f-u",letter:"U",ipa:"ju",sym:["onset-y.png","v-oo.png"],rows:[["ue","cue","提示"],["ew","new","新的"],["u_e","cute","可愛的"]]}
+];
+var PALM_PALM={letter:"手掌",ipa:"u",sym:["v-oo.png"],rows:[["oo","food","食物"],["ue","blue","藍色"],["ui","fruit","水果"]]};
+function palmHead(f){
+  return '<button type="button" class="palm-head" data-p44sound="'+esc(f.ipa)+'" '+
+    'aria-label="聽 '+(f.letter==="手掌"?"手掌":"手指 "+f.letter)+' /'+esc(f.ipa)+'/ 音" title="點一下聽 /'+esc(f.ipa)+'/ 音">'+
+    '<span class="lt">'+esc(f.letter)+'</span><span class="ipa">/'+esc(f.ipa)+'/ 🔊</span>'+
+    '<span class="sym">'+f.sym.map(function(file){return p44Img(file,"","/"+f.ipa+"/ 的 SoR 符號圖")}).join("")+"</span></button>";
+}
+function palmRows(f){
+  return '<div class="palm-rows">'+f.rows.map(function(r){
+    return '<div class="palm-row">'+
+      '<button type="button" class="palm-spell" data-p44sound="'+esc(f.ipa)+'" '+
+        'aria-label="拼法 '+esc(r[0])+'，聽 /'+esc(f.ipa)+'/ 音" title="點一下聽 /'+esc(f.ipa)+'/ 音">'+esc(r[0])+"</button>"+
+      '<span class="palm-wordline">'+penWrap(r[1])+
+        '<button type="button" class="palm-say" data-speak="'+esc(r[1])+'" aria-label="聽 '+esc(r[1])+'" title="聽 '+esc(r[1])+'">🔊</button></span>'+
+      '<span class="palm-zh">'+esc(r[2])+"</span></div>";
+  }).join("")+"</div>";
+}
+function renderPalm(){
+  $("#palmBody").innerHTML=
+    '<div class="palm-hand">'+PALM_FINGERS.map(function(f){
+      return '<div class="palm-finger '+f.cls+'">'+palmHead(f)+palmRows(f)+"</div>";
+    }).join("")+"</div>"+
+    '<div class="palm-palm">'+palmHead(PALM_PALM)+palmRows(PALM_PALM)+"</div>";
+}
+
 /* ============ 首頁 ============ */
 function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:LESSONS.filter(function(l){return l[0]===id}).length}
 var PRAC_GROUPS=[
   ["發音與拆字",[
     ["cards44","🎴","SoR 44音發音牌卡","點符號聽真人示範單音，翻面練習、聽音選卡。",PHONEMES.length+" 張牌卡"],
+    ["palm","✋","手掌長母音","五根手指記 A E I O U 長母音，手掌記 /u/，點了就發音。","6 個長母音"],
     ["split","✂️","拆字練習","選出正確音節拆法，答完唸給你聽。",SPLIT_WORDS.length+" 字題庫"],
     ["cat:combo","🔡","字母組合家族","看組合想發音，點同家族單字聽音。",COMBOS.length+" 組組合"],
     ["cat:roots","🌱","字根詞塊","一字根帶一串衍生字，點字開點讀筆。",ROOTS.length+" 個字根"]
