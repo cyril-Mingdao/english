@@ -476,15 +476,47 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .sp-round.listening{background:var(--bad);color:#fff;border-color:var(--bad);animation:spPulse 1s infinite}
 @keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.sp-round.listening{animation:none}}
-.sp-level{display:flex;align-items:center;gap:8px;justify-content:center;height:18px;margin:2px auto 0;max-width:320px;visibility:hidden}
-.sp-level.on{visibility:visible}
-.sp-level-label{font-size:12.5px;font-weight:900;color:var(--muted);flex:0 0 auto;min-width:4.4em;text-align:right}
-.sp-level-track{flex:1 1 auto;height:10px;border:2px solid var(--line);border-radius:999px;background:var(--soft);overflow:hidden}
-.sp-level-fill{display:block;height:100%;width:0%;background:var(--good);border-radius:999px;transition:width .08s linear}
-.sp-level.hot .sp-level-fill{background:var(--bad)}
-.sp-level.indet .sp-level-fill{width:35%!important;animation:spLevelSlide 1.1s ease-in-out infinite alternate}
-@keyframes spLevelSlide{from{margin-left:0}to{margin-left:65%}}
-@media(prefers-reduced-motion:reduce){.sp-level.indet .sp-level-fill{animation:none}.sp-level-fill{transition:none}}
+/* 跟讀狀態面板：大字＋四階段＋跳動音量柱，聲音有沒有進去一眼看清。
+   只由辨識器事件驅動（onaudiostart/onsoundstart/onspeechstart/onresult），
+   不開 getUserMedia 錄音串流、不搶麥克風。 */
+.sp-level{width:min(520px,100%);margin:10px auto 2px;border:3px solid var(--line);border-radius:16px;
+  background:var(--soft);color:var(--ink);padding:10px 14px 12px;text-align:center;
+  transition:background .15s,border-color .15s}
+.sp-level.st1{background:var(--bad-bg);border-color:var(--bad)}
+.sp-level.st2{background:var(--yellow);border-color:var(--line);color:#111}
+.sp-level.st3{background:var(--yellow-soft);border-color:var(--line)}
+.sp-level.st4{background:var(--good-bg);border-color:var(--good)}
+/* 辨識失敗收尾：收起階段列與音量柱變矮，把高度讓給錯誤說明與按鈕（一屏） */
+.sp-level.compact{padding:8px 14px}
+.sp-level.compact .sp-steps,.sp-level.compact .sp-eq{display:none}
+.sp-status-main{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;flex-wrap:wrap}
+.sp-status-dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:var(--muted)}
+.sp-level.st1 .sp-status-dot{background:var(--bad);animation:spDotPulse 1s ease-out infinite}
+.sp-level.st2 .sp-status-dot{background:var(--good)}
+.sp-level.st3 .sp-status-dot{background:var(--ink);animation:spDotPulse 1s ease-out infinite}
+.sp-level.st4 .sp-status-dot{background:var(--good)}
+@keyframes spDotPulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}100%{box-shadow:0 0 0 12px rgba(179,38,30,0)}}
+.sp-level-label{font-size:clamp(19px,5vw,23px);font-weight:900;line-height:1.3}
+.sp-status-time{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:15px;font-weight:800;color:var(--muted);min-width:2.6em;text-align:left}
+.sp-level.st2 .sp-status-time{color:#3d3d33}
+.sp-eq{display:inline-flex;align-items:flex-end;gap:3px;height:30px;flex:0 0 auto}
+.sp-eq i{display:block;width:6px;height:5px;border-radius:3px;background:var(--line-soft);transition:height .09s linear}
+.sp-level.st1 .sp-eq i{background:var(--bad)}
+.sp-level.st2 .sp-eq i{background:#111}
+.sp-level.st3 .sp-eq i{background:var(--ink)}
+.sp-level.st4 .sp-eq i{background:var(--good)}
+.sp-steps{display:flex;gap:6px;margin-top:8px}
+.sp-step{flex:1 1 0;min-width:0;white-space:nowrap;font-size:13.5px;font-weight:900;line-height:1.4;
+  padding:5px 2px;border-radius:999px;border:2px solid var(--line-soft);
+  background:var(--surface);color:var(--muted);transition:background .15s,color .15s,border-color .15s}
+.sp-level.st2 .sp-step{background:rgba(255,255,255,.65);border-color:rgba(17,17,17,.35);color:#3d3d33}
+.sp-step.now{background:var(--black);border-color:var(--black);color:var(--yellow)}
+.sp-level.st2 .sp-step.now{background:#111;border-color:#111;color:var(--yellow)}
+.sp-step.done{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.sp-level.st2 .sp-step.done{background:#fff;border-color:var(--good);color:var(--good)}
+@media(prefers-reduced-motion:reduce){
+  .sp-level.st1 .sp-status-dot,.sp-level.st3 .sp-status-dot{animation:none}
+  .sp-eq i{transition:none}}
 .sp-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .sp-btn{flex:1 1 150px;max-width:320px;border-radius:16px;padding:14px 18px;font-size:17px;font-weight:900;min-height:58px;
   border:3px solid var(--line);background:var(--surface);color:var(--ink);line-height:1.4}
@@ -659,7 +691,13 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   body.learn-focus .sp-opts.sym .opt{min-height:86px;padding:8px}
   body.learn-focus .p44-opts .opt img{width:min(66px,100%)}
   body.learn-focus .p44-opts .opt img.tall{height:78px;width:auto}
+  body.learn-focus .sp-level{margin-top:8px;padding:8px 10px 10px}
+  body.learn-focus .sp-status-main{min-height:32px;gap:8px}
+  body.learn-focus .sp-level-label{font-size:19px}
+  body.learn-focus .sp-eq{height:24px}
+  body.learn-focus .sp-step{font-size:12.5px;padding:4px 1px}
   /* 作答後：收起操作區與提示，回饋＋繼續鈕錨定卡片底部，題目留在上方對照 */
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-level,
   body.learn-focus .sp-card:has(.sp-feedback.show) .sp-controls,
   body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-actions,
   body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-sub,
@@ -827,6 +865,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   #view-learn .sp-opts.sym .opt img{width:clamp(58px,11dvh,92px)}
   #view-learn .sp-opts.sym .opt img.tall{width:auto;height:clamp(72px,13.5dvh,112px)}
   /* 作答後收起操作區，解說與「繼續」直接接在題目下方，不必捲動 */
+  body.learn-focus .sp-card:has(.sp-feedback.show) .sp-level,
   body.learn-focus .sp-card:has(.sp-feedback.show) .sp-controls,
   body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-actions,
   body.learn-focus .sp-card:has(.sp-feedback.show)>.sp-sub,
@@ -6614,7 +6653,7 @@ function renderLearnHome(){
     (wrongPendingCount()?'<button type="button" class="sp-btn" data-go="wrong">📕 只練錯題（待複習 '+wrongPendingCount()+'）</button>':"")+'</div>'+
     (micBlocked
       ?'<p class="sp-sub" style="margin-top:14px">'+MIC_BLOCKED_MSG+"</p>"
-      :'<p class="sp-sub" style="margin-top:14px">跟讀題按麥克風說英文，逐字辨識核對：唸對的字綠、唸錯或漏唸的字紅，錯字點了可聽正確發音再唸一次；辨識專用收音、不先開錄音串流搶麥克風，沒辨識到會自動再聽、不結算（辨識由瀏覽器提供）。沒有麥克風權限時無法辨識，跟讀題標未辨識、不計對。</p>')+
+      :'<p class="sp-sub" style="margin-top:14px">跟讀題按麥克風說英文，逐字辨識核對：唸對的字綠、唸錯或漏唸的字紅，錯字點了可聽正確發音再唸一次；收音時有大狀態面板（收音中→有聲音輸入→辨識中→已辨識），面板變黃就是聲音有進去；辨識專用收音、不先開錄音串流搶麥克風，沒辨識到會自動再聽、不結算（辨識由瀏覽器提供）。沒有麥克風權限時無法辨識，跟讀題標未辨識、不計對。</p>')+
     '</div></div>';
   $("#learnStart").addEventListener("click",function(){startLearn("daily")});
 }
@@ -6747,9 +6786,10 @@ function startRecMonitor(tick){
    1) 不先開 getUserMedia 串流、不錄自己聲音，直接啟動
       SpeechRecognition（en-US、continuous、interimResults），
       麥克風權限由辨識器自己請求。
-   2) 狀態條改用辨識狀態（onaudiostart／onsoundstart／
-      onspeechstart／onresult），不再用串流音量：顯示
-      收音中→有聲音→辨識中→辨識到，使用者看得到有沒有收到。
+   2) 大狀態面板只用辨識事件（onaudiostart／onsoundstart／
+      onspeechstart／onresult）驅動，不用串流音量：大字＋四階段
+      指示燈＋跳動音量柱＋收音計時，依序顯示收音中→有聲音
+      輸入（面板變黃）→辨識中→已辨識，使用者確定聲音有進去。
    3) no-speech／aborted／自然結束：一律自動重啟續聽、不結算、
       不顯示失敗、不計對也不標未辨識；已辨識文字保留累積。
       只有使用者再點麥克風（我唸完了）、跳過／顯示答案／離開，
@@ -6777,6 +6817,21 @@ function recogFailHtml(code,micErr,suffix){
     '<br><span style="font-size:12px;opacity:.75">錯誤碼：'+esc(code||"no-speech")+"</span>"+
     '<br><button type="button" class="sp-btn" data-mic-retry="1" style="margin-top:10px">🎤 再唸一次</button>';
 }
+/* 狀態面板標記（學習模式＋錯題本共用）：待機時就先顯示，
+   使用者按麥克風前就知道要看哪裡；麥克風不可用時不顯示。 */
+function micStatusHtml(id,usable){
+  if(!usable)return "";
+  return '<div class="sp-level st0" id="'+id+'">'+
+    '<div class="sp-status-main"><span class="sp-status-dot" aria-hidden="true"></span>'+
+    '<span class="sp-level-label" aria-live="polite">⚪ 待機，按麥克風開始唸</span>'+
+    '<span class="sp-status-time" aria-hidden="true"></span>'+
+    '<span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>'+
+    '<div class="sp-steps" aria-hidden="true">'+
+    '<span class="sp-step" data-step="1">🎤 收音中</span>'+
+    '<span class="sp-step" data-step="2">🔊 有聲音</span>'+
+    '<span class="sp-step" data-step="3">⏳ 辨識中</span>'+
+    '<span class="sp-step" data-step="4">✅ 已辨識</span></div></div>';
+}
 var activeRecogSession=null;
 function stopRecog(){
   if(activeRecogSession)activeRecogSession.abort();
@@ -6787,8 +6842,10 @@ function startRecogSession(opts){
   stopRecog();
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var mic=opts.mic,hintEl=opts.hintEl,levelEl=opts.levelEl||null;
-  var levelFill=levelEl?levelEl.querySelector(".sp-level-fill"):null;
   var levelLabel=levelEl?levelEl.querySelector(".sp-level-label"):null;
+  var levelTime=levelEl?levelEl.querySelector(".sp-status-time"):null;
+  var eqBars=levelEl?levelEl.querySelectorAll(".sp-eq i"):[];
+  var stepEls=levelEl?levelEl.querySelectorAll(".sp-step"):[];
   var done=false,stopping=false,recogInst=null,segEnded=true;
   var baseText="",segFinal="",segInterim="",transcript="";
   var startedTs=Date.now(),segStartedTs=startedTs;
@@ -6796,7 +6853,10 @@ function startRecogSession(opts){
   var audioStarted=false,lastError=null,fatalError=null;
   var networkRetries=0,audioCaptureRetries=0,startRetries=0,noSpeechRetries=0;
   var graceTimer=null,restartTimer=null;
-  var levelState="等待",levelValue=0.15;
+  var levelValue=0.15;
+  /* 狀態階段：0 待機、1 收音中、2 有聲音輸入、3 辨識中、4 已辨識。
+     maxStage 記到達過的最高階段，四個指示燈打勾不倒退。 */
+  var stage=0,maxStage=0,statusText="⚪ 待機，按麥克風開始唸";
   var session={};
   activeRecogSession=session;
   session.isActive=function(){return !done};
@@ -6809,27 +6869,45 @@ function startRecogSession(opts){
     return parts.join(" ");
   }
   function currentText(){return joinText(baseText,segFinal,segInterim)}
-  /* 狀態條：由辨識事件驅動，不量串流音量 */
+  /* 狀態面板：只由辨識事件驅動，不開錄音串流、不搶麥克風。
+     音量柱高度跟著階段與事件強度跳動，計時每秒走，讓使用者
+     確定「正在收音、聲音有進去」。 */
   function paintLevel(){
     if(!levelEl)return;
-    levelEl.classList.add("on");
-    levelEl.classList.remove("indet");
-    levelEl.classList.toggle("hot",levelValue>0.92);
-    if(levelFill)levelFill.style.width=Math.round(Math.max(0.06,Math.min(1,levelValue))*100)+"%";
-    if(levelLabel)levelLabel.textContent=levelState;
-    if(mic&&!done)mic.style.boxShadow="0 0 0 "+Math.round(3+levelValue*14)+"px rgba(179,38,30,.30)";
+    levelEl.className="sp-level st"+stage+(stage===0&&maxStage>0?" compact":"");
+    if(levelLabel&&levelLabel.textContent!==statusText)levelLabel.textContent=statusText;
+    for(var i=0;i<stepEls.length;i++){
+      var n=i+1;
+      stepEls[i].classList.toggle("done",n<maxStage||(stage===4&&n===4));
+      stepEls[i].classList.toggle("now",n===stage&&stage<4);
+    }
+    var now=Date.now();
+    for(var j=0;j<eqBars.length;j++){
+      var h=stage===0?5:Math.max(4,Math.min(30,
+        4+levelValue*26*(0.55+0.45*Math.sin(now/110+j*1.3))));
+      eqBars[j].style.height=Math.round(h)+"px";
+    }
+    if(levelTime){
+      if(stage>=1&&stage<=3&&!done){
+        var sec=Math.floor((now-startedTs)/1000);
+        levelTime.textContent=Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+      }else levelTime.textContent="";
+    }
+    if(mic&&!done)mic.style.boxShadow="0 0 0 "+Math.round(3+levelValue*14)+"px "+
+      (stage>=2?"rgba(19,115,51,.35)":"rgba(179,38,30,.30)");
   }
-  function bumpLevel(state,v){
-    levelState=state;
+  /* 切換階段；非強制時不倒退（已辨識到文字就不退回收音中，
+     只讓音量柱跳動表示聲音還在進來）。 */
+  function setStage(n,text,v,force){
     if(v>levelValue)levelValue=v;
+    if(force||n>=stage||stage===0){
+      stage=n;statusText=text;
+      if(n>maxStage)maxStage=n;
+    }
     paintLevel();
   }
-  function levelOff(){
-    if(levelEl){levelEl.classList.remove("on","indet","hot");if(levelFill)levelFill.style.width="0%"}
-    if(mic)mic.style.boxShadow="";
-  }
   function listeningHint(){
-    return "🔴 正在聽…狀態條顯示「有聲音／辨識中」就是有收到音。唸完整句停頓一下（或再點麥克風），自動逐字比對：唸對綠、唸錯紅。沒辨識到會自動再聽，不結算這題。";
+    return "面板變黃顯示「🔊 有聲音輸入」就是有收到音。唸完停頓（或再點麥克風）自動逐字比對；沒辨識到會自動再聽、不結算。";
   }
   function cleanup(){
     if(graceTimer){clearTimeout(graceTimer);graceTimer=null}
@@ -6837,13 +6915,17 @@ function startRecogSession(opts){
     stopRecMonitor();
     recogOn=false;
     if(mic){mic.classList.remove("listening");mic.disabled=false;mic.style.boxShadow=""}
-    levelOff();
+    /* 面板不消失：留下最後狀態（已辨識完成／未辨識到／待機） */
+    paintLevel();
     if(activeRecogSession===session)activeRecogSession=null;
   }
   function finalize(){
     if(done)return;done=true;
     transcript=currentText();
     var code=fatalError||lastError||"no-speech";
+    if(transcript&&wordUnits(transcript,true).length)
+      setStage(4,"✅ 已辨識完成",1,true);
+    else setStage(0,"⚪ 未辨識到，按麥克風再試",0,true);
     cleanup();
     if(opts.isCurrent&&!opts.isCurrent())return;
     if(transcript&&wordUnits(transcript,true).length)opts.onDone(transcript);
@@ -6852,6 +6934,7 @@ function startRecogSession(opts){
   session.abort=function(){
     if(done)return;done=true;
     if(recogInst){try{recogInst.abort()}catch(e){}}
+    setStage(0,"⚪ 待機，按麥克風開始唸",0,true);
     cleanup();
   };
   session.stopAndJudge=function(){
@@ -6859,7 +6942,7 @@ function startRecogSession(opts){
     stopping=true;
     if(mic)mic.disabled=true;
     hintEl.textContent="⏳ 唸完了，逐字辨識比對中…";
-    bumpLevel("辨識中",0.7);
+    setStage(3,"⏳ 辨識中…",0.7,true);
     if(recogInst&&recogOn){try{recogInst.stop()}catch(e){}}
     /* 等 final 結果送回；逾時就用已累積的 interim 結算，不截斷 */
     graceTimer=setTimeout(finalize,2000);
@@ -6885,24 +6968,28 @@ function startRecogSession(opts){
     r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
     r.onstart=function(){
       if(done||stopping)return;
-      bumpLevel("收音中",0.35);
+      if(!transcript)
+        setStage(1,heardVoice?"🔴 收音中，再唸一次整句":"🔴 收音中，請唸整句",0.35,true);
       if(!transcript)hintEl.textContent=listeningHint();
     };
     r.onaudiostart=function(){
       audioStarted=true;audioCaptureRetries=0;
-      bumpLevel("收音中",0.45);
+      setStage(1,"🔴 收音中，請唸整句",0.45);
     };
+    /* 有聲音輸入：面板立刻變黃大字顯示，這是「聲音有進去」的證據 */
     r.onsoundstart=function(){
       lastVoiceTs=Date.now();
-      bumpLevel("有聲音",0.68);
+      setStage(2,"🔊 有聲音輸入！",0.8);
     };
-    r.onsoundend=function(){if(!transcript)bumpLevel("收音中",0.4)};
+    r.onsoundend=function(){
+      if(!transcript)setStage(1,"🔴 收音中，請唸整句",0.4,true);
+    };
     r.onspeechstart=function(){
       heardVoice=true;lastVoiceTs=Date.now();
-      bumpLevel("辨識中",0.88);
+      setStage(3,"⏳ 辨識中…",0.92);
     };
     /* 句中停頓只記錄，不停止：continuous 續聽整句 */
-    r.onspeechend=function(){bumpLevel("辨識中",0.62)};
+    r.onspeechend=function(){setStage(3,"⏳ 辨識中…",0.62)};
     r.onresult=function(ev){
       if(done)return;
       var fin="",inter="";
@@ -6914,7 +7001,7 @@ function startRecogSession(opts){
       transcript=currentText();
       lastResultTs=Date.now();lastVoiceTs=Date.now();heardVoice=true;audioStarted=true;
       networkRetries=0;noSpeechRetries=0;
-      bumpLevel("辨識到",1);
+      setStage(4,"✅ 已辨識到聲音",1,true);
       if(opts.onLive)opts.onLive(transcript);
     };
     r.onerror=function(ev){
@@ -6924,7 +7011,7 @@ function startRecogSession(opts){
          lastError==="language-not-supported")fatalError=lastError;
       if(lastError==="no-speech"||lastError==="aborted"){
         /* 沒辨識到不結算：提示後等 onend 自動重啟續聽 */
-        bumpLevel("再聽一次",0.3);
+        if(!transcript)setStage(1,"🔴 收音中，再唸一次",0.3,true);
         hintEl.textContent="🎤 剛才沒辨識到英文，自動再聽一次（不結算這題）。靠近麥克風，唸整句…";
       }
       /* onerror 後 onend 通常接著來，由 handleEnd 決定重啟或收尾；
@@ -6937,7 +7024,7 @@ function startRecogSession(opts){
     recogOn=true;
     if(mic)mic.classList.add("listening");
     hintEl.textContent=listeningHint();
-    bumpLevel("收音中",0.35);
+    if(!transcript)setStage(1,"🔴 收音中，請唸整句",0.35,true);
     try{r.start();startRetries=0}
     catch(e){
       recogOn=false;segEnded=true;
@@ -6976,9 +7063,12 @@ function startRecogSession(opts){
   function tick(){
     if(done||stopping)return;
     var now=Date.now();
-    /* 狀態條衰減回等待脈動，讓「有聲音／辨識中」的跳動看得出來 */
+    /* 音量柱衰減回等待脈動，讓「有聲音輸入」的跳動看得出來 */
     var floor=audioStarted?0.28+0.07*Math.sin(now/280):0.16+0.05*Math.sin(now/280);
     levelValue=Math.max(floor,levelValue*0.84);
+    /* 有聲音卻遲遲沒下文（部分瀏覽器不送 onsoundend）：退回收音中 */
+    if(stage===2&&!transcript&&lastVoiceTs&&now-lastVoiceTs>2000)
+      setStage(1,"🔴 收音中，請唸整句",0.4,true);
     paintLevel();
     if(transcript){
       var quietText=lastResultTs&&now-lastResultTs>3000;
@@ -6995,7 +7085,7 @@ function startRecogSession(opts){
       hintEl.textContent=heardVoice?
         "🎤 有聽到聲音但還沒辨識出英文，正在自動續聽（不結算這題）。請靠近麥克風，再唸一次整句…":
         "🎤 還沒辨識到英文，正在自動續聽（不結算這題）。靠近麥克風唸整句，或點麥克風結束、跳過這題。";
-      bumpLevel("收音中",0.4);
+      setStage(1,"🔴 收音中，請唸整句",0.4);
     }
   }
   /* 辨識專用收音：不開 getUserMedia 串流，直接啟動辨識器 */
@@ -7012,7 +7102,7 @@ function startRecogSession(opts){
     return session;
   }
   hintEl.textContent=listeningHint();
-  bumpLevel("收音中",0.35);
+  setStage(1,"🔴 收音中，請唸整句",0.35,true);
   startRecMonitor(tick);
   startSR();
   return session;
@@ -7326,12 +7416,12 @@ function renderSpeakQ(q){
   learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，逐字核對：唸對綠、唸錯或漏唸紅（灰色挖空，點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
+    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spPlayPause" aria-label="暫停範例">⏸</button>'+
     '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，無法辨識發音":micUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
-    '<div class="sp-level" id="spLevel" aria-hidden="true"><span class="sp-level-label">狀態</span><span class="sp-level-track"><i class="sp-level-fill"></i></span></div>'+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始唸，看狀態條顯示「有聲音／辨識中」就是有收到音；唸完停頓或再點一次，自動逐字比對；沒辨識到會自動再聽、不結算":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
+    micStatusHtml("spLevel",micUsable)+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始唸；面板變黃「🔊 有聲音輸入」就是有收到音，唸完停頓自動比對":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
     '<button type="button" class="sp-btn" id="spSkip"'+(micUsable?" hidden":"")+'>跳過（未辨識，不計對）</button></div>'+
@@ -8082,8 +8172,8 @@ function renderWrongQ(){
       '<div class="sp-controls">'+
       '<button type="button" class="sp-round" data-speak="'+esc(e.say||e.q)+'" aria-label="聽範例">🔊</button>'+
       '<button type="button" class="sp-round main" id="wMic" aria-label="'+(wBlocked?"麥克風未被外層框架放行，無法辨識發音":wUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(wUsable?"":" disabled")+'>🎤</button></div>'+
-      '<div class="sp-level" id="wLevel" aria-hidden="true"><span class="sp-level-label">狀態</span><span class="sp-level-track"><i class="sp-level-fill"></i></span></div>'+
-      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風開始唸，看狀態條顯示「有聲音／辨識中」就是有收到音；唸完停頓或再點一次，自動逐字比對；沒辨識到會自動再聽、不結算；正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
+      micStatusHtml("wLevel",wUsable)+
+      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風開始唸；面板變黃「🔊 有聲音輸入」就是有收到音，唸完停頓自動比對；正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
       '<p class="wrong-transcript" id="wTranscript" aria-live="polite"></p>'+
       '<div class="sp-actions"><button type="button" class="sp-btn" id="wSkip"'+(wUsable?" hidden":"")+'>跳過（未辨識，不標已掌握）</button></div>';
   }else{
