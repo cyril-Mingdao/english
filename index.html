@@ -1903,6 +1903,18 @@ body.wrong-focus #wrongStage{flex:1 1 auto;min-height:0;margin-top:10px;
   #wrongStage:has(.feedback.show) .p44-opts{grid-auto-rows:minmax(56px,1fr);
     min-height:calc(2*56px + 8px)}
 }
+/* ===== 孤行防治（2026-12-23）：段落最後只剩 1–3 字不成行 =====
+   全站 pretty 打底（繼承到每個區塊）；短標題／按鈕／置中短句用 balance
+   讓各行長度接近；段尾詞組由下方程式包成 .nw 不可斷，保證末行至少 4 字。
+   line-break:strict 讓標點不落行首。字不溢出框仍為最高原則：
+   .nw 詞組寬度經程式量測放得進框才包。 */
+body{text-wrap:pretty;line-break:strict}
+h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
+.wrong-transcript,.group-label,.cat b,.prac b,.cat .d,.prac .d,.cta-title,
+.bigword,.sp-sent,.wrong-q,.lesson h3,.lookup h2,.hero h1,.sp-level-label,
+.sp-status-main,.quiz-q,.sp-mastery,.sp-stat .t,.sp-vocab .t,
+.sp-vocab .t span{text-wrap:balance}
+.nw{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -8333,6 +8345,229 @@ go("home");
   window.addEventListener("orientationchange",schedule);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
   schedule();
+})();
+
+/* 孤行防治（2026-12-23）：段落最後只剩 1–3 字不成行（如「對。」）。
+   CSS text-wrap:pretty/balance 打底之外，再把每段尾端約 5 字包成
+   span.nw（white-space:nowrap）不可斷詞組，末行至少 4 字；
+   只包節點、不改文字內容，點讀筆／答案比對／朗讀文字都不受影響。
+   詞組估算寬度放不進框就不包（字不溢出框為最高原則），交給 pretty。
+   動態產生的解說／提示用 MutationObserver 即時處理；
+   隱藏中的區塊等顯示（class 變化）時再處理，寬度才量得準。 */
+(function(){
+  var SEL="p,li,h1,h2,h3,h4,dd,dt,figcaption,blockquote,.lede,.sub,.sp-sub,"+
+    ".sp-zh,.sp-accuracy,.prompt,.notebox,.hint,.meta>span,.fb-explain,.fb-hint,"+
+    ".wrong-explain,.wrong-ans>span,.wrong-note,.wrong-transcript,.wrong-meta,"+
+    ".dict-note,.dict-variants,.dict-audio-status,.dict-verdict,.pos-def,"+
+    ".pos-def-zh,.pen-note,.sor-note,.combo-note,.combo-state,.p44-note,"+
+    ".p44-hint,.p44-ex-zh,.p44-noform,.ft-note,.ft-title,.palm-note,.palm-zh,"+
+    ".cat .d,.prac .d,.cat b,.prac b,.group-label,.lesson h3,.feedback,"+
+    ".sp-feedback,.cta-title,.tnote,.note,.info,.ex .zh,.quiz-count-label,"+
+    ".quiz-q,.pen-title,.sp-mastery,.sp-level-label,.sp-status-main,"+
+    ".sp-stat .t,.sp-vocab .t,.sp-vocab .t span";
+  var TARGET=5,MIN_TOTAL=9,MAX_CHUNK=10;
+  function chars(s){return Array.from(String(s==null?"":s));}
+  function glyphs(s){
+    return chars(s).filter(function(c){return !/\s/.test(c);}).length;
+  }
+  function isWordChar(c){return /[A-Za-z0-9À-ɏ]/.test(c||"");}
+  function estWidth(text,fs){
+    var w=0;
+    chars(text).forEach(function(c){
+      if(/\s/.test(c))w+=0.35;
+      else if(/[　-〿㐀-䶿一-鿿ꀀ-꒏가-힯豈-﫿︰-﹏＀-｠]/.test(c))w+=1.05;
+      else if(c.codePointAt(0)>0xFFFF||/[☀-➿⬀-⯿]/.test(c))w+=1.2;
+      else w+=0.62;
+    });
+    return w*fs;
+  }
+  function contentWidth(el){
+    var n=el;
+    while(n&&n!==document.body){
+      if(n.clientWidth>0){
+        var cs=getComputedStyle(n);
+        return n.clientWidth-(parseFloat(cs.paddingLeft)||0)-
+          (parseFloat(cs.paddingRight)||0);
+      }
+      n=n.parentElement;
+    }
+    return 0;
+  }
+  function fontSizeOf(node,fallback){
+    var el=node.nodeType===1?node:node.parentElement;
+    if(!el)return fallback;
+    return parseFloat(getComputedStyle(el).fontSize)||fallback;
+  }
+  function fits(el,text,chunkNodes){
+    var cw=contentWidth(el);
+    if(cw<=0)return false; /* 窄卡（統計小欄／小螢幕練習卡）也包：只比詞組寬度，不設框寬下限 */
+    var fs=parseFloat(getComputedStyle(el).fontSize)||16;
+    chunkNodes.forEach(function(n){fs=Math.max(fs,fontSizeOf(n,fs));});
+    return estWidth(text,fs)<=cw-2;
+  }
+  /* 在文字節點內找切點：尾端留 needGlyphs 字，並往前黏到詞界——
+     不切開英文單字、不讓閉合標點開頭、不讓開括號落單在行尾。 */
+  function splitIndex(text,needGlyphs){
+    var cs=chars(text),count=0,i=cs.length;
+    while(i>0&&count<needGlyphs){
+      i--;
+      if(!/\s/.test(cs[i]))count++;
+    }
+    var guard=0;
+    while(i>0&&guard++<14){
+      var first=cs[i],prev=cs[i-1];
+      if(/[，。、；：？！）」』】》〉”’%‰]/.test(first)||
+         /[̀-ͯ]/.test(first)){i--;continue;}
+      if(/[（「『【《〈“‘]/.test(prev)){i--;continue;}
+      if(isWordChar(prev)&&isWordChar(first)){i--;continue;}
+      break;
+    }
+    while(i<cs.length&&/\s/.test(cs[i]))i++;
+    return cs.slice(0,i).join("").length;
+  }
+  function wrapNodes(el,chunkNodes){
+    if(!chunkNodes.length)return;
+    var span=document.createElement("span");
+    span.className="nw";
+    el.insertBefore(span,chunkNodes[0]);
+    chunkNodes.forEach(function(n){span.appendChild(n);});
+  }
+  function processSegment(el,nodes){
+    while(nodes.length&&nodes[0].nodeType===3&&!/\S/.test(nodes[0].nodeValue))
+      nodes.shift();
+    while(nodes.length&&nodes[nodes.length-1].nodeType===3&&
+          !/\S/.test(nodes[nodes.length-1].nodeValue))nodes.pop();
+    if(!nodes.length)return;
+    var last=nodes[nodes.length-1];
+    if(last.nodeType===1&&last.classList&&last.classList.contains("nw"))return;
+    var total=0,i;
+    for(i=0;i<nodes.length;i++)total+=glyphs(nodes[i].textContent);
+    if(total<MIN_TOTAL)return;
+    for(i=0;i<nodes.length;i++){
+      var n=nodes[i];
+      if(n.nodeType===1&&(/^(IMG|SVG|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(n.tagName)||
+         (n.querySelector&&n.querySelector("img,svg,button,input,select,textarea"))))
+        return;
+    }
+    var acc=0,start=nodes.length;
+    while(start>0&&acc<4){start--;acc+=glyphs(nodes[start].textContent);}
+    if(acc<4)return;
+    var first=nodes[start],following=nodes.slice(start+1);
+    var followGlyphs=acc-glyphs(first.textContent);
+    if(first.nodeType===1&&glyphs(first.textContent)>MAX_CHUNK-1){
+      /* 尾端是長的內嵌元素（如整段解說 span）：處理它內部，
+         後面若已有 4 字以上再包起來，末行就不會只剩 1–3 字。 */
+      processElement(first,true);
+      if(followGlyphs>=4&&followGlyphs<=MAX_CHUNK&&
+         fits(el,following.map(function(x){return x.textContent;}).join(""),following))
+        wrapNodes(el,following);
+      return;
+    }
+    var chunkNodes;
+    if(first.nodeType===3){
+      var idx=splitIndex(first.nodeValue,Math.max(1,TARGET-followGlyphs));
+      if(idx<=0)chunkNodes=nodes.slice(start);
+      else if(idx>=first.nodeValue.length){
+        chunkNodes=following;
+        if(glyphs(chunkNodes.map(function(x){return x.textContent;}).join(""))<4)return;
+      }else{
+        var tailText=first.nodeValue.slice(idx);
+        var chunkText=tailText+following.map(function(x){
+          return x.textContent;}).join("");
+        if(glyphs(chunkText)>MAX_CHUNK)return;
+        if(!fits(el,chunkText,nodes.slice(start)))return;
+        chunkNodes=[first.splitText(idx)].concat(following);
+        wrapNodes(el,chunkNodes);
+        return;
+      }
+    }else chunkNodes=nodes.slice(start);
+    var text=chunkNodes.map(function(x){return x.textContent;}).join("");
+    if(glyphs(text)<4||glyphs(text)>MAX_CHUNK)return;
+    if(!fits(el,text,chunkNodes))return;
+    wrapNodes(el,chunkNodes);
+  }
+  function isBlockChild(n){
+    var d=getComputedStyle(n).display;
+    return /^(block|list-item|flex|grid|table|inline-flex|inline-grid)$/.test(d);
+  }
+  function processElement(el,force){
+    if(!el||el.nodeType!==1)return;
+    if(el.closest("nav,script,style,textarea,select,[contenteditable]"))return;
+    if(el.matches(".nw,.pen-word,.sp-blank,.chip,.tag,.visit-badge,.ft-copy,"+
+                  ".opt,.btn,.sp-btn"))return;
+    if(!el.getClientRects().length)return; /* 隱藏中：等顯示時再量寬處理 */
+    var cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden")return;
+    if(!force&&/flex|grid|table/.test(cs.display))return;
+    if(cs.whiteSpace==="nowrap"||cs.whiteSpace==="pre")return;
+    if(el.querySelector&&el.querySelector(".pen-word"))return;
+    var seg=[],segs=[];
+    Array.prototype.forEach.call(el.childNodes,function(n){
+      if(n.nodeType===1&&(n.tagName==="BR"||isBlockChild(n))){
+        segs.push(seg);seg=[];
+      }else seg.push(n);
+    });
+    segs.push(seg);
+    segs.forEach(function(s){processSegment(el,s.slice());});
+  }
+  function scan(root){
+    if(!root)return;
+    if(root.nodeType===3)root=root.parentElement;
+    if(!root||root.nodeType!==1)return;
+    var list=[];
+    if(root.matches&&root.matches(SEL))list.push(root);
+    else if(root.closest){
+      var anc=root.closest(SEL);
+      if(anc)list.push(anc);
+    }
+    if(root.querySelectorAll)
+      Array.prototype.forEach.call(root.querySelectorAll(SEL),function(e){
+        list.push(e);
+      });
+    list.forEach(function(e){processElement(e,false);});
+  }
+  var pending=[],raf=0;
+  function schedule(root){
+    if(root)pending.push(root);
+    if(raf)return;
+    raf=requestAnimationFrame(function(){
+      raf=0;
+      var rs=pending;pending=[];
+      rs.forEach(scan);
+    });
+  }
+  if(window.MutationObserver){
+    new MutationObserver(function(records){
+      records.forEach(function(r){
+        if(r.type==="attributes"){schedule(r.target);return;}
+        if(r.type==="characterData"){schedule(r.target.parentElement);return;}
+        if(r.addedNodes.length)
+          Array.prototype.forEach.call(r.addedNodes,function(n){schedule(n);});
+        else schedule(r.target);
+      });
+    }).observe(document.body,{childList:true,subtree:true,characterData:true,
+      attributes:true,attributeFilter:["class","hidden","open"]});
+  }
+  scan(document.body);
+  if(document.fonts&&document.fonts.ready)
+    document.fonts.ready.then(function(){scan(document.body);});
+  /* 視窗變窄（旋轉／縮小）時先解除已包詞組，再依新寬度重新判斷，
+     詞組放不進框就不包，字永遠不溢出框。 */
+  var resizeTimer=0,lastW=window.innerWidth;
+  window.addEventListener("resize",function(){
+    if(Math.abs(window.innerWidth-lastW)<40)return;
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){
+      lastW=window.innerWidth;
+      Array.prototype.forEach.call(document.querySelectorAll(".nw"),function(s){
+        var p=s.parentNode;
+        if(!p)return;
+        while(s.firstChild)p.insertBefore(s.firstChild,s);
+        p.removeChild(s);
+      });
+      scan(document.body);
+    },180);
+  });
 })();
 
 /* 頁尾左下角觸擊人次：外部計數服務全站累計（Abacus，免註冊；
