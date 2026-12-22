@@ -544,6 +544,19 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .sp-xp{font-family:"Archivo",sans-serif;font-size:clamp(34px,9vw,48px);font-weight:900;color:var(--good);line-height:1.2}
 .sp-mastery{height:20px;border-radius:999px;background:var(--line-soft);overflow:hidden;max-width:520px;margin:12px auto}
 .sp-mastery i{display:block;height:100%;background:var(--yellow);border-right:3px solid var(--line)}
+/* 學習模式首頁：已練習幾分之幾（不重複佇列已出題數／題庫總數） */
+.sp-progress{width:min(760px,100%);margin:10px auto 4px;min-width:0}
+.sp-progress-label{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:4px 10px;font-weight:900;color:var(--ink);line-height:1.4;
+  font-size:clamp(16px,min(4.6vw,3.2dvh),24px)}
+.sp-progress-label>span{white-space:nowrap}
+.sp-progress-pct{background:var(--black);color:var(--yellow);border-radius:999px;
+  padding:1px 12px;font-size:.8em;line-height:1.55}
+.sp-progress-bar{height:clamp(16px,2.6dvh,22px);border:2.5px solid var(--line);
+  border-radius:999px;overflow:hidden;background:var(--soft);margin-top:8px}
+.sp-progress-bar i{display:block;height:100%;background:var(--yellow);min-width:0;
+  transition:width .45s}
+@media(prefers-reduced-motion:reduce){.sp-progress-bar i{transition:none}}
 .sp-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;margin:6px 0 4px}
 .sp-stat{background:var(--surface);border:2.5px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
 .sp-stat .n{font-family:"Archivo","Noto Sans TC",sans-serif;font-size:34px;font-weight:900;line-height:1.2}
@@ -6550,6 +6563,39 @@ function learnPoolCounts(){
     counts.p44+counts.quiz;
   return counts;
 }
+/* 已練習幾分之幾：六個題型不重複佇列的「已出」題數加總／題庫總數。
+   只數目前題庫還存在的題、同一題不重複數；某題型全部出完重新
+   洗牌後，該題型的已出數歸零重計（進度回到這一輪的進度）。
+   選擇題在測驗出過也會同步標記進 learn-quiz，一併計入。 */
+function learnProgressHtml(){
+  var p=learnPools(),total=learnPoolCounts().total,st=queueState(),done=0;
+  var quizKeys=[];for(var i=0;i<p.quiz;i++)quizKeys.push(i);
+  [["learn-speak",p.speak],
+   ["learn-combo",p.combo.map(function(d){return d.key})],
+   ["learn-root",p.root.map(function(d){return d.key})],
+   ["learn-split",p.split.map(function(d){return d.key})],
+   ["learn-p44",p.p44.map(function(d){return d.key})],
+   ["learn-quiz",quizKeys]].forEach(function(pair){
+    var valid=Object.create(null),seen=Object.create(null);
+    pair[1].forEach(function(k){valid[k]=1});
+    var d=st[pair[0]]&&st[pair[0]].d;
+    if(Array.isArray(d))d.forEach(function(k){
+      if(valid[k]&&!seen[k]){seen[k]=1;done++}
+    });
+  });
+  if(done>total)done=total;
+  var pct=total?done/total*100:0;
+  var pctText=pct<1?pct.toFixed(2):pct.toFixed(1);
+  var barW=done?Math.max(pct,0.8):0;
+  var label="已練習 "+done.toLocaleString("zh-TW")+" / "+
+    total.toLocaleString("zh-TW")+" 題";
+  return '<div class="sp-progress" role="img" aria-label="'+label+
+    "，"+pctText+'%">'+
+    '<div class="sp-progress-label"><span>'+label+'</span>'+
+    '<span class="sp-progress-pct">'+pctText+'%</span></div>'+
+    '<div class="sp-progress-bar" aria-hidden="true"><i style="width:'+
+    barW.toFixed(2)+'%"></i></div></div>';
+}
 function buildDaily(){
   /* 每輪 10 題混合：跟讀 ×3（含單詞家族 ×1）· 字母組合 ×1 ·
      字根 ×1 · 拆字 ×2 · 44 音 ×1 · 選擇題 ×2，交錯排列。
@@ -6685,13 +6731,13 @@ function renderLearnHome(){
   document.body.classList.remove("learn-focus");
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0};
   var savedN=Object.keys(savedMap()).length;
-  var pc=learnPoolCounts();
   var hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var micBlocked=micPolicyAllowed()===false;
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-card sp-done">'+
     '<div class="sp-bolt"><svg width="72" height="88" viewBox="0 0 72 88" aria-hidden="true"><polygon points="42,2 12,50 32,50 24,86 62,34 40,34" fill="#ffd60a" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>'+
     '<h3 style="font-size:26px;margin:8px 0 4px">今日課程 · 10 題</h3>'+
-    '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×1 · 選擇題 ×2<br>題庫共 '+pc.total.toLocaleString("zh-TW")+' 題（跟讀 '+pc.speak+' · 組合 '+pc.combo+' · 字根 '+pc.root+' · 拆字 '+pc.split+' · 44音 '+pc.p44+' · 選擇 '+pc.quiz.toLocaleString("zh-TW")+'），各題型出完才重複<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
+    learnProgressHtml()+
+    '<p class="sp-sub">🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
     '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnStart">⚡ 開始學習</button>'+
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button>'+
     (wrongPendingCount()?'<button type="button" class="sp-btn" data-go="wrong">📕 只練錯題（待複習 '+wrongPendingCount()+'）</button>':"")+'</div>'+
