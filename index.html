@@ -2753,6 +2753,8 @@ function buildQuizDeck(n){
     }
     drawPhase(true);
     if(picked.length<want)drawPhase(false);
+    /* 同步標記到學習模式選擇題佇列，兩邊不重複出同一題 */
+    picked.forEach(function(d){queueMarkDone("learn-quiz",d._i)});
     /* 依來源輪流交錯排列，不整段同一來源 */
     var deck=[],pos={};
     order.forEach(function(src){pos[src]=0});
@@ -3763,6 +3765,18 @@ function queueDraw(name,keys,count,filterFn,acceptFn,avoidKeys){
   st[name]=pool;
   if(!queueBatchDepth)queueFlush();
   return out;
+}
+
+/* 把某題標記為已出（跨佇列同步：學習模式選擇題與測驗共用題庫，
+   任一邊出過，另一邊就不重複；佇列不存在時先建，之後 queueDraw
+   會把其餘題目洗牌併入）。 */
+function queueMarkDone(name,key){
+  var st=queueState(),pool=st[name]||{q:[],d:[]};
+  pool.q=(pool.q||[]).filter(function(x){return x!==key});
+  pool.d=pool.d||[];
+  if(pool.d.indexOf(key)<0)pool.d.push(key);
+  st[name]=pool;
+  if(!queueBatchDepth)queueFlush();
 }
 
 /* ============ 等級系統 ============
@@ -6151,11 +6165,13 @@ function speakLesson(key){
   if(key.indexOf("r:")===0){var r=rootByKey(key.slice(2));if(!r)return null;var ri=rootItem(r);return ["roots",ri.title,"",ri.en,ri.zh]}
   return LESSONS[Number(key)];
 }
-/* 跟讀句池：例句是完整句子才適合跟讀挖空 */
+/* 跟讀句池：學習卡例句（完整句、短句、單字皆可跟讀挖空；
+   含音標／箭頭／對照斜線的說明式例句不適合唸，排除） */
 function speakPool(){
   return LESSONS.map(function(l,i){return i}).filter(function(i){
     var s=LESSONS[i][3];
-    return s.indexOf(" ")>-1&&s.length>=12&&s.length<=95&&!/→|=|\/|\d/.test(s);
+    return s.length>=4&&s.length<=95&&!/→|=|\/|\d/.test(s)&&
+      !/[ɪɛæɑɔʊʌəɝɚθðʃʒŋ]/.test(s)&&!/^[A-Z]+-[A-Za-z-]+$/.test(s);
   });
 }
 var STOP={the:1,a:1,an:1,is:1,are:1,am:1,i:1,you:1,he:1,she:1,it:1,we:1,they:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,my:1,your:1,me:1,do:1,can:1,please:1};
@@ -6167,34 +6183,213 @@ function keyPositions(sentence){
   var picked=cands.slice(0,2).map(function(c){return c.i}).sort(function(a,b){return a-b});
   return picked;
 }
+/* ============ 學習模式題庫（最大化） ============
+   用全站材料生成，每種題型一個不重複佇列（queueDraw，全部出完才
+   重新洗牌，跨輪次不重複）：
+   - 跟讀：學習卡例句（含單詞家族全部）＋字母組合家族串＋字根衍生字串
+   - 字母組合：組合→發音、組合→家族單字、每個家族單字→組合發音
+   - 字根：字根→意思、衍生字群→字根、每個衍生字→字根／字根意思
+   - 拆字：拆字詞表（拆法／音標雙向）＋全站單字中字典音標已核對者
+     （單字→音標、音標→單字、重音位置；音標引用 PEN_EXC 字典表，
+     不用規則推測出題，避免答案不準）
+   - 44音：代表單字＋每種拼法範例＋手掌長母音範例，聽音選符號
+   - 選擇題：直接用測驗題庫 quizPool() 全部題型，單一佇列全部
+     出完才重複，並與測驗互相標記已出，兩邊都不重複同一題。
+   舊佇列相容：每池第一種問法的 key 沿用舊 key（組合名／字根名／
+   音標／拆字單字），已出過的進度保留，新題洗牌併入。 */
+var learnPoolsCache=null;
+function learnVocab(){
+  var map={},out=[];
+  function add(w,zh){
+    var k=String(w).toLowerCase(),e=map[k];
+    if(!e){e={w:k,zh:zh||""};map[k]=e;out.push(e)}
+    else if(zh&&!e.zh)e.zh=zh;
+  }
+  COMBOS.forEach(function(c){c[3].forEach(function(w){add(w[0],w[1])})});
+  ROOTS.forEach(function(r){r[3].forEach(function(w){add(w[0],w[1])})});
+  Object.keys(P44_EXAMPLES).forEach(function(ipa){
+    P44_EXAMPLES[ipa].forEach(function(w){add(w[1],w[2])})});
+  SPLIT_WORDS.forEach(function(w){add(w[0],w[5])});
+  PALM_FINGERS.concat([PALM_PALM]).forEach(function(f){
+    f.rows.forEach(function(r){add(r[1],r[2])})});
+  PLAN.forEach(function(d){d[2].forEach(function(w){add(w,"")})});
+  out.forEach(function(e){if(!e.zh)e.zh=penZh(e.w)});
+  return out;
+}
+function dictIpaOf(w){
+  var e=PEN_EXC[w];
+  return e?"/"+e.replace(/ \. /g,"").replace(/\s+/g,"")+"/":null;
+}
+function learnPools(){
+  if(learnPoolsCache)return learnPoolsCache;
+  var speak=speakPool().slice();
+  COMBOS.forEach(function(c){speak.push("c:"+c[0])});
+  ROOTS.forEach(function(r){speak.push("r:"+r[0])});
+  var combo=[],root=[],split=[],p44=[];
+  COMBOS.forEach(function(c){
+    combo.push({key:c[0],mode:"ipa",c:c});
+    combo.push({key:"word:"+c[0],mode:"word",c:c});
+    c[3].forEach(function(w){
+      if(w[0].toLowerCase().indexOf(c[0].toLowerCase())>-1)
+        combo.push({key:"member:"+c[0]+":"+w[0].toLowerCase(),
+          mode:"member",c:c,w:w[0],zh:w[1]});
+    });
+  });
+  ROOTS.forEach(function(r){
+    root.push({key:r[0],mode:"meaning",r:r});
+    root.push({key:"group:"+r[0],mode:"group",r:r});
+    r[3].forEach(function(w){
+      root.push({key:"deriv-meaning:"+r[0]+":"+w[0].toLowerCase(),
+        mode:"deriv-meaning",r:r,w:w[0],zh:w[1]});
+      root.push({key:"deriv-root:"+r[0]+":"+w[0].toLowerCase(),
+        mode:"deriv-root",r:r,w:w[0],zh:w[1]});
+    });
+  });
+  var p44Seen={};
+  PHONEMES.forEach(function(x){
+    var firstSpell=x[4].split(",")[0].trim();
+    p44Seen[x[0]+":"+firstSpell+":"+x[2].toLowerCase()]=1;
+    p44.push({key:x[0],mode:"rep",x:x,word:x[2],zh:x[3],spell:firstSpell});
+    (P44_EXAMPLES[x[0]]||[]).forEach(function(w){
+      var seenKey=x[0]+":"+w[0]+":"+w[1].toLowerCase();
+      if(p44Seen[seenKey])return;
+      p44Seen[seenKey]=1;
+      p44.push({key:"ex:"+seenKey,mode:"ex",x:x,word:w[1],zh:w[2],spell:w[0]});
+    });
+  });
+  PALM_FINGERS.concat([PALM_PALM]).forEach(function(f){
+    var x=PHONEMES.filter(function(y){return y[0]===f.ipa})[0];
+    if(!x)return;
+    f.rows.forEach(function(r){
+      var seenKey=f.ipa+":"+r[0]+":"+r[1].toLowerCase();
+      if(p44Seen[seenKey])return;
+      p44Seen[seenKey]=1;
+      p44.push({key:"palm:"+seenKey,mode:"ex",x:x,word:r[1],zh:r[2],spell:r[0]});
+    });
+  });
+  var splitSet={};
+  SPLIT_WORDS.forEach(function(w){
+    splitSet[w[0].toLowerCase()]=1;
+    var base={word:w[0],zh:w[5],ipa:w[4],note:w[6]};
+    split.push(Object.assign({key:w[0],mode:"split",split:w[1],
+      opts:[w[1],w[2],w[3]]},base));
+    split.push(Object.assign({key:"ipa:"+w[0].toLowerCase(),mode:"ipa"},base));
+    split.push(Object.assign({key:"word:"+w[0].toLowerCase(),mode:"word"},base));
+  });
+  var dictWords=learnVocab().filter(function(e){
+    return e.zh&&!splitSet[e.w]&&dictIpaOf(e.w)});
+  var ipaCount={};
+  dictWords.forEach(function(e){
+    var ipa=dictIpaOf(e.w);ipaCount[ipa]=(ipaCount[ipa]||0)+1});
+  dictWords.forEach(function(e){
+    var ipa=dictIpaOf(e.w),parsed=penParseExc(PEN_EXC[e.w]);
+    var base={word:e.w,zh:e.zh,ipa:ipa,note:"字典音標（維基詞典美式）"};
+    split.push(Object.assign({key:"dict-ipa:"+e.w,mode:"ipa"},base));
+    if(ipaCount[ipa]===1)
+      split.push(Object.assign({key:"dict-word:"+e.w,mode:"word"},base));
+    if(parsed.syl.length>=2&&parsed.stress>=0)
+      split.push(Object.assign({key:"stress:"+e.w,mode:"stress",
+        sylCount:parsed.syl.length,stress:parsed.stress,
+        sylIpa:"/"+PEN_EXC[e.w].split(" . ").map(function(part){
+          return part.replace(/\s+/g,"")}).join(" · ")+"/"},base));
+  });
+  learnPoolsCache={speak:speak,combo:combo,root:root,split:split,p44:p44,
+    quiz:quizPool().length};
+  return learnPoolsCache;
+}
+function learnPoolCounts(){
+  var p=learnPools();
+  var counts={speak:p.speak.length,combo:p.combo.length,root:p.root.length,
+    split:p.split.length,p44:p.p44.length,quiz:p.quiz};
+  counts.total=counts.speak+counts.combo+counts.root+counts.split+
+    counts.p44+counts.quiz;
+  return counts;
+}
 function buildDaily(){
-  /* 每種題型各有不重複佇列（存 localStorage）：全部出完才重新洗牌，
-     跨輪次不重複。跟讀與單詞家族共用同一池（家族是子集），
-     同一課不會在同一輪出現兩次；選擇題與測驗「易錯點」共用佇列。 */
+  /* 每輪 10 題混合：跟讀 ×3（含單詞家族 ×1）· 字母組合 ×1 ·
+     字根 ×1 · 拆字 ×2 · 44 音 ×1 · 選擇題 ×2，交錯排列。
+     每種題型從自己的不重複佇列抽，全部出完才重新洗牌。 */
   return queueBatch(function(){
-    var speakKeys=speakPool(),famSet={};
-    speakKeys.forEach(function(i){if(LESSONS[i][0]==="family")famSet[i]=1});
-    var splitByWord={},p44ByKey={};
-    SPLIT_WORDS.forEach(function(w){splitByWord[w[0]]=w});
-    PHONEMES.forEach(function(x){p44ByKey[x[0]]=x});
-    var pattern=["speak","combo","split","p44","family","root","speak","split","p44","quiz"];
-    var drawn={speak:[],split:[],p44:[]};
-    function draw(name,keys,filterFn,bucket){
-      var k=queueDraw(name,keys,1,filterFn,null,bucket)[0];
-      bucket.push(k);return k;
+    var pools=learnPools(),famSet={};
+    speakPool().forEach(function(i){if(LESSONS[i][0]==="family")famSet[i]=1});
+    var byKey={};
+    ["combo","root","split","p44"].forEach(function(t){
+      byKey[t]={};
+      pools[t].forEach(function(d){byKey[t][d.key]=d});
+    });
+    var drawn={speak:[],combo:[],root:[],split:[],p44:[]};
+    function draw(type){
+      var k=queueDraw("learn-"+type,
+        pools[type].map(function(d){return d.key}),1,null,null,drawn[type])[0];
+      drawn[type].push(k);
+      return {type:type,d:byKey[type][k]};
     }
-    return pattern.map(function(t){
-      if(t==="speak")return {type:t,idx:draw("learn-speak",speakKeys,null,drawn.speak)};
-      if(t==="family"){
-        var f=queueDraw("learn-speak",speakKeys,1,function(k){return !!famSet[k]},null,drawn.speak);
-        if(f.length){drawn.speak.push(f[0]);return {type:"speak",idx:f[0]}}
-        return {type:"speak",idx:draw("learn-speak",speakKeys,null,drawn.speak)};
+    function drawSpeak(familyOnly){
+      /* 單詞家族全部出過、但跟讀池還沒出完時，家族格改抽一般跟讀，
+         不讓家族題先重複；整池出完重洗後家族格自動恢復。 */
+      if(familyOnly){
+        var st=queueState()["learn-speak"];
+        if(st&&st.q&&!st.q.some(function(k){return !!famSet[k]})&&
+           (st.d||[]).some(function(k){return !!famSet[k]}))familyOnly=false;
       }
-      if(t==="combo")return {type:t,c:comboByKey(queueDraw("learn-combo",COMBOS.map(function(c){return c[0]}),1)[0])};
-      if(t==="root")return {type:t,r:rootByKey(queueDraw("learn-root",ROOTS.map(function(r){return r[0]}),1)[0])};
-      if(t==="split")return {type:t,w:splitByWord[draw("learn-split",SPLIT_WORDS.map(function(w){return w[0]}),null,drawn.split)]};
-      if(t==="p44")return {type:t,x:p44ByKey[draw("learn-p44",PHONEMES.map(function(x){return x[0]}),null,drawn.p44)]};
-      return {type:t,q:QUIZ[queueDraw("quiz:易錯點",QUIZ.map(function(_,i){return i}),1)[0]]};
+      var got=queueDraw("learn-speak",pools.speak,1,
+        familyOnly?function(k){return !!famSet[k]}:null,null,drawn.speak);
+      if(!got.length&&familyOnly)got=queueDraw("learn-speak",pools.speak,1,
+        null,null,drawn.speak);
+      drawn.speak.push(got[0]);
+      return {type:"speak",idx:got[0]};
+    }
+    /* 選擇題：單一佇列抽全部測驗題庫，全部出完才重複（不像測驗
+       依來源分池，小來源不會先重洗）；首次建立時依來源比例交錯
+       排列保持均衡，出過的同步標記回測驗的來源佇列。 */
+    var qpool=quizPool();
+    (function seedLearnQuiz(){
+      var st=queueState(),pool=st["learn-quiz"];
+      if(pool&&pool.q&&pool.q.length)return;
+      var doneSet={};
+      ((pool&&pool.d)||[]).forEach(function(k){doneSet[k]=1});
+      if(Object.keys(doneSet).length>=qpool.length)return;
+      var groups={},order=[];
+      qpool.forEach(function(d,i){
+        if(doneSet[i])return;
+        if(!groups[d.src]){groups[d.src]=[];order.push(d.src)}
+        groups[d.src].push(i);
+      });
+      order=shuffle(order);
+      var sizes={},left=0;
+      order.forEach(function(src){
+        groups[src]=shuffle(groups[src]);sizes[src]=groups[src].length;
+        left+=sizes[src];
+      });
+      var q=[];
+      while(left>0){
+        var best=null,bestRatio=-1;
+        order.forEach(function(src){
+          if(!groups[src].length)return;
+          var ratio=groups[src].length/sizes[src];
+          if(ratio>bestRatio){bestRatio=ratio;best=src}
+        });
+        q.push(groups[best].shift());left--;
+      }
+      st["learn-quiz"]={q:q,d:(pool&&pool.d)||[]};
+    })();
+    var usedQKey={},quizQs=[];
+    queueDraw("learn-quiz",qpool.map(function(_,i){return i}),2,null,
+      function(k){
+        if(usedQKey[qpool[k].key])return false;
+        usedQKey[qpool[k].key]=1;return true;
+      }).forEach(function(k){
+        queueMarkDone("quiz:"+qpool[k].src,k);
+        quizQs.push(qpool[k].make());
+      });
+    var qi=0;
+    var pattern=["speak","combo","split","quiz","family",
+      "p44","root","split","speak","quiz"];
+    return pattern.map(function(t){
+      if(t==="speak")return drawSpeak(false);
+      if(t==="family")return drawSpeak(true);
+      if(t==="quiz")return {type:"quiz",q:quizQs[qi++]};
+      return draw(t);
     });
   });
 }
@@ -6264,12 +6459,13 @@ function renderLearnHome(){
   document.body.classList.remove("learn-focus");
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0};
   var savedN=Object.keys(savedMap()).length;
+  var pc=learnPoolCounts();
   var hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   var micBlocked=micPolicyAllowed()===false;
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-card sp-done">'+
     '<div class="sp-bolt"><svg width="72" height="88" viewBox="0 0 72 88" aria-hidden="true"><polygon points="42,2 12,50 32,50 24,86 62,34 40,34" fill="#ffd60a" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>'+
     '<h3 style="font-size:26px;margin:8px 0 4px">今日課程 · 10 題</h3>'+
-    '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×2 · 選擇題 ×1<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
+    '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×1 · 選擇題 ×2<br>題庫共 '+pc.total.toLocaleString("zh-TW")+' 題（跟讀 '+pc.speak+' · 組合 '+pc.combo+' · 字根 '+pc.root+' · 拆字 '+pc.split+' · 44音 '+pc.p44+' · 選擇 '+pc.quiz.toLocaleString("zh-TW")+'），各題型出完才重複<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
     '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnStart">⚡ 開始學習</button>'+
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
     (micBlocked
@@ -6794,9 +6990,15 @@ function evaluateSpeak(q,l,keys,reveal,markReviewed){
 
 /* ---- 字母組合題 ---- */
 function renderComboQ(q){
-  var c=q.c,mode=Math.random()<0.5?"ipa":"word";
-  var opts,correct,prompt,head;
-  if(mode==="ipa"){
+  var d=q.d,c=d.c,opts,head,prompt;
+  if(d.mode==="member"){
+    var ds=qDistract(COMBOS,3,function(x){return x[1]},
+      function(x,t){return x!==c&&t!==c[1]});
+    opts=shuffle([{t:c[1],ok:true}].concat(
+      ds.map(function(x){return {t:x[1],ok:false}})));
+    head='<p class="sp-sent">'+penWrap(d.w)+"</p>";
+    prompt=d.w+"（"+d.zh+"）裡的字母組合 -"+c[0]+" 怎麼唸？";
+  }else if(d.mode==="ipa"){
     var distract=shuffle(COMBOS.filter(function(x){return x[0]!==c[0]&&x[1]!==c[1]})).slice(0,3);
     opts=shuffle(distract.concat([c])).map(function(x){return {t:x[1],ok:x[0]===c[0]}});
     head='<p class="sp-sent">-'+esc(c[0])+"</p>";
@@ -6804,9 +7006,13 @@ function renderComboQ(q){
   }else{
     var good=c[3].filter(function(w){return w[0].indexOf(c[0])>-1});
     var word=(good.length?shuffle(good)[0]:c[3][0])[0];
+    var familySet={};
+    c[3].forEach(function(w){familySet[w[0].toLowerCase()]=1});
     var others=[];
     shuffle(COMBOS.filter(function(x){return x[0]!==c[0]})).forEach(function(x){
-      x[3].forEach(function(w){if(w[0].indexOf(c[0])===-1&&w[0]!==word&&others.indexOf(w[0])===-1)others.push(w[0])});
+      x[3].forEach(function(w){
+        if(w[0].indexOf(c[0])===-1&&!familySet[w[0].toLowerCase()]&&
+           others.indexOf(w[0])===-1)others.push(w[0])});
     });
     opts=shuffle(shuffle(others).slice(0,3).map(function(w){return {t:w,ok:false}}).concat([{t:word,ok:true}]));
     head='<p class="sp-sent">-'+esc(c[0])+' <span style="font-size:24px;color:var(--muted)">'+esc(c[1])+"</span></p>";
@@ -6835,17 +7041,38 @@ function renderComboQ(q){
 
 /* ---- 字根詞塊題 ---- */
 function renderRootQ(q){
-  var r=q.r,mode=Math.random()<0.5?"meaning":"word";
-  var distract=shuffle(ROOTS.filter(function(x){return x[0]!==r[0]&&x[0]!==r[4]&&x[1]!==r[1]})).slice(0,3);
-  var opts=shuffle(distract.concat([r])).map(function(x){return {t:x[1],ok:x[0]===r[0]}});
-  var ws=rootWords(r),word=shuffle(ws)[0];
-  var head,prompt;
-  if(mode==="meaning"){
-    head='<p class="sp-sent">'+esc(r[0])+"</p>";
-    prompt="字根 "+r[0]+" 是什麼意思？（衍生字："+ws.slice(0,4).map(function(w){return w[0]}).join("、")+"…）";
+  var d=q.d,r=d.r,ws=rootWords(r),opts,head,prompt;
+  if(d.mode==="group"||d.mode==="deriv-root"){
+    var ds=qDistract(ROOTS,3,function(x){return x[0]},function(x){
+      if(x===r||x[0]===r[4])return false;
+      if(d.mode==="deriv-root"){
+        if(x[3].some(function(y){return y[0]===d.w}))return false;
+        if(x[0].split("/").some(function(part){
+          return d.w.toLowerCase().indexOf(part.toLowerCase())>-1}))return false;
+      }
+      return true;
+    });
+    opts=shuffle([{t:r[0],ok:true}].concat(
+      ds.map(function(x){return {t:x[0],ok:false}})));
+    if(d.mode==="group"){
+      head='<p class="sp-sent" style="font-size:clamp(22px,5.5vw,32px)">'+
+        ws.slice(0,3).map(function(w){return penWrap(w[0])}).join("、")+"</p>";
+      prompt="這三個單字共同的字根是？";
+    }else{
+      head='<p class="sp-sent">'+penWrap(d.w)+"</p>";
+      prompt=d.w+"（"+d.zh+"）裡的字根是？";
+    }
   }else{
-    head='<p class="sp-sent">'+penWrap(word[0])+"</p>";
-    prompt=word[0]+"（"+word[1]+"）裡的字根 "+r[0]+" 是什麼意思？";
+    var distract=shuffle(ROOTS.filter(function(x){
+      return x[0]!==r[0]&&x[0]!==r[4]&&!qZhOverlap(x[1],r[1])})).slice(0,3);
+    opts=shuffle(distract.concat([r])).map(function(x){return {t:x[1],ok:x[0]===r[0]}});
+    if(d.mode==="deriv-meaning"){
+      head='<p class="sp-sent">'+penWrap(d.w)+"</p>";
+      prompt=d.w+"（"+d.zh+"）裡的字根 "+r[0]+" 是什麼意思？";
+    }else{
+      head='<p class="sp-sent">'+esc(r[0])+"</p>";
+      prompt="字根 "+r[0]+" 是什麼意思？（衍生字："+ws.slice(0,4).map(function(w){return w[0]}).join("、")+"…）";
+    }
   }
   learnShell("🌱 字根詞塊",
     head+'<p class="sp-sub">'+esc(prompt)+"</p>"+
@@ -6869,41 +7096,75 @@ function renderRootQ(q){
 }
 /* ---- 拆字題 ---- */
 function renderSplitQ(q){
-  var w=q.w,opts=shuffle([w[1],w[2],w[3]]);
+  var d=q.d,opts,correct,head,prompt,showListen=true;
+  var pool=learnPools().split;
+  if(d.mode==="split"){
+    opts=shuffle(d.opts);correct=d.split;
+    head='<p class="sp-sent">'+penWrap(d.word)+"</p>";
+    prompt="正確的音節拆法是？（大寫＝重音）";
+  }else if(d.mode==="ipa"){
+    var ipas=[];
+    pool.forEach(function(x){if(x.ipa&&ipas.indexOf(x.ipa)<0)ipas.push(x.ipa)});
+    var ds=qDistract(ipas,3,function(t){return t},
+      function(t){return t!==d.ipa});
+    opts=shuffle([d.ipa].concat(ds));correct=d.ipa;
+    head='<p class="sp-sent">'+penWrap(d.word)+"</p>";
+    prompt=d.word+"（"+d.zh+"）的音標是？";
+  }else if(d.mode==="word"){
+    var words=[];
+    pool.forEach(function(x){
+      if(x.ipa&&x.ipa!==d.ipa&&words.indexOf(x.word)<0)words.push(x.word)});
+    var ds2=qDistract(words,3,function(t){return t},
+      function(t){return t!==d.word});
+    opts=shuffle([d.word].concat(ds2));correct=d.word;
+    head='<p class="sp-sent" style="font-size:clamp(24px,6vw,36px)">'+esc(d.ipa)+"</p>";
+    prompt="這個音標是哪個單字？（"+d.zh+"）";
+    showListen=false;
+  }else{
+    var n=Math.max(4,d.sylCount);
+    opts=[];
+    for(var i=1;i<=n;i++)opts.push("第 "+i+" 音節");
+    correct="第 "+(d.stress+1)+" 音節";
+    head='<p class="sp-sent">'+penWrap(d.word)+"</p>";
+    prompt=d.word+"（"+d.zh+"）共 "+d.sylCount+" 個音節，重音在第幾個？";
+  }
   learnShell("✂️ 拆字發音",
-    '<p class="sp-sent">'+penWrap(w[0])+"</p>"+
-    '<p class="sp-sub">正確的音節拆法是？（大寫＝重音）</p>'+
-    '<div class="sp-controls"><button type="button" class="sp-round" data-speak="'+esc(w[0])+'" aria-label="聽發音">🔊</button></div>'+
+    head+'<p class="sp-sub">'+esc(prompt)+"</p>"+
+    (showListen?'<div class="sp-controls"><button type="button" class="sp-round" data-speak="'+esc(d.word)+'" aria-label="聽發音">🔊</button></div>':"")+
     '<div class="sp-opts'+optsLayoutClass(opts)+'">'+opts.map(function(o){return '<button type="button" class="opt en" data-lopt="'+esc(o)+'">'+esc(o)+"</button>"}).join("")+"</div>"+
     '<div class="sp-feedback" id="learnFb"></div>');
   $("#learnCard").querySelectorAll("[data-lopt]").forEach(function(b){
     b.addEventListener("click",function(){
       if(learnState.answeredQ)return;learnState.revealed=true;
-      var ok=b.dataset.lopt===w[1];
+      var ok=b.dataset.lopt===correct;
       $("#learnCard").querySelectorAll("[data-lopt]").forEach(function(x){
         x.disabled=true;
-        if(x.dataset.lopt===w[1])x.classList.add("right");else if(x===b)x.classList.add("wrong");
+        if(x.dataset.lopt===correct)x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
-      speak(w[0]);
-      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:30px;margin:4px 0"><span class="sp-hl">'+esc(w[1])+"</span></p>"+
-        '<p class="sp-zh">'+esc(w[4])+"（"+esc(w[5])+'）</p><p class="sp-sub">'+esc(w[6])+"</p>");
+      speak(d.word);
+      finishAnswer(ok,ok?12:3,
+        '<p class="sp-sent" style="font-size:30px;margin:4px 0">'+penWrap(d.word)+
+        ' <span class="sp-hl">'+esc(d.mode==="split"?d.split:d.ipa)+"</span></p>"+
+        (d.mode==="stress"?'<p class="sp-zh">音節：'+esc(d.sylIpa)+"（ˈ＝重音）</p>":"")+
+        '<p class="sp-zh">'+esc(d.zh)+"</p>"+
+        '<p class="sp-sub">'+esc(d.note)+"</p>");
     });
   });
 }
 /* ---- 44 音聽音選卡 ---- */
 function renderP44Q(q){
-  var x=q.x,firstSpell=x[4].split(",")[0].trim();
+  var d=q.d,x=d.x;
   var distract=shuffle(PHONEMES.filter(function(y){
-    return y[0]!==x[0]&&y[1]===x[1]&&y[4].split(",")[0].trim()!==firstSpell&&!(x[5]&&y[5]===x[5]);
+    return y[0]!==x[0]&&y[1]===x[1]&&y[4].split(",")[0].trim()!==d.spell&&!(x[5]&&y[5]===x[5]);
   })).slice(0,3);
   var opts=shuffle(distract.concat([x]));
   learnShell("🎴 44 音聽音選卡",
-    '<p class="sp-sub" style="font-size:16px">聽例字，目標拼法是 <b class="en" style="color:var(--ink);font-size:20px">'+esc(firstSpell)+"</b>，它是哪個注音符號？</p>"+
-    '<div class="sp-controls"><button type="button" class="sp-round main" data-speak="'+esc(x[2])+'" aria-label="播放例字">🔊</button></div>'+
+    '<p class="sp-sub" style="font-size:16px">聽例字，目標拼法是 <b class="en" style="color:var(--ink);font-size:20px">'+esc(d.spell)+"</b>，它是哪個注音符號？</p>"+
+    '<div class="sp-controls"><button type="button" class="sp-round main" data-speak="'+esc(d.word)+'" aria-label="播放例字">🔊</button></div>'+
     '<div class="sp-opts sym p44-opts">'+opts.map(function(o){
       return '<button type="button" class="opt en" data-lp44="'+esc(o[0])+'" aria-label="符號圖選項">'+p44MainSym(o,"",true)+"</button>"}).join("")+"</div>"+
     '<div class="sp-feedback" id="learnFb"></div>');
-  speak(x[2]);
+  speak(d.word);
   $("#learnCard").querySelectorAll("[data-lp44]").forEach(function(b){
     b.addEventListener("click",function(){
       if(learnState.answeredQ)return;learnState.revealed=true;
@@ -6912,19 +7173,19 @@ function renderP44Q(q){
         setTimeout(function(){el.dataset.p44sound=el.dataset.lp44;el.classList.add("soundable");el.title="點一下聽單音"},0);
         if(el.dataset.lp44===x[0])el.classList.add("right");else if(el===b)el.classList.add("wrong");
       });
-      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(x[2])+"</p>"+
-        '<p class="sp-zh">/'+esc(x[0])+"/（"+esc(x[3])+'）· 常見拼法：'+esc(x[4])+"</p>"+
+      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(d.word)+"</p>"+
+        '<p class="sp-zh">/'+esc(x[0])+"/（"+esc(d.zh)+"）· 拼法 "+esc(d.spell)+" · 常見拼法："+esc(x[4])+"</p>"+
         (x[7]?'<p class="sp-sub">'+esc(x[7])+"</p>":"")+
         '<p class="sp-sub">作答後點上方任一符號，可聽它的單音對照。</p>'+
-        '<div class="sp-actions"><button type="button" class="sp-btn" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button></div>');
+        '<div class="sp-actions"><button type="button" class="sp-btn" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+"）</button></div>");
     });
   });
 }
-/* ---- 選擇題 ---- */
+/* ---- 選擇題（測驗題庫全部題型，與測驗共用不重複佇列） ---- */
 function renderQuizQ(q){
-  var item=q.q,opts=shuffle(item[1].map(function(t,idx){return {t:t,ok:idx===item[2]}}));
-  learnShell("📝 選擇題",
-    '<p class="sp-sent" style="font-size:clamp(21px,5vw,28px)">'+esc(item[0])+"</p>"+
+  var item=q.q,opts=item.opts;
+  learnShell("📝 選擇題 · "+esc(item.src||""),
+    '<p class="sp-sent" style="font-size:clamp(21px,5vw,28px)">'+esc(item.q)+"</p>"+
     '<div class="sp-opts'+optsLayoutClass(opts.map(function(o){return o.t}))+'">'+opts.map(function(o){return '<button type="button" class="opt" data-lquiz="'+(o.ok?1:0)+'">'+esc(o.t)+"</button>"}).join("")+"</div>"+
     '<div class="sp-feedback" id="learnFb"></div>');
   $("#learnCard").querySelectorAll("[data-lquiz]").forEach(function(b){
@@ -6935,7 +7196,7 @@ function renderQuizQ(q){
         x.disabled=true;
         if(x.dataset.lquiz==="1")x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
-      finishAnswer(ok,ok?12:3,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item[3])+"</p>");
+      finishAnswer(ok,ok?12:3,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item.explain)+"</p>");
     });
   });
 }
