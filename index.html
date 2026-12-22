@@ -476,6 +476,15 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .sp-round.listening{background:var(--bad);color:#fff;border-color:var(--bad);animation:spPulse 1s infinite}
 @keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.sp-round.listening{animation:none}}
+.sp-level{display:flex;align-items:center;gap:8px;justify-content:center;height:18px;margin:2px auto 0;max-width:320px;visibility:hidden}
+.sp-level.on{visibility:visible}
+.sp-level-label{font-size:12.5px;font-weight:900;color:var(--muted);flex:0 0 auto;min-width:3.2em;text-align:right}
+.sp-level-track{flex:1 1 auto;height:10px;border:2px solid var(--line);border-radius:999px;background:var(--soft);overflow:hidden}
+.sp-level-fill{display:block;height:100%;width:0%;background:var(--good);border-radius:999px;transition:width .08s linear}
+.sp-level.hot .sp-level-fill{background:var(--bad)}
+.sp-level.indet .sp-level-fill{width:35%!important;animation:spLevelSlide 1.1s ease-in-out infinite alternate}
+@keyframes spLevelSlide{from{margin-left:0}to{margin-left:65%}}
+@media(prefers-reduced-motion:reduce){.sp-level.indet .sp-level-fill{animation:none}.sp-level-fill{transition:none}}
 .sp-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .sp-btn{flex:1 1 150px;max-width:320px;border-radius:16px;padding:14px 18px;font-size:17px;font-weight:900;min-height:58px;
   border:3px solid var(--line);background:var(--surface);color:var(--ink);line-height:1.4}
@@ -6599,7 +6608,7 @@ function requestMic(onOk,onFail,retried){
   if(micPolicyAllowed()===false){onFail({name:"NotAllowedError"});return}
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){onOk(null);return}
   var t0=Date.now();
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(stream){
     onOk(stream);
   }).catch(function(err){
     /* 瞬間被拒＝外層權限層擋下、詢問窗根本沒跳；延遲重試一次等外層放行 */
@@ -6752,7 +6761,7 @@ function renderLearnQ(){
 /* ---- 跟讀錄音回放：MediaRecorder 錄下使用者聲音，只存瀏覽器記憶體
    （Blob URL），不儲存、不上傳；換題／離開即釋放 ---- */
 var ownVoiceUrl=null,ownAudio=null,ownAudioSrc="",ownRecorder=null,ownChunks=[],
-    ownRecToken=0,ownRecState="none",currentRecogFinish=null;
+    ownRecToken=0,ownRecState="none";
 var recMonitorTimer=null,recAudioCtx=null,recSource=null,recAnalyser=null,recRmsBuf=null;
 function syncOwnPlayButtons(){
   var playing=!!(ownAudio&&!ownAudio.paused&&!ownAudio.ended);
@@ -6870,6 +6879,310 @@ function analyserRms(analyser){
     return Math.sqrt(sum/recRmsBuf.length);
   }catch(e){return 0}
 }
+/* ---- 跟讀收音引擎（學習模式＋錯題本共用）----
+   修「收不到音」：
+   1) getUserMedia 先行取得權限與串流（錄音回放＋音量指示），
+      再啟動 SpeechRecognition（en-US、continuous、interimResults）。
+   2) continuous 續聽：onspeechend／句中短停頓不再截斷整句；
+      只有「已有辨識文字＋停頓夠久」、再按麥克風或逾時才結算。
+   3) interim 即時累積：辨識器每段重啟都保留已 final 與 interim 文字，
+      onend／手動停止不截斷未 final 的 interim。
+   4) onerror 分類處理：no-speech／aborted 自動重啟續聽、network 自動
+      重連；not-allowed／audio-capture 等才停下並顯示原因與錯誤碼。
+   5) 串流與辨識搶麥克風時（音量條有聲音卻無辨識文字、audio-capture、
+      辨識器遲遲不開始收音），自動改「辨識專用收音」請再唸一次，
+      並記住此裝置特性（30 天），之後直接用該模式，不必每題唸兩次。 */
+var srOnlyMode=false;
+try{
+  var srOnlyTs=+localStorage.getItem("eng-sr-only-v1")||0;
+  if(srOnlyTs&&Date.now()-srOnlyTs<30*24*3600*1000)srOnlyMode=true;
+}catch(e){}
+function rememberSrOnly(){
+  srOnlyMode=true;
+  try{localStorage.setItem("eng-sr-only-v1",String(Date.now()))}catch(e){}
+}
+var RECOG_ERROR_TEXT={
+  "no-speech":"沒有辨識到英文聲音",
+  "aborted":"辨識被中斷",
+  "audio-capture":"找不到可用的麥克風，或麥克風正被占用",
+  "network":"語音辨識服務連不上（檢查網路）",
+  "not-allowed":"麥克風權限被拒絕",
+  "service-not-allowed":"此頁面不允許使用語音辨識",
+  "language-not-supported":"此瀏覽器不支援英文辨識",
+  "start-failed":"語音辨識啟動失敗",
+  "blocked":"此頁面未放行麥克風"
+};
+function recogFailHtml(code,micErr,suffix){
+  if(code==="blocked"||micPolicyAllowed()===false)
+    return MIC_BLOCKED_SHORT+'<br><span style="font-size:12px;opacity:.75">'+micDiag(micErr||{name:code})+"</span>";
+  if(code==="not-allowed"||code==="service-not-allowed")
+    return micDeniedHtml(micErr&&micErr.name?micErr:{name:code});
+  var msg=RECOG_ERROR_TEXT[code]||"沒有辨識到英文";
+  return "❌ "+msg+"，"+suffix+"。靠近麥克風、唸大聲一點再試一次，或跳過這題。"+
+    '<br><span style="font-size:12px;opacity:.75">錯誤碼：'+esc(code||"no-speech")+"</span>"+
+    '<br><button type="button" class="sp-btn" data-mic-retry="1" style="margin-top:10px">🎤 再唸一次</button>';
+}
+var activeRecogSession=null;
+function stopRecog(){
+  if(activeRecogSession)activeRecogSession.abort();
+  else{stopRecMonitor();stopOwnRecording()}
+  recogOn=false;
+}
+function startRecogSession(opts){
+  stopRecog();
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var mic=opts.mic,hintEl=opts.hintEl,levelEl=opts.levelEl||null;
+  var levelFill=levelEl?levelEl.querySelector(".sp-level-fill"):null;
+  var levelLabel=levelEl?levelEl.querySelector(".sp-level-label"):null;
+  var wordN=opts.sentence.split(/\s+/).filter(Boolean).length;
+  var maxMs=Math.min(45000,Math.max(22000,wordN*1600+14000));
+  var done=false,stopping=false,stream=null,recogInst=null,usingStream=false,segEnded=true;
+  var baseText="",segFinal="",segInterim="",transcript="";
+  var startedTs=Date.now(),modeStartedTs=startedTs,segStartedTs=startedTs;
+  var lastResultTs=0,lastVoiceTs=0,heardVoice=false,voiceFrames=0,levelSmooth=0;
+  var audioStarted=false,lastError=null,fatalError=null,micErr=null;
+  var restarts=0,networkRetries=0,startRetries=0,fallbackTried=srOnlyMode;
+  var graceTimer=null,restartTimer=null,noVoiceHinted=false,fallbackMsg="";
+  var session={};
+  activeRecogSession=session;
+  session.isActive=function(){return !done};
+  function joinText(){
+    var parts=[];
+    for(var i=0;i<arguments.length;i++){
+      var t=(arguments[i]||"").trim();
+      if(t)parts.push(t);
+    }
+    return parts.join(" ");
+  }
+  function currentText(){return joinText(baseText,segFinal,segInterim)}
+  function setLevel(v,indet){
+    if(!levelEl)return;
+    levelEl.classList.add("on");
+    levelEl.classList.toggle("indet",!!indet);
+    levelEl.classList.toggle("hot",!indet&&v>0.85);
+    if(levelFill&&!indet)levelFill.style.width=Math.round(Math.max(0,Math.min(1,v))*100)+"%";
+    if(levelLabel)levelLabel.textContent=indet?"收音中":(heardVoice?"有收到音":"音量");
+  }
+  function levelOff(){
+    if(levelEl){levelEl.classList.remove("on","indet","hot");if(levelFill)levelFill.style.width="0%"}
+    if(mic)mic.style.boxShadow="";
+  }
+  function listeningHint(){
+    if(fallbackMsg)return fallbackMsg;
+    return "🔴 正在聽…看音量條有跳動就是有收到音。唸完整句停頓一下（或再點麥克風），自動逐字比對：唸對綠、唸錯紅。"+(usingStream?"":"（這次無法回放自己聲音）");
+  }
+  function cleanup(){
+    if(graceTimer){clearTimeout(graceTimer);graceTimer=null}
+    if(restartTimer){clearTimeout(restartTimer);restartTimer=null}
+    stopRecMonitor();stopOwnRecording();
+    if(stream){stopMicStream(stream);stream=null}
+    usingStream=false;recogOn=false;
+    if(mic){mic.classList.remove("listening");mic.disabled=false;mic.style.boxShadow=""}
+    levelOff();
+    if(activeRecogSession===session)activeRecogSession=null;
+  }
+  function finalize(){
+    if(done)return;done=true;
+    transcript=currentText();
+    var code=fatalError||lastError||"no-speech";
+    cleanup();
+    if(opts.isCurrent&&!opts.isCurrent())return;
+    if(transcript&&wordUnits(transcript,true).length)opts.onDone(transcript);
+    else opts.onFail(code,micErr);
+  }
+  session.abort=function(){
+    if(done)return;done=true;
+    if(recogInst){try{recogInst.abort()}catch(e){}}
+    cleanup();
+  };
+  session.stopAndJudge=function(){
+    if(done||stopping)return;
+    stopping=true;
+    if(mic)mic.disabled=true;
+    hintEl.textContent="⏳ 唸完了，逐字辨識比對中…";
+    if(recogInst&&recogOn){try{recogInst.stop()}catch(e){}}
+    /* 等 final 結果送回；逾時就用已累積的 interim 結算，不截斷 */
+    graceTimer=setTimeout(finalize,2000);
+    if(!recogInst||!recogOn)setTimeout(finalize,350);
+  };
+  function commitSegment(){
+    baseText=joinText(baseText,segFinal,segInterim);
+    segFinal="";segInterim="";
+    transcript=baseText;
+  }
+  function switchToSrOnly(msg){
+    if(done||stopping||fallbackTried)return false;
+    fallbackTried=true;rememberSrOnly();
+    fallbackMsg=msg;
+    /* 換收音方式後請重唸整句，清掉先前片段避免重複計算 */
+    baseText="";segFinal="";segInterim="";transcript="";
+    heardVoice=false;voiceFrames=0;lastVoiceTs=0;lastResultTs=0;noVoiceHinted=false;
+    modeStartedTs=Date.now();startedTs=Date.now();
+    if(opts.onLive)opts.onLive("");
+    if(recogInst){try{recogInst.abort()}catch(e){}recogInst=null}
+    recogOn=false;segEnded=true;
+    stopOwnRecording();
+    if(stream){stopMicStream(stream);stream=null}
+    usingStream=false;
+    hintEl.textContent=msg;
+    setLevel(0,true);
+    startMonitor(null);
+    if(restartTimer)clearTimeout(restartTimer);
+    restartTimer=setTimeout(function(){startSR(null)},350);
+    return true;
+  }
+  function scheduleRestart(delay){
+    if(done||stopping)return;
+    restarts++;
+    if(restartTimer)clearTimeout(restartTimer);
+    restartTimer=setTimeout(function(){startSR(stream)},delay||250);
+  }
+  function startSR(withStream){
+    if(done||stopping)return;
+    if(!SR){fatalError="start-failed";finalize();return}
+    segFinal="";segInterim="";audioStarted=false;lastError=null;segEnded=false;
+    segStartedTs=Date.now();
+    var r=new SR();
+    recogInst=r;recog=r;
+    r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=function(){if(!done&&!stopping)hintEl.textContent=listeningHint()};
+    r.onaudiostart=function(){audioStarted=true};
+    r.onsoundstart=function(){lastVoiceTs=Date.now()};
+    r.onspeechstart=function(){heardVoice=true;lastVoiceTs=Date.now()};
+    /* 句中停頓只記錄，不停止：continuous 續聽整句 */
+    r.onspeechend=function(){};
+    r.onresult=function(ev){
+      if(done)return;
+      var fin="",inter="";
+      for(var i=0;i<ev.results.length;i++){
+        var t=ev.results[i][0]?ev.results[i][0].transcript:"";
+        if(ev.results[i].isFinal)fin=joinText(fin,t);else inter=joinText(inter,t);
+      }
+      segFinal=fin;segInterim=inter;
+      transcript=currentText();
+      lastResultTs=Date.now();lastVoiceTs=Date.now();heardVoice=true;audioStarted=true;
+      if(opts.onLive)opts.onLive(transcript);
+    };
+    r.onerror=function(ev){
+      if(done)return;
+      lastError=ev.error||"unknown";
+      if(lastError==="not-allowed"||lastError==="service-not-allowed"||
+         lastError==="language-not-supported")fatalError=lastError;
+      /* no-speech／aborted／network 不立刻結算，等 onend 決定重啟或收尾，
+         避免舊版 onerror 900ms 就截斷整句；onend 沒來才強制收尾 */
+      setTimeout(function(){
+        if(!done&&!stopping&&recogInst===r&&!segEnded)handleEnd(r);
+      },1200);
+    };
+    r.onend=function(){handleEnd(r)};
+    recogOn=true;
+    if(mic)mic.classList.add("listening");
+    hintEl.textContent=listeningHint();
+    try{r.start();startRetries=0}
+    catch(e){
+      recogOn=false;segEnded=true;
+      if(startRetries<2){startRetries++;restartTimer=setTimeout(function(){startSR(withStream)},450)}
+      else{fatalError="start-failed";finalize()}
+    }
+  }
+  function handleEnd(r){
+    if(done||recogInst!==r||segEnded)return;
+    segEnded=true;recogOn=false;recogInst=null;
+    commitSegment();
+    if(stopping){finalize();return}
+    if(fatalError){finalize();return}
+    if(lastError==="audio-capture"&&usingStream&&
+       switchToSrOnly("🎤 麥克風被占用，改用辨識專用收音，請再唸一次整句…"))return;
+    if(lastError==="network"){
+      networkRetries++;
+      if(networkRetries<=3){hintEl.textContent="⏳ 辨識連線中斷，自動重連續聽，請繼續唸…";scheduleRestart(600);return}
+      finalize();return;
+    }
+    if(Date.now()-startedTs>maxMs){finalize();return}
+    if(restarts>=16){finalize();return}
+    /* no-speech／aborted／自然結束：自動重啟續聽，已辨識文字保留累積 */
+    scheduleRestart(250);
+  }
+  function tick(analyser){
+    if(done||stopping)return;
+    var now=Date.now(),elapsed=now-startedTs,modeElapsed=now-modeStartedTs;
+    if(analyser){
+      var rms=analyserRms(analyser);
+      var lvl=Math.min(1,rms*6);
+      levelSmooth=Math.max(lvl,levelSmooth*0.72);
+      setLevel(levelSmooth,false);
+      if(mic)mic.style.boxShadow="0 0 0 "+Math.round(3+levelSmooth*16)+"px rgba(179,38,30,.30)";
+      if(rms>0.012){voiceFrames++;if(voiceFrames>=2){heardVoice=true;lastVoiceTs=now}}
+      else if(heardVoice&&rms>0.008)lastVoiceTs=now;
+      else voiceFrames=0;
+    }else{
+      setLevel(0,true);
+    }
+    /* 辨識器遲遲沒開始收音，又有串流占著麥克風：換辨識專用收音 */
+    if(usingStream&&!audioStarted&&!transcript&&now-segStartedTs>3500){
+      switchToSrOnly("🎤 還沒收到辨識聲音，改用辨識專用收音，請再唸一次整句…");
+      return;
+    }
+    if(transcript){
+      var quietText=lastResultTs&&now-lastResultTs>3000;
+      var quietVoice=!usingStream||!lastVoiceTs||now-lastVoiceTs>2000;
+      var complete=opts.isComplete&&opts.isComplete(transcript);
+      if((complete&&lastResultTs&&now-lastResultTs>1300)||
+         (quietText&&quietVoice&&elapsed>2000)){session.stopAndJudge();return}
+    }else if(heardVoice&&lastVoiceTs&&now-lastVoiceTs>4500&&modeElapsed>6000){
+      /* 有聲音進來卻完全沒辨識文字：多半串流與辨識搶麥克風 */
+      if(usingStream&&switchToSrOnly("🎤 有聽到聲音但辨識沒收到，改用辨識專用收音，請再唸一次整句…"))return;
+      if(modeElapsed>20000){finalize();return}
+      hintEl.textContent="🎤 有聽到聲音，辨識中…請再唸一次整句。";
+      if(recogInst&&recogOn){try{recogInst.stop()}catch(e){}}
+      lastVoiceTs=now; /* 避免每 100ms 重複觸發 */
+    }else if(!heardVoice&&!transcript){
+      if(modeElapsed>5000&&!noVoiceHinted){
+        noVoiceHinted=true;
+        hintEl.textContent=usingStream?
+          "🎤 還沒聽到聲音：看音量條，唸的時候要有跳動。靠近麥克風開始唸英文…":
+          "🎤 還沒辨識到聲音，靠近麥克風開始唸英文…";
+      }
+      if(modeElapsed>12000){
+        if(usingStream&&switchToSrOnly("🎤 一直沒收到聲音，改用辨識專用收音，請再唸一次整句…"))return;
+        finalize();return;
+      }
+    }
+    if(elapsed>maxMs)session.stopAndJudge();
+  }
+  function startMonitor(withStream){startRecMonitor(withStream,tick)}
+  /* getUserMedia 先行：先拿到權限與串流，再啟動辨識 */
+  if(mic)mic.classList.add("listening");
+  hintEl.textContent="正在請求麥克風權限，請在跳出的詢問選「允許」…";
+  setLevel(0,true);
+  requestMic(function(s){
+    if(done){stopMicStream(s);return}
+    if(srOnlyMode){
+      /* 此裝置串流會擋辨識：權限確認後放開串流，辨識專用收音 */
+      stopMicStream(s);
+      clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons();
+      usingStream=false;stream=null;
+      fallbackMsg="🔴 正在聽…唸完整句停頓一下（或再點麥克風），自動逐字比對：唸對綠、唸錯紅。（這次無法回放自己聲音）";
+      startMonitor(null);startSR(null);
+      return;
+    }
+    stream=s;usingStream=!!s;
+    if(s)startOwnRecording(s);
+    else{clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons()}
+    startMonitor(s);startSR(s);
+  },function(err){
+    if(done)return;
+    micErr=err;
+    if(micPolicyAllowed()===false){fatalError="blocked";finalize();return}
+    /* getUserMedia 被擋：改由語音辨識走另一條權限路徑 */
+    usingStream=false;stream=null;
+    clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons();
+    fallbackMsg="🔴 正在聽…唸完整句停頓一下（或再點麥克風），自動逐字比對：唸對綠、唸錯紅。（這次無法回放自己聲音）";
+    startMonitor(null);startSR(null);
+  });
+  return session;
+}
+
 /* ---- 逐字比對（真正核對範例音與使用者輸入音）----
    SpeechRecognition 回傳的文字與範例句依「順序」逐字對齊
    （動態規劃 edit alignment），每個單字 individually 判定：
@@ -7182,7 +7495,8 @@ function renderSpeakQ(q){
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spPlayPause" aria-label="暫停範例">⏸</button>'+
     '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，無法辨識發音":micUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始唸，唸完再點一次（或停頓）自動逐字比對；唸完可回放自己聲音":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
+    '<div class="sp-level" id="spLevel" aria-hidden="true"><span class="sp-level-label">音量</span><span class="sp-level-track"><i class="sp-level-fill"></i></span></div>'+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始唸，看音量條有跳動就是有收到音；唸完停頓或再點一次，自動逐字比對":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
     '<button type="button" class="sp-btn" id="spSkip"'+(micUsable?" hidden":"")+'>跳過（未辨識，不計對）</button></div>'+
@@ -7321,140 +7635,46 @@ function renderSpeakQ(q){
     if(keys.every(function(i){return shownBlanks[i]})){showAnswer();return}
     renderLive(null);
   });
-  var micBusy=false,micStream=null,sessionActive=false,stopAndJudge=null;
+  var micSession=null;
   function tryMic(){
-    if(micBusy||learnState.answeredQ)return;
-    micBusy=true;
+    if(learnState.answeredQ)return;
+    /* 錄音中再按一次麥克風＝「我唸完了」：停止並逐字辨識比對 */
+    if(micSession&&micSession.isActive()){micSession.stopAndJudge();return}
     try{speechSynthesis.cancel()}catch(e){}
     stopOwnPlayback();primeRecAudioCtx();
-    hintEl.textContent="正在請求麥克風權限，請在跳出的詢問選「允許」…";
-    requestMic(function(stream){
-      micBusy=false;micStream=stream;q.micErr=null;startRecog(stream);
-    },function(err){
-      micBusy=false;mic.classList.remove("listening");
-      if(micPolicyAllowed()===false){skipBtn.hidden=false;showMicDenied(hintEl,err,tryMic);return}
-      /* getUserMedia 被擋下時，改直接啟動語音辨識走另一條權限路徑；
-         這條路徑拿不到錄音串流，無法回放自己聲音。 */
-      q.micErr=err;
-      hintEl.textContent="麥克風請求被擋，改用語音辨識再請求一次，請在跳出的詢問選「允許」…";
-      startRecog(null);
-    });
-  }
-  if(SR)mic.addEventListener("click",function(){
-    /* 錄音中再按一次麥克風＝「我唸完了」：立即停止並辨識比對。
-       沒辨識到文字時不算完成，回到可重唸狀態（不打勾、不計對）。 */
-    if(sessionActive){if(stopAndJudge)stopAndJudge();return}
-    tryMic();
-  });
-  function startRecog(stream){
     q.transcript="";q.recogError=null;transEl.textContent="";renderLive(null);
-    if(stream)startOwnRecording(stream);
-    else{clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons()}
-    recog=new SR();recog.lang="en-US";recog.continuous=false;
-    recog.interimResults=true;recog.maxAlternatives=1;
-    var finalText="",startedTs=Date.now(),lastResultTs=startedTs,
-        heardVoice=false,voiceFrames=0,lastVoiceTs=0,
-        autoStopped=false,sessionDone=false,manualStop=false;
-    var wordN=l[3].split(/\s+/).length;
-    var maxMs=Math.min(30000,Math.max(14000,wordN*1100+5000));
-    var listeningHint="🔴 正在聽…唸完整句，再點一次麥克風（或停頓）自動逐字比對：唸對綠、唸錯紅。"+(stream?"":"（這次無法回放）");
-    function finishRecog(){
-      if(sessionDone)return;sessionDone=true;sessionActive=false;stopAndJudge=null;
-      recogOn=false;mic.classList.remove("listening");
-      stopRecMonitor();stopOwnRecording();stopMicStream(micStream);micStream=null;
-      if(currentRecogFinish===finishRecog)currentRecogFinish=null;
-      var current=learnState&&learnState.qs[learnState.i]===q&&document.body.contains(sentEl);
-      if(!current||learnState.answeredQ)return;
-      if(q.transcript&&wordUnits(q.transcript,true).length){
+    micSession=startRecogSession({
+      sentence:l[3],mic:mic,hintEl:hintEl,levelEl:$("#spLevel"),
+      isCurrent:function(){return !!(learnState&&learnState.qs[learnState.i]===q&&
+        document.body.contains(sentEl)&&!learnState.answeredQ)},
+      isComplete:function(text){var r=judgeSentence(l[3],text);return r.ok===r.total},
+      onLive:function(text){
+        q.transcript=text;
+        if(!text){transEl.textContent="";renderLive(null);return}
+        var res=judgeSentence(l[3],text);
+        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
+        renderLive(liveJudged(l[3],text));
+      },
+      onDone:function(text){
+        q.transcript=text;
         hintEl.textContent="✅ 辨識完成：綠色唸對、紅色唸錯或漏唸。";
-        showResult(judgeSentence(l[3],q.transcript),q.transcript);
-        return;
-      }
-      /* 未辨識到任何英文：不完成、不打勾，留在這一題重唸或跳過 */
-      mic.disabled=false;revealBtn.disabled=false;skipBtn.hidden=false;
-      renderLive(null);
-      transEl.textContent="辨識結果：（無）未辨識不計對。";
-      if(q.recogError==="not-allowed"||q.recogError==="service-not-allowed")
-        showMicDenied(hintEl,q.micErr||{name:q.recogError},tryMic);
-      else if(q.recogError==="audio-capture")
-        hintEl.textContent="❌ 找不到可用的麥克風，無法辨識。檢查麥克風後再點一次，或跳過這題（未辨識，不計對）。";
-      else if(q.recogError==="network")
-        hintEl.textContent="❌ 語音辨識服務連不上，無法核對。再點麥克風試一次，或跳過這題（未辨識，不計對）。";
-      else
-        hintEl.textContent="❌ 沒有辨識到英文，未辨識不計對。靠近麥克風再點一次大聲唸，或跳過這題。";
-    }
-    currentRecogFinish=finishRecog;
-    sessionActive=true;
-    stopAndJudge=function(){
-      if(sessionDone||manualStop)return;
-      manualStop=true;autoStopped=true;
-      mic.disabled=true;
-      hintEl.textContent="⏳ 唸完了，逐字辨識比對中…";
-      stopRecog();
-      /* 給辨識器時間送回最後結果再收尾比對 */
-      setTimeout(function(){if(currentRecogFinish===finishRecog)finishRecog()},1500);
-    };
-    recog.onresult=function(ev){
-      var interim="";
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript+" ";
-        else interim+=ev.results[i][0].transcript;
-      }
-      q.transcript=(finalText+interim).trim();
-      lastResultTs=Date.now();
-      if(q.transcript){
-        var res=judgeSentence(l[3],q.transcript);
-        transEl.textContent="您說的："+q.transcript+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
-        renderLive(liveJudged(l[3],q.transcript));
-      }
-    };
-    recog.onerror=function(ev){
-      q.recogError=ev.error;
-      setTimeout(function(){if(!sessionDone&&currentRecogFinish===finishRecog)finishRecog()},900);
-    };
-    recog.onend=finishRecog;
-    recog.onspeechend=function(){
-      if(sessionDone||autoStopped)return;
-      autoStopped=true;
-      hintEl.textContent="⏳ 偵測到你說完了，逐字辨識比對中…";
-      setTimeout(function(){if(recogOn)stopRecog()},700);
-    };
-    recog.onstart=function(){hintEl.textContent=listeningHint};
-    recogOn=true;mic.classList.add("listening");
-    hintEl.textContent=listeningHint;
-    startRecMonitor(stream,function(analyser){
-      if(sessionDone||autoStopped)return;
-      var now=Date.now(),elapsed=now-startedTs;
-      if(analyser){
-        var rms=analyserRms(analyser);
-        if(rms>0.015){voiceFrames++;if(voiceFrames>=2){heardVoice=true;lastVoiceTs=now}}
-        else if(heardVoice&&rms>0.01)lastVoiceTs=now;
-        else voiceFrames=0;
-      }
-      var voiceDone=heardVoice&&lastVoiceTs&&now-lastVoiceTs>1800&&elapsed>1500;
-      var textDone=!!q.transcript&&now-lastResultTs>2400&&elapsed>1500;
-      var voiceNoText=heardVoice&&!q.transcript&&lastVoiceTs&&now-lastVoiceTs>3000&&elapsed>4000;
-      var noSpeech=!heardVoice&&!q.transcript&&elapsed>10000;
-      if(voiceDone||textDone||voiceNoText||noSpeech||elapsed>maxMs){
-        autoStopped=true;
-        hintEl.textContent=noSpeech?"⏳ 還沒有聽到聲音，停止聆聽…":"⏳ 偵測到你說完了，逐字辨識比對中…";
-        stopRecog();
+        showResult(judgeSentence(l[3],text),text);
+      },
+      onFail:function(code,micErr){
+        /* 未辨識到：不打勾、不計對，留在這一題重唸或跳過，並顯示原因 */
+        q.recogError=code;if(micErr)q.micErr=micErr;
+        mic.disabled=false;revealBtn.disabled=false;skipBtn.hidden=false;
+        renderLive(null);
+        transEl.textContent="辨識結果：（無）未辨識不計對。";
+        hintEl.innerHTML=recogFailHtml(code,micErr,"未辨識不計對");
+        var b=hintEl.querySelector("[data-mic-retry]");
+        if(b)b.addEventListener("click",tryMic);
       }
     });
-    try{recog.start()}catch(e){
-      q.recogError="start-failed";
-      finishRecog();
-    }
   }
+  if(SR)mic.addEventListener("click",tryMic);
 }
 
-function stopRecog(){
-  stopRecMonitor();stopOwnRecording();
-  if(recog&&recogOn){try{recog.stop()}catch(e){}}
-  recogOn=false;
-  var f=currentRecogFinish;
-  if(f)setTimeout(function(){if(currentRecogFinish===f)f()},3000);
-}
 
 /* ---- 字母組合題 ---- */
 function renderComboQ(q){
@@ -7903,8 +8123,8 @@ function setupWrongSpeak(e,box){
   var sentEl=box.querySelector("#wSpeakSent"),hintEl=box.querySelector("#wMicHint"),
       transEl=box.querySelector("#wTranscript"),mic=box.querySelector("#wMic"),
       skipBtn=box.querySelector("#wSkip"),fb=box.querySelector("#wrongFb");
-  var transcript="",recogError=null,micErr=null,micBusy=false,micStream=null,
-      sessionActive=false,stopAndJudge=null,bestRes=null,bestTranscript="";
+  var transcript="",recogError=null,micErr=null,
+      bestRes=null,bestTranscript="";
   function reveal(judged){sentEl.innerHTML=sentenceHtml(e.q,[],true,judged)}
   function extraNote(res){
     return res.extra.length?'<p class="sp-sub">多唸了：'+esc(res.extra.join("、"))+"</p>":"";
@@ -7960,121 +8180,40 @@ function setupWrongSpeak(e,box){
       esc(e.say||e.q)+'">🔊 聽範例練習</button></div>';
     $("#wrongNext").disabled=false;
   });
+  var micSession=null;
   function tryMic(){
-    if(micBusy||st.answered)return;
-    micBusy=true;
+    if(st.answered)return;
+    if(micSession&&micSession.isActive()){micSession.stopAndJudge();return}
     try{speechSynthesis.cancel()}catch(err){}
     stopOwnPlayback();primeRecAudioCtx();
-    hintEl.textContent="正在請求麥克風權限，請在跳出的詢問選「允許」…";
-    requestMic(function(stream){
-      micBusy=false;micStream=stream;micErr=null;startRecog(stream);
-    },function(err){
-      micBusy=false;mic.classList.remove("listening");
-      if(micPolicyAllowed()===false){skipBtn.hidden=false;showMicDenied(hintEl,err,tryMic);return}
-      micErr=err;
-      hintEl.textContent="麥克風請求被擋，改用語音辨識再請求一次，請在跳出的詢問選「允許」…";
-      startRecog(null);
-    });
-  }
-  if(SR)mic.addEventListener("click",function(){
-    if(sessionActive){if(stopAndJudge)stopAndJudge();return}
-    tryMic();
-  });
-  function startRecog(stream){
     transcript="";recogError=null;transEl.textContent="";reveal(null);
-    if(stream)startOwnRecording(stream);
-    else{clearOwnVoice();ownRecState="unavailable";syncOwnPlayButtons()}
-    recog=new SR();recog.lang="en-US";recog.continuous=false;
-    recog.interimResults=true;recog.maxAlternatives=1;
-    var finalText="",startedTs=Date.now(),lastResultTs=startedTs,
-        heardVoice=false,voiceFrames=0,lastVoiceTs=0,
-        autoStopped=false,sessionDone=false,manualStop=false;
-    var wordN=e.q.split(/\s+/).length;
-    var maxMs=Math.min(30000,Math.max(14000,wordN*1100+5000));
-    var listeningHint="🔴 正在聽…唸完整句，再點一次麥克風（或停頓）自動逐字比對：唸對綠、唸錯紅。"+(stream?"":"（這次無法回放）");
-    function finishRecog(){
-      if(sessionDone)return;sessionDone=true;sessionActive=false;stopAndJudge=null;
-      recogOn=false;mic.classList.remove("listening");
-      stopRecMonitor();stopOwnRecording();stopMicStream(micStream);micStream=null;
-      if(currentRecogFinish===finishRecog)currentRecogFinish=null;
-      if(wrongState!==st||st.answered||!document.body.contains(sentEl))return;
-      if(transcript&&wordUnits(transcript,true).length){
+    micSession=startRecogSession({
+      sentence:e.q,mic:mic,hintEl:hintEl,levelEl:box.querySelector("#wLevel"),
+      isCurrent:function(){return wrongState===st&&!st.answered&&document.body.contains(sentEl)},
+      isComplete:function(text){var r=judgeSentence(e.q,text);return r.ok===r.total},
+      onLive:function(text){
+        transcript=text;
+        if(!text){transEl.textContent="";reveal(null);return}
+        var res=judgeSentence(e.q,text);
+        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
+        sentEl.innerHTML=sentenceHtml(e.q,[],true,liveJudged(e.q,text));
+      },
+      onDone:function(text){
+        transcript=text;
         hintEl.textContent="✅ 辨識完成：綠色唸對、紅色唸錯或漏唸。";
-        showResult(judgeSentence(e.q,transcript),transcript);
-        return;
-      }
-      mic.disabled=false;skipBtn.hidden=false;reveal(null);
-      transEl.textContent="辨識結果：（無）未辨識不標已掌握。";
-      if(recogError==="not-allowed"||recogError==="service-not-allowed")
-        showMicDenied(hintEl,micErr||{name:recogError},tryMic);
-      else if(recogError==="audio-capture")
-        hintEl.textContent="❌ 找不到可用的麥克風，無法辨識。檢查麥克風後再點一次，或跳過這題（未辨識，不標已掌握）。";
-      else if(recogError==="network")
-        hintEl.textContent="❌ 語音辨識服務連不上，無法核對。再點麥克風試一次，或跳過這題（未辨識，不標已掌握）。";
-      else
-        hintEl.textContent="❌ 沒有辨識到英文，未辨識不標已掌握。靠近麥克風再點一次大聲唸，或跳過這題。";
-    }
-    currentRecogFinish=finishRecog;
-    sessionActive=true;
-    stopAndJudge=function(){
-      if(sessionDone||manualStop)return;
-      manualStop=true;autoStopped=true;mic.disabled=true;
-      hintEl.textContent="⏳ 唸完了，逐字辨識比對中…";
-      stopRecog();
-      setTimeout(function(){if(currentRecogFinish===finishRecog)finishRecog()},1500);
-    };
-    recog.onresult=function(ev){
-      var interim="";
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        if(ev.results[i].isFinal)finalText+=ev.results[i][0].transcript+" ";
-        else interim+=ev.results[i][0].transcript;
-      }
-      transcript=(finalText+interim).trim();
-      lastResultTs=Date.now();
-      if(transcript){
-        var res=judgeSentence(e.q,transcript);
-        transEl.textContent="您說的："+transcript+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
-        sentEl.innerHTML=sentenceHtml(e.q,[],true,liveJudged(e.q,transcript));
-      }
-    };
-    recog.onerror=function(ev){
-      recogError=ev.error;
-      setTimeout(function(){if(!sessionDone&&currentRecogFinish===finishRecog)finishRecog()},900);
-    };
-    recog.onend=finishRecog;
-    recog.onspeechend=function(){
-      if(sessionDone||autoStopped)return;
-      autoStopped=true;
-      hintEl.textContent="⏳ 偵測到你說完了，逐字辨識比對中…";
-      setTimeout(function(){if(recogOn)stopRecog()},700);
-    };
-    recog.onstart=function(){hintEl.textContent=listeningHint};
-    recogOn=true;mic.classList.add("listening");
-    hintEl.textContent=listeningHint;
-    startRecMonitor(stream,function(analyser){
-      if(sessionDone||autoStopped)return;
-      var now=Date.now(),elapsed=now-startedTs;
-      if(analyser){
-        var rms=analyserRms(analyser);
-        if(rms>0.015){voiceFrames++;if(voiceFrames>=2){heardVoice=true;lastVoiceTs=now}}
-        else if(heardVoice&&rms>0.01)lastVoiceTs=now;
-        else voiceFrames=0;
-      }
-      var voiceDone=heardVoice&&lastVoiceTs&&now-lastVoiceTs>1800&&elapsed>1500;
-      var textDone=!!transcript&&now-lastResultTs>2400&&elapsed>1500;
-      var voiceNoText=heardVoice&&!transcript&&lastVoiceTs&&now-lastVoiceTs>3000&&elapsed>4000;
-      var noSpeech=!heardVoice&&!transcript&&elapsed>10000;
-      if(voiceDone||textDone||voiceNoText||noSpeech||elapsed>maxMs){
-        autoStopped=true;
-        hintEl.textContent=noSpeech?"⏳ 還沒有聽到聲音，停止聆聽…":"⏳ 偵測到你說完了，逐字辨識比對中…";
-        stopRecog();
+        showResult(judgeSentence(e.q,text),text);
+      },
+      onFail:function(code,err){
+        recogError=code;if(err)micErr=err;
+        mic.disabled=false;skipBtn.hidden=false;reveal(null);
+        transEl.textContent="辨識結果：（無）未辨識不標已掌握。";
+        hintEl.innerHTML=recogFailHtml(code,err,"未辨識不標已掌握");
+        var b=hintEl.querySelector("[data-mic-retry]");
+        if(b)b.addEventListener("click",tryMic);
       }
     });
-    try{recog.start()}catch(err){
-      recogError="start-failed";
-      finishRecog();
-    }
   }
+  if(SR)mic.addEventListener("click",tryMic);
 }
 function renderWrongQ(){
   var st=wrongState;
@@ -8108,7 +8247,8 @@ function renderWrongQ(){
       '<div class="sp-controls">'+
       '<button type="button" class="sp-round" data-speak="'+esc(e.say||e.q)+'" aria-label="聽範例">🔊</button>'+
       '<button type="button" class="sp-round main" id="wMic" aria-label="'+(wBlocked?"麥克風未被外層框架放行，無法辨識發音":wUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(wUsable?"":" disabled")+'>🎤</button></div>'+
-      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風開始唸，唸完再點一次（或停頓）自動逐字比對；正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
+      '<div class="sp-level" id="wLevel" aria-hidden="true"><span class="sp-level-label">音量</span><span class="sp-level-track"><i class="sp-level-fill"></i></span></div>'+
+      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風開始唸，看音量條有跳動就是有收到音；唸完停頓或再點一次，自動逐字比對；正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
       '<p class="wrong-transcript" id="wTranscript" aria-live="polite"></p>'+
       '<div class="sp-actions"><button type="button" class="sp-btn" id="wSkip"'+(wUsable?" hidden":"")+'>跳過（未辨識，不標已掌握）</button></div>';
   }else{
