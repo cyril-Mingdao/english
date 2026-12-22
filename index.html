@@ -1648,10 +1648,10 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
-      <li><b>進度與隱私</b>：進度只存本機瀏覽器；觸擊人次由外部計數服務全站累計（每次開啟計一次，只送計數請求、不送個資）。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
+      <li><b>進度與隱私</b>：進度只存本機瀏覽器。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <div class="ft-bottom">
-      <span class="visit-badge" id="visitBadge" title="全站累計，每次開啟計一次">觸擊人次 <b>…</b></span>
+      <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -1739,7 +1739,6 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 <!-- 手掌長母音 -->
 <section class="view" id="view-palm">
   <h2>✋ 手掌長母音</h2>
-  <p class="lede">五根手指記 A、E、I、O、U 的長母音，手掌記 /u/。點手指、拼法、單字都發音；點單字開點讀筆。</p>
   <div id="palmBody"></div>
   <p class="palm-note">記法：伸出手掌，依序唸 A /eɪ/、E /i/、I /aɪ/、O /oʊ/、U /ju/，最後拍手掌唸 /u/。</p>
 </section>
@@ -3458,7 +3457,13 @@ if("speechSynthesis" in window)speechSynthesis.getVoices();
 /* ============ 導覽 ============ */
 var NAV=[["learn","⚡ 學習模式"],["home","🏠 首頁"],["saved","🔖 收藏句"],["split","✂️ 拆字練習"],["cards44","🎴 44音牌卡"],["flash","🃏 閃卡"],["quiz","📝 測驗"],["plan","📅 14天計畫"]];
 var curView="home";
+/* 手機返回鈕：離開首頁時推入一筆 history（之後在各頁間切換只換掉這一筆），
+   按返回（popstate）一律回首頁，不直接離開網站；在首頁按返回則照常離開。 */
+var histPushed=false;   /* 目前這筆 history 是我們推入的非首頁筆 */
+var histFromPop=false;  /* 正在處理 popstate，go() 不要再動 history */
+var histSelfBack=false; /* 點「首頁」時自己呼叫 history.back()，該次 popstate 不處理 */
 function go(view){
+  var prevView=curView;
   curView=view;
   document.body.dataset.view=view;
   if(view!=="learn")document.body.classList.remove("learn-focus");
@@ -3473,7 +3478,30 @@ function go(view){
   if(view==="saved")renderSaved();
   if(view==="home")renderHomeLearn();
   if(view==="palm")renderPalm();
+  if(!histFromPop){
+    try{
+      if(view!=="home"){
+        if(histPushed)history.replaceState({engView:view},"");
+        else{history.pushState({engView:view},"");histPushed=true}
+      }else if(prevView!=="home"&&histPushed){
+        /* 點導覽「首頁」回來：退掉推入的那一筆，之後按返回不會多按一次 */
+        histPushed=false;histSelfBack=true;history.back();
+      }
+    }catch(e){histPushed=false;histSelfBack=false}
+  }
 }
+window.addEventListener("popstate",function(){
+  if(histSelfBack){histSelfBack=false;histPushed=false;return}
+  histPushed=false;
+  if(curView==="home")return;
+  histFromPop=true;
+  try{
+    try{closePen()}catch(e){}
+    if(curView==="learn"&&learnState)quitLearn();
+    else go("home");
+  }catch(e){try{go("home")}catch(e2){}}
+  histFromPop=false;
+});
 $("#nav").innerHTML=NAV.map(function(n){return '<button type="button" data-go="'+n[0]+'">'+n[1]+"</button>"}).join("");
 /* 全螢幕鈕（導覽列右側四角框，點了進全螢幕、再點退出） */
 var FS_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -6560,8 +6588,6 @@ go("home");
   function show(total,isLocal){
     badge.innerHTML="觸擊人次 <b>"+total.toLocaleString("zh-TW")+"</b>"+
       (isLocal?"<span>本機</span>":"");
-    badge.title=isLocal?"外部計數連不上，只計這台裝置開啟次數"
-      :"全站累計，每次開啟計一次";
   }
   if(typeof cached==="number"&&cached>0)show(cached,false);
   var url="https://abacus.jasoncameron.dev/hit"+
