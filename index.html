@@ -44,7 +44,7 @@ img{max-width:100%}
 nav{position:sticky;top:0;z-index:50;background:var(--black);color:#fff;border-bottom:4px solid var(--yellow)}
 .nav-bar{max-width:1080px;margin:0 auto;padding:8px clamp(10px,3vw,16px);display:flex;align-items:center;gap:6px}
 .nav-tools{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
-.nav-in{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.nav-in{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 .fs-btn{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;color:#fff;border:2px solid transparent;border-radius:12px}
 .fs-btn:hover{background:rgba(255,255,255,.14)}
 .fs-btn svg{width:22px;height:22px;display:block}
@@ -423,7 +423,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   padding:3px 11px;color:var(--muted);text-align:right;font-size:12.5px;
   font-weight:500;letter-spacing:.02em;line-height:1.5;white-space:nowrap}
 /* ===== 學習模式（參考 Speak 介面：淺灰底、白卡、挖空、綠色高亮；主色用黑黃） ===== */
-.sp-cta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.sp-cta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .sp-saved-btn{background:transparent;color:#fff;border:3px solid #666;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:900;min-height:64px;line-height:1.4}
 .sp-start{background:var(--yellow);color:#111;border:3px solid var(--yellow);border-radius:16px;
   padding:16px 20px;font-size:20px;font-weight:900;min-height:64px;line-height:1.4}
@@ -542,18 +542,18 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   /* 手機導覽列壓扁並凍結在頂部，把空間讓給內容 */
   nav{position:sticky;top:0;border-bottom-width:3px}
   .nav-bar{padding:4px 6px;gap:4px}
-  .nav-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .nav-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
   .nav-tools{gap:3px}
   .fs-btn{width:30px;height:31px;min-height:31px;border-radius:9px}
   .fs-btn svg{width:16px;height:16px}
   .home-btn svg{width:17px;height:17px}
-  .nav-in button{font-size:clamp(11.5px,3.4vw,12.5px);line-height:1.25;padding:3px 1px;min-height:32px;border-width:1.5px}
+  .nav-in button{font-size:clamp(10.5px,2.9vw,12px);letter-spacing:-.02em;line-height:1.25;padding:3px 0;min-height:32px;border-width:1.5px}
   .hero{margin:12px 0;border-radius:18px;padding:18px 16px}
   .hero h1{font-size:29px}
   .hero p{font-size:15px}
-  .sp-cta{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;margin-top:14px}
-  .sp-start{font-size:17.5px;padding:13px 10px;min-height:58px}
-  .sp-saved-btn{font-size:15px;padding:13px 8px;min-height:58px}
+  .sp-cta{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+  .sp-start{font-size:16px;padding:12px 6px;min-height:58px;line-height:1.35}
+  .sp-saved-btn{font-size:14.5px;padding:12px 5px;min-height:58px;line-height:1.35}
   #homeLearn .sp-chip{font-size:13px;padding:6px 3px}
   h2.sec{font-size:21px;margin:24px 0 4px}
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1173,7 +1173,7 @@ body[data-p44mode="quiz"] #p44Filter{display:none!important}
 /* 平板導覽列壓扁：一列 8 顆，不再折兩列 */
 @media(min-width:641px) and (max-width:900px){
   .nav-bar{padding:5px 10px;gap:6px}
-  .nav-in{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .nav-in{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
   .nav-in button{font-size:clamp(11px,1.75vw,14.5px);padding:4px 1px;min-height:34px;letter-spacing:0}
   .nav-tools{flex-direction:row;gap:2px}
   .fs-btn{width:32px;height:32px;min-height:32px;border-radius:9px}
@@ -1703,6 +1703,115 @@ body.learn-focus .sp-feedback.show .sp-nextbar{
   #view-learn .sp-card:has(.sp-feedback.show) .sp-opts.opts-long.opts-3{
     min-height:calc(3*40px + 20px)}
 }
+
+/* ===== 錯題本（2026-12-22）：答錯自動收入，只練錯題答對標已掌握 ===== */
+.wrong-note{margin-top:8px;font-weight:900;font-size:.92em}
+.wrong-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
+.wrong-counts{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+.wrong-counts b{font-size:clamp(22px,4.5vw,30px);font-weight:900}
+.wrong-counts span{color:var(--muted);font-weight:800}
+.wrong-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wrong-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:14px}
+.wrong-card{background:var(--surface);border:2.5px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:4px 4px 0 var(--line)}
+.wrong-card.mastered{opacity:.72}
+.wrong-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--muted);
+  font-size:13.5px;font-weight:800;line-height:1.5}
+.wrong-src{background:var(--yellow);color:#111;border:2px solid var(--line);border-radius:6px;padding:0 8px}
+.wrong-tag{border:2px solid var(--bad);color:var(--bad);border-radius:6px;padding:0 8px}
+.wrong-tag.ok{border-color:var(--good);color:var(--good)}
+.wrong-q{margin:0;font-size:19px;font-weight:900;line-height:1.5;overflow-wrap:break-word}
+.wrong-ans{display:flex;flex-direction:column;gap:3px;font-size:16px;line-height:1.55;overflow-wrap:break-word}
+.wrong-ans .your b{color:var(--bad)}
+.wrong-ans .right b{color:var(--good)}
+.wrong-card img.wrong-sym{width:34px;height:34px;object-fit:contain;vertical-align:middle}
+.wrong-card .p44-pair.wrong-sym{display:inline-flex;width:72px;vertical-align:middle}
+.wrong-explain{margin:0;color:var(--muted);font-size:15px;line-height:1.65;overflow-wrap:break-word}
+.wrong-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.wrong-actions .btn{flex:1 1 120px}
+.wrong-del{color:var(--bad)}
+.wrong-danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+/* 刪除／清空確認（頁內，不用瀏覽器對話框） */
+.wrong-confirm{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);padding:18px}
+.wrong-confirm.on{display:flex}
+.wrong-confirm-box{background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:22px;max-width:440px;width:100%;min-width:0}
+.wrong-confirm-box h3{margin:0 0 8px;font-size:22px;font-weight:900;line-height:1.4}
+.wrong-confirm-box p{margin:0;color:var(--muted);line-height:1.65;overflow-wrap:break-word}
+.wrong-confirm-actions{display:flex;gap:10px;margin-top:18px}
+.wrong-confirm-actions .btn{flex:1 1 0;min-width:0}
+/* 只練錯題：一屏（導覽凍結、題卡填滿、解釋框內捲），選項 2×2／1×4 同全站規則 */
+body.wrong-focus{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+body.wrong-focus nav{flex:0 0 auto}
+body.wrong-focus .wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.wrong-focus #view-wrong.on{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.wrong-focus #view-wrong>h2,body.wrong-focus #view-wrong>.lede{display:none}
+#wrongBody{min-width:0}
+body.wrong-focus #wrongBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#wrongStage{display:flex;flex-direction:column}
+body.wrong-focus #wrongStage{flex:1 1 auto;min-height:0;margin-top:10px;
+  padding:clamp(12px,2.2dvh,24px) clamp(14px,3vw,32px);overflow:hidden}
+#wrongStage>*{flex:0 0 auto;min-width:0}
+#wrongStage .bar{height:clamp(10px,1.8dvh,14px)}
+#wrongStage .meta{margin:clamp(6px,1.2dvh,10px) 0 0;font-size:clamp(13.5px,2dvh,16px);line-height:1.45}
+#wrongStage .quiz-q{font-size:clamp(20px,min(3vw,4.4dvh),36px);margin:clamp(10px,2.2dvh,20px) 0 clamp(8px,1.6dvh,14px)}
+#wrongStage .prompt{font-size:clamp(15px,2.4dvh,19px);margin:4px 0 clamp(6px,1.4dvh,12px)}
+#wrongStage .wrong-speak-sent{font-size:clamp(24px,min(5.5vw,5dvh),42px);margin:clamp(10px,2.4dvh,22px) 0 4px}
+#wrongStage .opts{width:100%;max-width:none;flex:1 1 auto;min-height:0;margin:0;
+  gap:clamp(8px,1.6dvh,14px)}
+#wrongStage .opts.opts-short{grid-auto-rows:minmax(52px,1fr)}
+#wrongStage .opts.opts-long{grid-auto-rows:minmax(44px,1fr)}
+#wrongStage .opts.wrong-self{grid-auto-rows:clamp(64px,12dvh,104px);align-content:center}
+#wrongStage .opts.wrong-self .opt{font-size:clamp(20px,3.2dvh,28px)}
+#wrongStage .opts .opt{min-height:0;display:flex;align-items:center;justify-content:center;
+  padding:8px 14px;font-size:clamp(17px,3.2dvh,30px);line-height:1.35}
+#wrongStage .p44-opts{width:100%;max-width:min(640px,100%);flex:1 1 auto;min-height:0;
+  margin:clamp(6px,1.4dvh,12px) auto 0;grid-auto-rows:minmax(64px,1fr);gap:clamp(8px,1.6dvh,14px)}
+#wrongStage .p44-opts .opt{min-height:0;padding:8px}
+#wrongStage .p44-opts .opt img{width:clamp(52px,11dvh,96px)}
+#wrongStage .p44-opts .opt img.tall{width:auto;height:clamp(66px,14dvh,120px)}
+#wrongStage .feedback{width:100%;max-width:none;margin-top:clamp(8px,1.6dvh,14px);
+  padding:clamp(10px,2dvh,16px) clamp(14px,2.5vw,24px);
+  font-size:clamp(15.5px,min(1.8vw,2.7dvh),21px);line-height:1.6}
+#wrongStage .feedback.show{flex:0 1 auto;min-height:76px;overflow-y:auto;overscroll-behavior:contain}
+#wrongStage:has(.feedback.show) .opts{flex:1 1 0%}
+#wrongStage:has(.feedback.show) .opts.opts-short{min-height:calc(2*clamp(48px,8dvh,72px) + 10px);
+  grid-auto-rows:minmax(clamp(48px,8dvh,72px),1fr)}
+#wrongStage:has(.feedback.show) .opts.opts-long{min-height:calc(4*clamp(40px,6.2dvh,54px) + 30px);
+  grid-auto-rows:minmax(clamp(40px,6.2dvh,54px),1fr)}
+#wrongStage:has(.feedback.show) .opts.opts-long.opts-3{min-height:calc(3*clamp(40px,6.2dvh,54px) + 20px)}
+#wrongStage:has(.feedback.show) .p44-opts{flex:1 1 0%;
+  min-height:calc(2*clamp(62px,10.5dvh,92px) + 10px);
+  grid-auto-rows:minmax(clamp(62px,10.5dvh,92px),1fr)}
+#wrongStage:has(.feedback.show) .p44-opts .opt img{width:clamp(42px,8dvh,66px)}
+#wrongStage:has(.feedback.show) .p44-opts .opt img.tall{width:auto;height:clamp(54px,9.5dvh,80px)}
+#wrongStage:has(.feedback.show) .wrong-listen{display:none}
+#wrongStage:has(.feedback.show) .opts.wrong-self{grid-auto-rows:clamp(56px,10dvh,88px);min-height:0;align-content:center}
+#wrongStage .center.mt{width:100%;flex-wrap:nowrap;gap:8px;margin-top:clamp(8px,1.6dvh,14px)}
+#wrongStage .center.mt .btn{flex:1 1 0;min-width:0;min-height:clamp(46px,7dvh,56px);white-space:nowrap}
+#wrongStage .feedback .btn{min-height:42px;padding:6px 14px;margin-top:8px}
+#wrongStage .wrong-result{margin:auto 0;min-height:0;overflow-y:auto;width:100%}
+#wrongStage .wrong-result-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#wrongStage .wrong-result-actions .btn{flex:1 1 200px;max-width:340px;min-height:54px}
+@media(max-width:640px){
+  .wrong-card{padding:14px;box-shadow:3px 3px 0 var(--line)}
+  .wrong-bar-actions{width:100%}
+  .wrong-bar-actions .btn{flex:1 1 0;min-width:0}
+  body.wrong-focus .wrap{padding-left:10px;padding-right:10px}
+  #wrongStage .opts .opt{font-size:clamp(17px,3.6dvh,30px);padding:6px 10px}
+  #wrongStage:has(.feedback.show) .opts .opt{font-size:clamp(15.5px,3dvh,24px)}
+}
+@media(max-width:640px) and (max-height:700px){
+  #wrongStage:has(.feedback.show) .opts.opts-short{grid-auto-rows:minmax(44px,1fr);
+    min-height:calc(2*44px + 8px)}
+  #wrongStage:has(.feedback.show) .opts.opts-long{grid-auto-rows:minmax(38px,1fr);
+    min-height:calc(4*38px + 24px)}
+  #wrongStage:has(.feedback.show) .opts.opts-long.opts-3{min-height:calc(3*38px + 16px)}
+  #wrongStage:has(.feedback.show) .p44-opts{grid-auto-rows:minmax(56px,1fr);
+    min-height:calc(2*56px + 8px)}
+}
 </style>
 </head>
 <body>
@@ -1849,10 +1958,18 @@ body.learn-focus .sp-feedback.show .sp-nextbar{
   <p class="palm-note">記法：伸出手掌，依序唸 A /eɪ/、E /i/、I /aɪ/、O /oʊ/、U /ju/，最後拍手掌唸 /u/。</p>
 </section>
 
+<!-- 錯題本 -->
+<section class="view" id="view-wrong">
+  <h2>📕 錯題本</h2>
+  <p class="lede">答錯自動收入。只練錯題，答對標已掌握。</p>
+  <div id="wrongBody"></div>
+</section>
+
 </div>
 <div class="pen-overlay" id="penOverlay" role="dialog" aria-modal="true" aria-label="點讀筆：SoR 字卡組合">
   <div class="pen-sheet" id="penSheet"></div>
 </div>
+<div class="wrong-confirm" id="wrongConfirm"></div>
 <script>
 "use strict";
 /* ============ 資料層（未來新增類別：在 CATEGORIES 加一筆、LESSONS 加卡片即可） ============ */
@@ -3855,7 +3972,7 @@ function speak(text,rate){
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 
 /* ============ 導覽 ============ */
-var NAV=[["learn","⚡ 學習模式"],["home","🏠 首頁"],["saved","🔖 收藏句"],["split","✂️ 拆字練習"],["cards44","🎴 44音牌卡"],["flash","🃏 閃卡"],["quiz","📝 測驗"],["plan","📅 14天計畫"]];
+var NAV=[["learn","⚡ 學習模式"],["home","🏠 首頁"],["saved","🔖 收藏句"],["split","✂️ 拆字練習"],["cards44","🎴 44音牌卡"],["flash","🃏 閃卡"],["quiz","📝 測驗"],["wrong","📕 錯題本"],["plan","📅 14天計畫"]];
 var curView="home";
 /* 手機返回鈕：離開首頁時推入一筆 history（之後在各頁間切換只換掉這一筆），
    按返回（popstate）一律回首頁，不直接離開網站；在首頁按返回則照常離開。 */
@@ -3867,6 +3984,7 @@ function go(view){
   curView=view;
   document.body.dataset.view=view;
   if(view!=="learn")document.body.classList.remove("learn-focus");
+  if(view!=="wrong")document.body.classList.remove("wrong-focus");
   document.querySelectorAll(".view").forEach(function(el){el.classList.toggle("on",el.id==="view-"+view)});
   document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===view)});
   window.scrollTo(0,0);
@@ -3876,8 +3994,9 @@ function go(view){
   if(view==="cards44")renderP44();
   if(view==="learn"&&!learnState)renderLearnHome();
   if(view==="saved")renderSaved();
-  if(view==="home")renderHomeLearn();
+  if(view==="home"){renderHomeLearn();renderPracGrid()}
   if(view==="palm")renderPalm();
+  if(view==="wrong")renderWrong();
   if(!histFromPop){
     try{
       if(view!=="home"){
@@ -3991,16 +4110,21 @@ var PRAC_GROUPS=[
     ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
     ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",LESSONS.length+" 張學習卡"],
     ["quiz","📝","選擇題測驗","全站材料生成大題庫，可選題數，即時解說賺 XP 升級。",quizPool().length+" 題"],
+    ["wrong","📕","錯題本","答錯自動收入，只練錯題，答對標已掌握。","待複習 0 題"],
     ["plan","📅","每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾。","14 天"]
   ]]
 ];
-$("#pracGrid").innerHTML=PRAC_GROUPS.map(function(g){
-  return '<h3 class="group-label">'+g[0]+'</h3><div class="pgrid">'+g[1].map(function(p){
-    var attr=p[0].indexOf("cat:")===0?'data-cat="'+p[0].slice(4)+'"':'data-go="'+p[0]+'"';
-    return '<button type="button" class="prac" '+attr+'><span class="ic">'+p[1]+'</span><b>'+p[2]+
-      '</b><span class="d">'+p[3]+'</span><span class="n"><i>'+p[4]+'</i></span></button>';
-  }).join("")+"</div>";
-}).join("");
+function renderPracGrid(){
+  $("#pracGrid").innerHTML=PRAC_GROUPS.map(function(g){
+    return '<h3 class="group-label">'+g[0]+'</h3><div class="pgrid">'+g[1].map(function(p){
+      var attr=p[0].indexOf("cat:")===0?'data-cat="'+p[0].slice(4)+'"':'data-go="'+p[0]+'"';
+      var n=p[0]==="wrong"?"待複習 "+wrongPendingCount()+" 題":p[4];
+      return '<button type="button" class="prac" '+attr+'><span class="ic">'+p[1]+'</span><b>'+p[2]+
+        '</b><span class="d">'+p[3]+'</span><span class="n"><i>'+n+'</i></span></button>';
+    }).join("")+"</div>";
+  }).join("");
+}
+renderPracGrid();
 $("#catGrid").innerHTML=CATEGORIES.filter(function(c){
   return ["cards44","combo","family","roots"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
 }).map(function(c){
@@ -4233,7 +4357,11 @@ function renderSplit(){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
       var ok=b.dataset.opt===w[1],gain=ok?10:2;
-      if(ok)st.score++;else st.wrong.push(w);
+      if(ok)st.score++;else{st.wrong.push(w);
+        wrongAdd({id:"split|"+w[0],src:"拆字練習",kind:"choice",
+          q:w[0]+" 正確的音節拆法是？（大寫＝重音）",opts:[w[1],w[2],w[3]],
+          answer:w[1],your:b.dataset.opt,
+          explain:w[1]+" "+w[4]+"（"+w[5]+"）· "+w[6],say:w[0]});}
       st.xp+=gain;awardXP(gain);
       $("#splitScore").textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP";
       box.querySelectorAll(".opt").forEach(function(x){
@@ -4245,6 +4373,7 @@ function renderSplit(){
       fb.className="feedback show "+(ok?"ok":"no");
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 再想想，正確拆法是：")+'</b> <span class="split">'+esc(w[1])+"</span> "+
         '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）· <span class=\"fb-explain\">"+esc(w[6])+'</span> <b class="xp-gain">+'+gain+" XP</b>"+
+        (ok?"":wrongNote())+
         '<div class="fb-actions"><button type="button" class="btn solid" data-speak="'+esc(w[0])+'">🔊 再聽一次</button></div>';
       $("#splitNext").disabled=false;
       speak(w[0]);
@@ -4376,6 +4505,11 @@ function renderQuiz(){
       if(st.answered)return;st.answered=true;
       var ok=b.dataset.ok==="1",gain=ok?10:2;
       if(ok)st.score++;
+      else wrongAdd({id:"quiz|"+q.q+"|"+q.opts.filter(function(o){return o.ok})[0].t,
+        src:"測驗 · "+q.src,kind:"choice",q:q.q,
+        opts:q.opts.map(function(o){return o.t}),
+        answer:q.opts.filter(function(o){return o.ok})[0].t,
+        your:b.textContent,explain:q.explain});
       st.xp+=gain;awardXP(gain);
       $("#quizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP";
       box.querySelectorAll(".opt").forEach(function(x){
@@ -4387,7 +4521,7 @@ function renderQuiz(){
       fb.className="feedback show "+(ok?"ok":"no");
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 答錯了")+
         '</b> <span class="fb-explain">'+esc(q.explain)+
-        '</span> <b class="xp-gain">+'+gain+" XP</b>";
+        '</span> <b class="xp-gain">+'+gain+" XP</b>"+(ok?"":wrongNote());
       $("#quizNext").disabled=false;
     });
   });
@@ -4704,7 +4838,13 @@ function renderP44Quiz(autoplay){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
       var ok=b.dataset.p44opt===x[0];
-      if(ok)st.score++;$("#p44QuizScore").textContent="得分 "+st.score;
+      if(ok)st.score++;
+      else wrongAdd({id:"p44|"+x[0]+"|"+firstSpell+"|"+x[2],src:"44音聽音選卡",
+        kind:"p44",q:"聽例字 "+x[2]+"，目標拼法 "+firstSpell+" 是哪個注音符號？",
+        opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.p44opt,
+        explain:x[2]+"（"+x[3]+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
+        say:x[2],p44:{spell:firstSpell,word:x[2],zh:x[3],spells:x[4]}});
+      $("#p44QuizScore").textContent="得分 "+st.score;
       $("#p44Body").querySelectorAll("[data-p44opt]").forEach(function(el){
         /* 作答後選項改為點了聽該音單音，方便對照聽辨；
            延後一拍才掛上，避免作答這一下同時觸發單音 */
@@ -4722,7 +4862,7 @@ function renderP44Quiz(autoplay){
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 正確答案是 /"+esc(x[0])+"/")+"</b> "+p44MainSym(x,"p44-fb-sym")+' <span class="split">'+esc(x[2])+"</span>（"+esc(x[3])+"）· /"+esc(x[0])+"/ 常見拼法："+esc(x[4])+(x[7]?" · <span class=\"fb-explain\">"+esc(x[7])+"</span>":"")+
         '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
         '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
-        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span>';
+        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span>'+(ok?"":wrongNote());
       $("#p44QuizNext").disabled=false;
     });
   });
@@ -6127,7 +6267,8 @@ function renderHomeLearn(){
   var st=learnStats(),today=st.days[todayKey()]||{xp:0,spoken:0,sec:0},v=vocabCounts();
   var savedN=Object.keys(savedMap()).length;
   $("#homeLearn").innerHTML=levelHtml("dark")+'<div class="sp-cta"><button type="button" class="sp-start" id="homeStartLearn">⚡ 開始今日學習（10 題）</button>'+
-    '<button type="button" class="sp-saved-btn" data-go="saved">🔖 收藏句（'+savedN+'）</button></div>'+
+    '<button type="button" class="sp-saved-btn" data-go="saved">🔖 收藏句（'+savedN+'）</button>'+
+    '<button type="button" class="sp-saved-btn" data-go="wrong">📕 錯題本（待複習 '+wrongPendingCount()+'）</button></div>'+
     '<div class="sp-chips" style="margin-top:12px"><span class="sp-chip">🔥 連續<b>'+streakOf(st)+' 天</b></span>'+
     '<span class="sp-chip">今日<b>'+(today.xp||0)+' XP</b></span><span class="sp-chip">今日已說<b>'+today.spoken+' 句</b></span>'+
     '<span class="sp-chip">今日學習<b>'+Math.round(today.sec/60)+' 分鐘</b></span></div>';
@@ -6467,7 +6608,8 @@ function renderLearnHome(){
     '<h3 style="font-size:26px;margin:8px 0 4px">今日課程 · 10 題</h3>'+
     '<p class="sp-sub">跟讀說出來 ×3（含單詞家族）· 字母組合 ×1 · 字根詞塊 ×1 · 拆字 ×2 · 44 音聽音選卡 ×1 · 選擇題 ×2<br>題庫共 '+pc.total.toLocaleString("zh-TW")+' 題（跟讀 '+pc.speak+' · 組合 '+pc.combo+' · 字根 '+pc.root+' · 拆字 '+pc.split+' · 44音 '+pc.p44+' · 選擇 '+pc.quiz.toLocaleString("zh-TW")+'），各題型出完才重複<br>🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
     '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnStart">⚡ 開始學習</button>'+
-    '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button></div>'+
+    '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button>'+
+    (wrongPendingCount()?'<button type="button" class="sp-btn" data-go="wrong">📕 只練錯題（待複習 '+wrongPendingCount()+'）</button>':"")+'</div>'+
     (micBlocked
       ?'<p class="sp-sub" style="margin-top:14px">'+MIC_BLOCKED_MSG+"</p>"
       :'<p class="sp-sub" style="margin-top:14px">跟讀題按麥克風說英文，唸完再按一次（或停頓）自動辨識：對的字綠、錯的字紅，可回放自己聲音（錄音只留在裝置記憶體；辨識由瀏覽器提供）。不支援辨識時改按「我唸完了」。</p>')+
@@ -6821,7 +6963,10 @@ function renderSpeakQ(q){
   function lockButtons(){mic.disabled=true;revealBtn.disabled=true;saidBtn.hidden=true}
   function showAnswer(){
     stopRecog();reveal(null);markReviewed();learnState.revealed=true;lockButtons();
-    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，唸一次再繼續。</p><div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
+    wrongAdd({id:"speak|"+q.idx,src:"學習模式 · 跟讀",kind:"speak",
+      q:l[3],opts:[],answer:l[3],your:"（按了顯示答案）",
+      explain:l[4]+"（"+l[1]+"）",say:l[3]});
+    finishAnswer(false,4,'<div class="sp-vs"><span>■ 例子</span></div><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵片語綠底標出，唸一次再繼續。</p>'+wrongNote()+'<div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
     syncOwnPlayButtons();
   }
   revealBtn.addEventListener("click",showAnswer);
@@ -6976,12 +7121,15 @@ function evaluateSpeak(q,l,keys,reveal,markReviewed){
   var res=judgeSentence(l[3],heardCounts(q.transcript));
   var score=res.total?res.ok/res.total:0;
   var ok=score>=0.6;
+  if(!ok)wrongAdd({id:"speak|"+q.idx,src:"學習模式 · 跟讀",kind:"speak",
+    q:l[3],opts:[],answer:l[3],your:q.transcript||"（沒有辨識到）",
+    explain:l[4]+"（"+l[1]+"）",say:l[3]});
   reveal(res.judged);markReviewed();learnState.spoken++;learnState.revealed=true;
   finishAnswer(ok,ok?16:6,
     '<div class="sp-vs"><span>■ 例子</span><span>🗣️ 您</span></div>'+
     '<p class="sp-sub">您說的：「'+esc(q.transcript)+'」</p>'+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+(ok?"唸得很好！":"再聽一次範例跟讀。")+"比對 "+Math.round(score*100)+"%（唸對 "+res.ok+" / "+res.total+' 個字）：<b style="color:var(--good)">綠色唸對</b>、<b style="color:var(--bad)">紅色唸錯或沒唸到</b>。</p>'+
+    '<p class="sp-sub">'+(ok?"唸得很好！":"再聽一次範例跟讀。")+"比對 "+Math.round(score*100)+"%（唸對 "+res.ok+" / "+res.total+' 個字）：<b style="color:var(--good)">綠色唸對</b>、<b style="color:var(--bad)">紅色唸錯或沒唸到</b>。</p>'+(ok?"":wrongNote())+
     '<div class="sp-actions">'+ownPlayBtnHtml()+
     '<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽範例</button></div>');
   syncOwnPlayButtons();
@@ -7032,7 +7180,13 @@ function renderComboQ(q){
         if(x.dataset.lcombo==="1")x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
       speak(c[3].map(function(w){return w[0]}).join(", "));
-      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:30px;margin:4px 0">-'+esc(c[0])+' <span class="sp-hl">'+esc(c[1])+"</span></p>"+
+      if(!ok)wrongAdd({id:"lcombo|"+d.key,src:"學習模式 · 字母組合",kind:"choice",
+        q:(d.mode==="word"?"-"+c[0]+" "+c[1]+" ":"")+prompt,
+        opts:opts.map(function(o){return o.t}),
+        answer:opts.filter(function(o){return o.ok})[0].t,your:b.textContent,
+        explain:"-"+c[0]+" "+c[1]+"。"+c[2]+"（"+c[3].map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）",
+        say:c[3].map(function(w){return w[0]}).join(", ")});
+      finishAnswer(ok,ok?12:3,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">-'+esc(c[0])+' <span class="sp-hl">'+esc(c[1])+"</span></p>"+
         '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(c[2])+"</p>"+
         '<p class="sp-zh">'+c[3].map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
     });
@@ -7088,7 +7242,13 @@ function renderRootQ(q){
         if(x.dataset.lroot==="1")x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
       speak(ws.map(function(w){return w[0]}).join(", "));
-      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(r[0])+' <span class="sp-hl">'+esc(r[1])+"</span></p>"+
+      if(!ok)wrongAdd({id:"lroot|"+d.key,src:"學習模式 · 字根詞塊",kind:"choice",
+        q:(d.mode==="group"?ws.slice(0,3).map(function(w){return w[0]}).join("、")+" ":"")+prompt,
+        opts:opts.map(function(o){return o.t}),
+        answer:opts.filter(function(o){return o.ok})[0].t,your:b.textContent,
+        explain:r[0]+"＝"+r[1]+"。"+r[2]+"（"+ws.map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）",
+        say:ws.map(function(w){return w[0]}).join(", ")});
+      finishAnswer(ok,ok?12:3,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(r[0])+' <span class="sp-hl">'+esc(r[1])+"</span></p>"+
         '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(r[2])+"</p>"+
         '<p class="sp-zh">'+ws.map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
     });
@@ -7142,12 +7302,18 @@ function renderSplitQ(q){
         if(x.dataset.lopt===correct)x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
       speak(d.word);
+      if(!ok)wrongAdd({id:"lsplit|"+d.key,src:"學習模式 · 拆字",kind:"choice",
+        q:(d.mode==="split"?d.word+" ":d.mode==="word"?d.ipa+" ":"")+prompt,
+        opts:opts.slice(),answer:correct,your:b.dataset.lopt,
+        explain:d.word+" "+(d.mode==="split"?d.split:d.ipa)+"（"+d.zh+"）"+
+          (d.mode==="stress"?" 音節："+d.sylIpa+"（ˈ＝重音）":"")+" "+d.note,
+        say:d.word});
       finishAnswer(ok,ok?12:3,
         '<p class="sp-sent" style="font-size:30px;margin:4px 0">'+penWrap(d.word)+
         ' <span class="sp-hl">'+esc(d.mode==="split"?d.split:d.ipa)+"</span></p>"+
         (d.mode==="stress"?'<p class="sp-zh">音節：'+esc(d.sylIpa)+"（ˈ＝重音）</p>":"")+
         '<p class="sp-zh">'+esc(d.zh)+"</p>"+
-        '<p class="sp-sub">'+esc(d.note)+"</p>");
+        '<p class="sp-sub">'+esc(d.note)+"</p>"+(ok?"":wrongNote()));
     });
   });
 }
@@ -7173,10 +7339,15 @@ function renderP44Q(q){
         setTimeout(function(){el.dataset.p44sound=el.dataset.lp44;el.classList.add("soundable");el.title="點一下聽單音"},0);
         if(el.dataset.lp44===x[0])el.classList.add("right");else if(el===b)el.classList.add("wrong");
       });
+      if(!ok)wrongAdd({id:"p44|"+x[0]+"|"+d.spell+"|"+d.word,src:"學習模式 · 44音",
+        kind:"p44",q:"聽例字 "+d.word+"，目標拼法 "+d.spell+" 是哪個注音符號？",
+        opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.lp44,
+        explain:d.word+"（"+d.zh+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
+        say:d.word,p44:{spell:d.spell,word:d.word,zh:d.zh,spells:x[4]}});
       finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(d.word)+"</p>"+
         '<p class="sp-zh">/'+esc(x[0])+"/（"+esc(d.zh)+"）· 拼法 "+esc(d.spell)+" · 常見拼法："+esc(x[4])+"</p>"+
         (x[7]?'<p class="sp-sub">'+esc(x[7])+"</p>":"")+
-        '<p class="sp-sub">作答後點上方任一符號，可聽它的單音對照。</p>'+
+        '<p class="sp-sub">作答後點上方任一符號，可聽它的單音對照。</p>'+(ok?"":wrongNote())+
         '<div class="sp-actions"><button type="button" class="sp-btn" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+"）</button></div>");
     });
   });
@@ -7196,7 +7367,12 @@ function renderQuizQ(q){
         x.disabled=true;
         if(x.dataset.lquiz==="1")x.classList.add("right");else if(x===b)x.classList.add("wrong");
       });
-      finishAnswer(ok,ok?12:3,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item.explain)+"</p>");
+      if(!ok)wrongAdd({id:"quiz|"+item.q+"|"+opts.filter(function(o){return o.ok})[0].t,
+        src:"學習模式 · 選擇題",kind:"choice",q:item.q,
+        opts:opts.map(function(o){return o.t}),
+        answer:opts.filter(function(o){return o.ok})[0].t,
+        your:b.textContent,explain:item.explain});
+      finishAnswer(ok,ok?12:3,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item.explain)+"</p>"+(ok?"":wrongNote()));
     });
   });
 }
@@ -7240,6 +7416,266 @@ function renderSaved(){
   if(start)start.addEventListener("click",function(){go("learn");startLearn("saved",list)});
 }
 
+/* ============ 錯題本 ============
+   學習模式／測驗／拆字／44音答錯自動收入 localStorage（eng-wrong-v1）：
+   題目、你的答案、正解、解說、錯的次數、日期。同題再錯合併計次並
+   回到待複習；只練錯題答對標「已掌握」（清單保留，可移回或刪除）。 */
+var WRONG_KEY="eng-wrong-v1",wrongFilter="pending",wrongState=null,wrongConfirmCb=null;
+function wrongMap(){var m=store(WRONG_KEY);return (m&&typeof m==="object"&&!Array.isArray(m))?m:{}}
+function wrongSave(m){store(WRONG_KEY,m)}
+function wrongList(){
+  var m=wrongMap();
+  return Object.keys(m).map(function(k){return m[k]})
+    .filter(function(e){return e&&e.id&&e.q})
+    .sort(function(a,b){return (b.last||0)-(a.last||0)});
+}
+function wrongPendingCount(){return wrongList().filter(function(e){return !e.mastered}).length}
+function wrongDate(ts){
+  if(!ts)return "";
+  var d=new Date(ts);
+  return d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");
+}
+function wrongAdd(entry){
+  if(!entry||!entry.id)return wrongPendingCount();
+  var m=wrongMap(),now=Date.now(),old=m[entry.id];
+  entry.count=(old?old.count||0:0)+1;
+  entry.first=old&&old.first?old.first:now;
+  entry.last=now;entry.mastered=false;
+  m[entry.id]=entry;
+  var keys=Object.keys(m);
+  if(keys.length>600){ /* 上限 600：先刪最舊的已掌握，再刪最舊的待複習 */
+    keys.sort(function(a,b){return (m[a].last||0)-(m[b].last||0)});
+    var drop=keys.filter(function(k){return m[k].mastered})
+      .concat(keys.filter(function(k){return !m[k].mastered}));
+    while(Object.keys(m).length>600&&drop.length)delete m[drop.shift()];
+  }
+  wrongSave(m);
+  return wrongPendingCount();
+}
+function wrongNote(){
+  return '<div class="wrong-note">📕 已收入錯題本（待複習 '+wrongPendingCount()+' 題）</div>';
+}
+function wrongConfirm(title,body,okLabel,cb){
+  wrongConfirmCb=cb;
+  var ov=$("#wrongConfirm");
+  ov.innerHTML='<div class="wrong-confirm-box" role="alertdialog" aria-modal="true" aria-label="'+esc(title)+'">'+
+    "<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p>"+
+    '<div class="wrong-confirm-actions"><button type="button" class="btn" id="wrongConfirmCancel">取消</button>'+
+    '<button type="button" class="btn wrong-danger" id="wrongConfirmOk">'+esc(okLabel)+"</button></div></div>";
+  ov.classList.add("on");
+  $("#wrongConfirmCancel").addEventListener("click",wrongConfirmClose);
+  $("#wrongConfirmOk").addEventListener("click",function(){
+    var f=wrongConfirmCb;wrongConfirmClose();if(f)f();
+  });
+  ov.onclick=function(e){if(e.target===ov)wrongConfirmClose()};
+  $("#wrongConfirmCancel").focus();
+}
+function wrongConfirmClose(){
+  var ov=$("#wrongConfirm");
+  ov.classList.remove("on");ov.innerHTML="";wrongConfirmCb=null;
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")wrongConfirmClose()});
+function wrongAnswerText(e){return e.kind==="p44"?"/"+e.answer+"/":e.answer}
+function wrongYourText(e){return e.kind==="p44"&&e.your?"/"+e.your+"/":(e.your||"")}
+function wrongCard(e){
+  var p44x=e.kind==="p44"?PHONEMES.filter(function(x){return x[0]===e.answer})[0]:null;
+  return '<article class="wrong-card'+(e.mastered?" mastered":"")+'">'+
+    '<div class="wrong-meta"><span class="wrong-src">'+esc(e.src||"錯題")+"</span>"+
+    (e.mastered?'<span class="wrong-tag ok">✓ 已掌握</span>':'<span class="wrong-tag">待複習</span>')+
+    "<span>錯 "+(e.count||1)+" 次</span><span>"+wrongDate(e.last)+"</span></div>"+
+    '<p class="wrong-q">'+penWrap(e.q)+"</p>"+
+    '<div class="wrong-ans"><span class="your">你的答案：<b>'+esc(wrongYourText(e)||"—")+"</b></span>"+
+    (e.answer!==e.q?'<span class="right">正解：<b>'+esc(wrongAnswerText(e))+"</b>"+
+      (p44x?" "+p44MainSym(p44x,"wrong-sym"):"")+"</span>":"")+"</div>"+
+    (e.explain?'<p class="wrong-explain">'+esc(e.explain)+"</p>":"")+
+    '<div class="wrong-actions">'+
+    (e.say?'<button type="button" class="btn" data-speak="'+esc(e.say)+'">🔊 聽發音</button>':"")+
+    (e.kind==="p44"?'<button type="button" class="btn" data-p44sound="'+esc(e.answer)+'">🔊 聽 /'+esc(e.answer)+"/ 單音</button>":"")+
+    (e.mastered?'<button type="button" class="btn" data-wrong-again="'+esc(e.id)+'">移回待複習</button>':"")+
+    '<button type="button" class="btn wrong-del" data-wrong-del="'+esc(e.id)+'">刪除</button>'+
+    "</div></article>";
+}
+function renderWrong(){
+  wrongState=null;document.body.classList.remove("wrong-focus");
+  var all=wrongList(),
+      pending=all.filter(function(e){return !e.mastered}),
+      mastered=all.filter(function(e){return e.mastered}),
+      list=wrongFilter==="mastered"?mastered:wrongFilter==="all"?all:pending;
+  var counts={pending:pending.length,mastered:mastered.length,all:all.length};
+  var h='<div class="wrong-bar"><div class="wrong-counts"><b>待複習 '+pending.length+"</b>"+
+    "<span>已掌握 "+mastered.length+" · 共 "+all.length+"</span></div>"+
+    '<div class="wrong-bar-actions">'+
+    '<button type="button" class="btn solid" id="wrongStart"'+(pending.length?"":" disabled")+">📕 只練錯題（"+pending.length+"）</button>"+
+    '<button type="button" class="btn" id="wrongClear"'+(all.length?"":" disabled")+">清空</button>"+
+    "</div></div>"+
+    '<div class="sp-filter">'+[["pending","待複習"],["mastered","已掌握"],["all","全部"]].map(function(f){
+      return '<button type="button" data-wrongfilter="'+f[0]+'" class="'+(wrongFilter===f[0]?"on":"")+'">'+
+        f[1]+"（"+counts[f[0]]+"）</button>"}).join("")+"</div>";
+  if(!all.length)
+    h+='<div class="empty">還沒有錯題。<br>學習模式、測驗、拆字、44音答錯的題目，會自動收進這裡。<br><br>'+
+      '<button type="button" class="btn solid" data-go="learn">⚡ 去學習模式</button></div>';
+  else if(!list.length)
+    h+='<div class="empty">'+(wrongFilter==="pending"
+      ?"待複習清空了 🎉<br>已掌握的題目在「已掌握」分頁。"
+      :"這裡目前沒有題目。")+"</div>";
+  else h+='<div class="wrong-list">'+list.map(wrongCard).join("")+"</div>";
+  $("#wrongBody").innerHTML=h;
+  $("#wrongBody").querySelectorAll("[data-wrongfilter]").forEach(function(b){
+    b.addEventListener("click",function(){wrongFilter=b.dataset.wrongfilter;renderWrong()});
+  });
+  var start=$("#wrongStart");
+  if(start)start.addEventListener("click",startWrongPractice);
+  var clear=$("#wrongClear");
+  if(clear)clear.addEventListener("click",function(){
+    wrongConfirm("清空錯題本？",
+      "待複習 "+pending.length+" 題、已掌握 "+mastered.length+" 題都會刪除，不能復原。",
+      "清空",function(){wrongSave({});renderWrong()});
+  });
+  $("#wrongBody").querySelectorAll("[data-wrong-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var e=wrongMap()[b.dataset.wrongDel];if(!e)return;
+      wrongConfirm("刪除這一題？",e.q,"刪除",function(){
+        var m=wrongMap();delete m[e.id];wrongSave(m);renderWrong();
+      });
+    });
+  });
+  $("#wrongBody").querySelectorAll("[data-wrong-again]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var m=wrongMap(),e=m[b.dataset.wrongAgain];
+      if(e){e.mastered=false;m[e.id]=e;wrongSave(m)}
+      renderWrong();
+    });
+  });
+}
+/* ---- 只練錯題 ---- */
+function startWrongPractice(){
+  var pending=wrongList().filter(function(e){return !e.mastered});
+  if(!pending.length){renderWrong();return}
+  wrongState={deck:shuffle(pending.map(function(e){return e.id})),
+    i:0,score:0,xp:0,answered:false,masteredNow:0};
+  document.body.classList.add("wrong-focus");window.scrollTo(0,0);
+  renderWrongQ();
+}
+function wrongFinish(e,ok,fbHtml){
+  var st=wrongState;if(!st||st.answered)return;st.answered=true;
+  var gain=ok?10:2;st.xp+=gain;awardXP(gain);
+  var m=wrongMap(),cur=m[e.id];
+  if(cur){
+    if(ok){cur.mastered=true;st.masteredNow++;st.score++}
+    else{cur.count=(cur.count||0)+1;cur.last=Date.now();cur.mastered=false}
+    m[e.id]=cur;wrongSave(m);
+  }
+  var sc=$("#wrongScore");
+  if(sc)sc.textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP";
+  var fb=$("#wrongFb");
+  fb.className="feedback show "+(ok?"ok":"no");
+  fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了，已標已掌握":"❌ 再想想，還留在待複習")+"</b> "+
+    '<span class="fb-explain">'+fbHtml+'</span> <b class="xp-gain">+'+gain+" XP</b>";
+  $("#wrongNext").disabled=false;
+}
+function renderWrongQ(){
+  var st=wrongState;
+  if(!st||st.i>=st.deck.length){renderWrongResult();return}
+  var e=wrongMap()[st.deck[st.i]];
+  if(!e){st.i++;renderWrongQ();return}
+  st.answered=false;
+  var head='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
+    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+" 題 · "+esc(e.src||"錯題")+
+    " · 錯 "+(e.count||1)+' 次</span><span id="wrongScore">答對 '+st.score+" · 本輪 +"+st.xp+" XP</span></div>";
+  var foot='<div class="center mt"><button type="button" class="btn" id="wrongQuit">✕ 結束複習</button>'+
+    '<button type="button" class="btn dark" id="wrongNext" disabled>'+
+    (st.i+1>=st.deck.length?"看結果 →":"下一題 →")+"</button></div>";
+  var body="";
+  if(e.kind==="p44"&&e.p44){
+    var opts=shuffle((e.opts||[e.answer]).slice())
+      .map(function(ipa){return PHONEMES.filter(function(x){return x[0]===ipa})[0]})
+      .filter(function(x){return !!x});
+    body='<p class="prompt">聽例字，目標拼法是 <b class="en" style="color:var(--ink)">'+esc(e.p44.spell)+
+      "</b>，它是哪個注音符號？</p>"+
+      '<div class="center wrong-listen"><button type="button" class="btn solid" data-speak="'+esc(e.p44.word)+'">🔊 再聽一次例字</button></div>'+
+      '<div class="p44-opts">'+opts.map(function(o){
+        return '<button type="button" class="opt en" data-wp44="'+esc(o[0])+'" aria-label="符號圖選項">'+
+          p44MainSym(o,"",true)+"</button>"}).join("")+"</div>";
+  }else if(e.kind==="speak"){
+    body='<div class="bigword wrong-speak-sent">'+penWrap(e.q)+"</div>"+
+      '<p class="prompt">'+esc(e.explain||"")+"<br>先聽範例，大聲唸一次，再自己判斷。</p>"+
+      '<div class="center wrong-listen"><button type="button" class="btn solid" data-speak="'+esc(e.say||e.q)+'">🔊 聽範例</button></div>'+
+      '<div class="opts opts-short wrong-self">'+
+      '<button type="button" class="opt" data-wself="1">✓ 我唸對了</button>'+
+      '<button type="button" class="opt" data-wself="0">✕ 還不熟</button></div>';
+  }else{
+    var copts=shuffle((e.opts&&e.opts.length?e.opts:[e.answer]).slice());
+    body='<p class="quiz-q">'+esc(e.q)+"</p>"+
+      (e.say?'<div class="center wrong-listen"><button type="button" class="btn solid" data-speak="'+esc(e.say)+'">🔊 聽發音</button></div>':"")+
+      '<div class="opts'+optsLayoutClass(copts)+'">'+copts.map(function(o){
+        return '<button type="button" class="opt" data-wopt="'+esc(o)+'">'+esc(o)+"</button>"}).join("")+"</div>";
+  }
+  $("#wrongBody").innerHTML='<div class="stage" id="wrongStage">'+head+body+
+    '<div class="feedback" id="wrongFb"></div>'+foot+"</div>";
+  $("#wrongQuit").addEventListener("click",renderWrong);
+  $("#wrongNext").addEventListener("click",function(){st.i++;renderWrongQ()});
+  var box=$("#wrongStage");
+  box.querySelectorAll("[data-wopt]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(st.answered)return;
+      var ok=b.dataset.wopt===e.answer;
+      box.querySelectorAll("[data-wopt]").forEach(function(x){
+        x.disabled=true;
+        if(x.dataset.wopt===e.answer)x.classList.add("right");
+        else if(x===b)x.classList.add("wrong");
+      });
+      if(e.say)speak(e.say);
+      wrongFinish(e,ok,esc(e.explain||"正解："+e.answer));
+    });
+  });
+  box.querySelectorAll("[data-wp44]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(st.answered)return;
+      var ok=b.dataset.wp44===e.answer;
+      box.querySelectorAll("[data-wp44]").forEach(function(el){
+        setTimeout(function(){
+          el.dataset.p44sound=el.dataset.wp44;
+          el.classList.add("soundable");el.title="點一下聽單音";
+          el.setAttribute("aria-label","聽這個符號的單音");
+        },0);
+        if(el.dataset.wp44===e.answer)el.classList.add("right");
+        else if(el===b)el.classList.add("wrong");
+      });
+      var x=PHONEMES.filter(function(y){return y[0]===e.answer})[0];
+      wrongFinish(e,ok,(x?p44MainSym(x,"p44-fb-sym")+" ":"")+esc(e.explain||"")+
+        '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(e.answer)+'">🔊 聽 /'+esc(e.answer)+"/ 單音</button></div>");
+    });
+  });
+  box.querySelectorAll("[data-wself]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(st.answered)return;
+      var ok=b.dataset.wself==="1";
+      box.querySelectorAll("[data-wself]").forEach(function(x){x.disabled=true});
+      b.classList.add(ok?"right":"wrong");
+      wrongFinish(e,ok,esc(e.explain||"")+(ok?"":" 再聽範例跟讀一次。"));
+    });
+  });
+  if(e.kind==="p44"&&e.p44)speak(e.p44.word);
+}
+function renderWrongResult(){
+  var st=wrongState;if(!st){renderWrong();return}
+  document.body.classList.add("wrong-focus");
+  var pending=wrongPendingCount();
+  $("#wrongBody").innerHTML='<div class="stage" id="wrongStage"><div class="center wrong-result">'+
+    '<div class="bigword">'+st.score+" / "+st.deck.length+"</div>"+
+    '<p class="prompt">'+(pending===0?"待複習清空了 🎉":
+      st.score===st.deck.length?"這一輪全對。":"錯的還留在待複習，再練一次就會。")+
+    "<br>本輪標已掌握 "+st.masteredNow+" 題 · 獲得 <b>+"+st.xp+" XP</b> · 待複習剩 "+pending+" 題</p>"+
+    levelHtml()+
+    '<div class="mt wrong-result-actions">'+
+    (pending?'<button type="button" class="btn solid" id="wrongAgain">📕 繼續練剩下的（'+pending+"）</button>":"")+
+    '<button type="button" class="btn" id="wrongListBtn">看清單</button></div>'+
+    "</div></div>";
+  var again=$("#wrongAgain");
+  if(again)again.addEventListener("click",startWrongPractice);
+  $("#wrongListBtn").addEventListener("click",renderWrong);
+}
+
 renderPlan();
 go("home");
 
@@ -7247,8 +7683,8 @@ go("home");
    長選項依框寬與可換行數自動縮小到不溢出，短選項放大填滿框。
    適用：測驗／拆字／學習模式文字選項、44音聽音無符號圖時的 IPA 文字。 */
 (function(){
-  var SEL="#quizStage .opt,#splitStage .opt,#view-learn .sp-opts:not(.sym) .opt,"+
-    "#p44Body .p44-opts .opt .p44-nosym,#view-learn .sp-opts.sym .opt .p44-nosym";
+  var SEL="#quizStage .opt,#splitStage .opt,#view-learn .sp-opts:not(.sym) .opt,#wrongStage .opts:not(.wrong-self) .opt,"+
+    "#p44Body .p44-opts .opt .p44-nosym,#view-learn .sp-opts.sym .opt .p44-nosym,#wrongStage .p44-opts .opt .p44-nosym";
   function overflows(el){
     return el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2;
   }
