@@ -1574,6 +1574,21 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
 .sp-card .lv-card{max-width:760px;margin:16px auto 0}
 .quiz-result .lv-card,#splitStage .lv-card,#flashStage .lv-card{
   width:min(760px,100%);margin:14px auto 0}
+.lv-card.compact{padding:8px 12px;gap:10px;margin:10px 0}
+.lv-card.compact .lv-badge{width:52px;height:52px;border-width:2.5px;box-shadow:2px 2px 0 var(--line)}
+.lv-card.compact .lv-icon{font-size:17px}
+.lv-card.compact .lv-badge b{font-size:13.5px}
+.lv-card.compact .lv-top b{font-size:17px}
+.lv-card.compact .lv-bar{height:11px;margin:4px 0 3px}
+.lv-card.compact .lv-sub{font-size:13px}
+.xp-pop{position:fixed;left:50%;transform:translateX(-50%);z-index:290;pointer-events:none;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--yellow);color:#111;border:2.5px solid var(--line);border-radius:999px;
+  padding:4px 16px;font-weight:900;font-size:16px;box-shadow:3px 3px 0 var(--line);
+  animation:xpPop 1.5s ease-out forwards;white-space:nowrap}
+@keyframes xpPop{0%{opacity:0;transform:translate(-50%,10px)}18%{opacity:1;transform:translate(-50%,0)}
+  75%{opacity:1}100%{opacity:0;transform:translate(-50%,-12px)}}
+@media(prefers-reduced-motion:reduce){.xp-pop{animation:none}}
 .xp-gain{display:inline-block;background:var(--yellow);color:#111;border:2px solid var(--line);
   border-radius:999px;padding:0 10px;font-weight:900;white-space:nowrap;line-height:1.55}
 /* 升級提示：浮在底部導覽上方，點一下關閉 */
@@ -1961,7 +1976,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 
   <div class="lookup" id="lookup">
     <h2>🔎 查新單字</h2>
-    <p>輸入新單字，查音節、重音、SoR 符號、中文與詞性（音標引自維基詞典）。</p>
+    <p>輸入新單字，查音節、重音、SoR 符號、中文與詞性（音標引自維基詞典）。新單字 +3 XP（每日上限 30）。</p>
     <div class="searchbar">
       <input id="q" type="search" placeholder="輸入新單字，例如：development、chaotic、quinoa（也可搜主題：-less、重音）" aria-label="查新單字：輸入英文單字查音節、發音、中譯與詞性，或搜尋主題、字母組合">
       <button id="qbtn" type="button">查單字</button>
@@ -2021,7 +2036,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 <!-- 閃卡 -->
 <section class="view" id="view-flash">
   <h2>閃卡複習</h2>
-  <p class="lede">先唸、想意思，點卡翻面。「還不熟」優先重複；記住了 +5 XP、還不熟 +2 XP。進度存這台裝置。</p>
+  <p class="lede">先唸、想意思，點卡翻面。「還不熟」優先重複；記住了 +5 XP、還不熟 +2 XP（同卡同狀態只計一次）。</p>
   <label style="font-weight:800">卡片範圍：
     <select id="flashCat"></select>
   </label>
@@ -2038,7 +2053,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 <!-- SoR 44音發音牌卡 -->
 <section class="view" id="view-cards44">
   <h2>🎴 SoR 44音發音牌卡</h2>
-  <p class="lede">子音 24＋母音 12＋雙母音 8＋組合音 6。大圖聲母形、小圖韻尾形，<b>點圖聽該位置的音</b>（開頭、結尾不同音）。一拼法一例字（附中文）；點例字開點讀筆，🔊 聽整字。「還不熟」翻面練習優先出現。</p>
+  <p class="lede">子音 24＋母音 12＋雙母音 8＋組合音 6。大圖聲母形、小圖韻尾形，<b>點圖聽該位置的音</b>（開頭、結尾不同音）。一拼法一例字（附中文）；點例字開點讀筆，🔊 聽整字。標記記住了 +5 XP、還不熟 +2 XP；聽音選卡答對 +10 XP、答錯 +2 XP。</p>
   <div class="p44-attr">符號：蕭文乾博士臺灣雙語注音符號／SoR 美語，圖引自「人體音典」「生命科學音典」，經同意非營利使用。單音剪自臺灣雙母語研究學會「英語44音線上課程」<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">@MiOrg</a>；組合音為真人單音剪接。<br>
   
   符號來源：<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典 human-body-dictionary</a>　·　<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典 sci-life-dictionary</a>　·　官方商店：<a href="https://www.milinguall.com/shop" target="_blank" rel="noopener">milinguall.com/shop</a>　·　YouTube 頻道：<a href="https://www.youtube.com/@SoRTW" target="_blank" rel="noopener">SoR 腦科學英文教室 @SoRTW</a></div>
@@ -2061,21 +2076,22 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 <!-- 學習模式（每日課程） -->
 <section class="view" id="view-learn">
   <h2>⚡ 學習模式</h2>
-  <p class="lede">一輪 10 題，各題型輪替。完成結算 XP 與連續天數。</p>
+  <p class="lede">一輪 10 題，各題型輪替。答對 +10 XP、答錯 +2 XP；跟讀全對 +15 XP。</p>
   <div id="learnBody"></div>
 </section>
 
 <!-- 已儲存的句子 -->
 <section class="view" id="view-saved">
   <h2>🔖 已儲存的句子</h2>
-  <p class="lede">學習卡按「☆ 收藏」加入。按底部「開始複習」跟讀練習。</p>
+  <p class="lede">學習卡按「☆ 收藏」加入。按底部「開始複習」跟讀：全對 +15 XP、達標 +10 XP。</p>
   <div id="savedBody"></div>
 </section>
 
 <!-- 14天計畫 -->
 <section class="view" id="view-plan">
   <h2>每日陪練 14 天</h2>
-  <p class="lede">每天約 5 分鐘：聽發音、跟讀、自己拆。完成按「標記完成」；進度存這台裝置。</p>
+  <p class="lede">每天約 5 分鐘：聽發音、跟讀、自己拆。完成一天 +20 XP（只計一次）。</p>
+  <div id="planLevel"></div>
   <div class="bar"><i id="planBar"></i></div>
   <div class="meta"><span id="planMeta"></span><span>拆字四步驟：找母音 → 切音節 → 判長短音 → 找重音</span></div>
   <div class="days" id="planDays"></div>
@@ -2087,13 +2103,13 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 <section class="view" id="view-palm">
   <h2>✋ 手掌長母音</h2>
   <div id="palmBody"></div>
-  <p class="palm-note">記法：伸出手掌，依序唸 A /eɪ/、E /i/、I /aɪ/、O /oʊ/、U /ju/，最後拍手掌唸 /u/。</p>
+  <p class="palm-note">記法：伸出手掌，依序唸 A /eɪ/、E /i/、I /aɪ/、O /oʊ/、U /ju/，最後拍手掌唸 /u/。點手指／拼法 +2 XP（只計一次）。</p>
 </section>
 
 <!-- 錯題本 -->
 <section class="view" id="view-wrong">
   <h2>📕 錯題本</h2>
-  <p class="lede">答錯自動收入。只練錯題，答對標已掌握。</p>
+  <p class="lede">答錯自動收入。只練錯題，答對標已掌握 +12 XP、答錯 +2 XP。</p>
   <div id="wrongBody"></div>
 </section>
 
@@ -4028,38 +4044,71 @@ function queueMarkDone(name,key){
   if(!queueBatchDepth)queueFlush();
 }
 
-/* ============ 等級系統 ============
-   XP 沿用學習模式既有累計（eng-learn-v1 的 xp，不歸零）；
-   測驗／拆字／閃卡／學習模式都往同一個總量加，localStorage 保存。
-   升級門檻：第 L 級累計需 50×(L-1)×L XP（Lv.2=100、Lv.3=300、Lv.5=1000…），
-   越後面每級需要的 XP 越多。 */
+/* ============ 等級系統（2026-12-23 按題庫比例全盤檢討） ============
+   題庫 6,116 題（跟讀310／組合787／字根368／拆字850／44音156／
+   選擇3,645）。全站 XP 計分一致：
+   · 選擇題（學習／測驗／拆字／44音聽音）答對 +10、答錯 +2
+   · 跟讀（學習／收藏句）全對 +15、達標 +10、未達標 +3、
+     顯示答案 +2、未辨識 +0（不假裝通過）
+   · 錯題本複習答對 +12（含標已掌握獎勵 +2）、答錯 +2；
+     跟讀錯題正確率達 80% 才算答對
+   · 標記（閃卡／44音翻面與牌卡／字母組合／字根）
+     記住了 +5、還不熟 +2（同一項同一狀態只計一次，防反覆切換刷分）
+   · 點讀練習（點讀筆開字卡、聽例句／單字、44音點聽單音、
+     手掌點讀、收藏加入）+1～2（同一項只計一次）
+   · 查新單字 +3（同一字只計一次、每日上限 30 XP）
+   · 14天計畫完成一天 +20、EP 標記練完 +10（各只計一次）
+   一輪全池估算：答對率 80% 約 52,000 XP、90% 約 57,000 XP、
+   全對約 62,000 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
+   61,800 XP——練完整個題庫約達最高級附近，錯題訂正與複習
+   補上最後一段。門檻前段（Lv.2～5）與舊制相同，既有 XP
+   數字不歸零、不縮水（例：677 XP 仍是 Lv.4），只把後段
+   拉開對應 6,116 題；Lv.20 為最高級，之後 XP 繼續累計。
+   XP 存 eng-learn-v1（學習模式結算時入帳，其餘即時入帳），
+   「只計一次」的帳本存 eng-xp-ledger-v1。 */
 var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","子音獵人",
   "重音捕手","拼讀好手","字根探險家","組合音達人","發音進階者",
   "流利練習生","拆字高手","音感敏銳者","詞彙收藏家","跟讀達人",
   "發音專家","英文拆解師","母語感修煉者","發音大師","拆解發音宗師"];
 var LEVEL_ICONS=["🌱","🌱","🌿","🌿","🔎","🎯","✂️","🧩","🔡","⚡",
   "🗣️","🏅","👂","📚","🎤","🎓","🛠️","🌊","👑","🏆"];
+/* 累計 XP 門檻（Lv.1～20）：每級所需逐級增加
+   100／200／300／400／600／800／1,100／1,400／1,700／2,100／
+   2,600／3,200／3,900／4,700／5,600／6,600／7,700／8,800／10,000 */
+var LEVEL_THRESHOLDS=[0,100,300,600,1000,1600,2400,3500,4900,6600,
+  8700,11300,14500,18400,23100,28700,35300,43000,51800,61800];
+var XP_CHOICE_OK=10,XP_CHOICE_NO=2,XP_SPEAK_PERFECT=15,XP_SPEAK_OK=10,
+  XP_SPEAK_NO=3,XP_WRONG_OK=12,XP_MARK_KNOWN=5,XP_MARK_HARD=2;
+function fmtXP(n){return Math.max(0,Math.floor(n||0)).toLocaleString("zh-TW")}
 function levelOf(xp){
   xp=Math.max(0,Math.floor(xp||0));
   var lv=1;
-  while(50*lv*(lv+1)<=xp)lv++;
-  var cur=50*(lv-1)*lv,next=50*lv*(lv+1);
+  while(lv<LEVEL_THRESHOLDS.length&&LEVEL_THRESHOLDS[lv]<=xp)lv++;
+  var cur=LEVEL_THRESHOLDS[lv-1],maxed=lv>=LEVEL_THRESHOLDS.length;
+  var next=maxed?cur:LEVEL_THRESHOLDS[lv];
   function titleOf(l){return LEVEL_TITLES[Math.min(l,LEVEL_TITLES.length)-1]}
   function iconOf(l){return LEVEL_ICONS[Math.min(l,LEVEL_ICONS.length)-1]}
-  return {level:lv,title:titleOf(lv),icon:iconOf(lv),
-    nextTitle:titleOf(lv+1),into:xp-cur,need:next-cur,
-    pct:Math.min(100,Math.floor((xp-cur)/(next-cur)*100))};
+  return {level:lv,title:titleOf(lv),icon:iconOf(lv),maxed:maxed,
+    nextTitle:maxed?titleOf(lv):titleOf(lv+1),into:xp-cur,
+    need:maxed?0:next-cur,
+    pct:maxed?100:Math.min(100,Math.floor((xp-cur)/(next-cur)*100))};
 }
 function xpTotal(){return learnStats().xp||0}
-function levelHtml(theme){
+function levelHtml(theme,compact){
   var xp=xpTotal(),lv=levelOf(xp);
-  return '<div class="lv-card'+(theme==="dark"?" dark":"")+'" role="img" aria-label="等級 '+
-    lv.level+' '+esc(lv.title)+'，累計 '+xp+' XP，距離下一級還差 '+(lv.need-lv.into)+' XP">'+
+  var sub=lv.maxed
+    ?'<span>🏆 已達最高級 Lv.20</span><span>繼續複習，XP 繼續累計</span>'
+    :'<span>距離 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」</span><span>還差 '+
+      fmtXP(lv.need-lv.into)+' XP</span><span>（本級 '+fmtXP(lv.into)+
+      ' / '+fmtXP(lv.need)+'）</span>';
+  return '<div class="lv-card'+(theme==="dark"?" dark":"")+
+    (compact?" compact":"")+'" role="img" aria-label="等級 '+
+    lv.level+' '+esc(lv.title)+'，累計 '+fmtXP(xp)+' XP'+
+    (lv.maxed?'，已達最高級':'，距離下一級還差 '+fmtXP(lv.need-lv.into)+' XP')+'">'+
     '<div class="lv-badge"><span class="lv-icon" aria-hidden="true">'+lv.icon+'</span><b>Lv.'+lv.level+'</b></div>'+
-    '<div class="lv-main"><div class="lv-top"><b>'+esc(lv.title)+'</b><span>累計 '+xp+' XP</span></div>'+
+    '<div class="lv-main"><div class="lv-top"><b>'+esc(lv.title)+'</b><span>累計 '+fmtXP(xp)+' XP</span></div>'+
     '<div class="lv-bar"><i style="width:'+lv.pct+'%"></i></div>'+
-    '<div class="lv-sub"><span>距離 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」</span><span>還差 '+(lv.need-lv.into)+
-    ' XP</span><span>（本級 '+lv.into+' / '+lv.need+'）</span></div></div></div>';
+    '<div class="lv-sub">'+sub+'</div></div></div>';
 }
 function showLevelUp(lv){
   var old=document.querySelector(".lv-toast");
@@ -4068,24 +4117,67 @@ function showLevelUp(lv){
   t.className="lv-toast";t.setAttribute("role","status");
   t.innerHTML='<span class="lv-toast-icon" aria-hidden="true">'+lv.icon+'</span><div>'+
     '<b>升級了！Lv.'+lv.level+'「'+esc(lv.title)+'」</b>'+
-    '<span>繼續練習，往 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」前進（點一下關閉）</span></div>';
+    '<span>'+(lv.maxed?"已達最高級，繼續複習累計 XP":
+      '繼續練習，往 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」前進')+
+    '（點一下關閉）</span></div>';
   document.body.appendChild(t);
   t.addEventListener("click",function(){t.remove()});
   setTimeout(function(){if(t.parentNode)t.remove()},4200);
 }
-/* 加 XP 並檢查升級；回傳加完後的等級資訊 */
-function awardXP(n){
-  if(!n)return levelOf(xpTotal());
-  var before=levelOf(xpTotal()),st=learnStats(),k=todayKey();
+/* 入帳後即時刷新畫面上所有等級卡（首頁／各練習頁顯示一致） */
+function refreshLevelCards(){
+  document.querySelectorAll(".lv-card").forEach(function(el){
+    var tmp=document.createElement("div");
+    tmp.innerHTML=levelHtml(el.classList.contains("dark")?"dark":null,
+      el.classList.contains("compact"));
+    if(tmp.firstChild)el.replaceWith(tmp.firstChild);
+  });
+}
+/* 小額 XP 提示（點讀／標記等沒有結算畫面的練習行為用） */
+function xpPop(n){
+  if(!n)return;
+  var old=document.querySelector(".xp-pop");if(old)old.remove();
+  var t=document.createElement("div");
+  t.className="xp-pop";t.setAttribute("role","status");
+  t.textContent="+"+n+" XP";
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove()},1550);
+}
+/* 加 XP 並檢查升級。key 有值時同一 key 只計一次（帳本防刷分）；
+   capPrefix／capN：同前綴 key 的每日上限（如查單字）。
+   回傳等級資訊，gain 為實際入帳 XP（0＝已計過或達上限）。 */
+function awardXP(n,key,capPrefix,capN){
+  var before=levelOf(xpTotal());
+  if(!n){before.gain=0;return before}
+  if(key){
+    var ledger=store("eng-xp-ledger-v1")||{};
+    if(ledger[key]){before.gain=0;return before}
+    if(capPrefix&&capN){
+      var cnt=0;
+      Object.keys(ledger).forEach(function(k){
+        if(k.indexOf(capPrefix)===0&&ledger[k]===todayKey())cnt++});
+      if(cnt>=capN){before.gain=0;return before}
+    }
+    ledger[key]=todayKey();store("eng-xp-ledger-v1",ledger);
+  }
+  var st=learnStats(),k=todayKey();
   st.xp=(st.xp||0)+n;
   if(!st.days)st.days={};
   var day=st.days[k]||{xp:0,spoken:0,sec:0};
   day.xp=(day.xp||0)+n;st.days[k]=day;
   store("eng-learn-v1",st);
-  var after=levelOf(st.xp);
+  refreshLevelCards();
+  var after=levelOf(st.xp);after.gain=n;
   if(after.level>before.level)showLevelUp(after);
   return after;
 }
+/* 點讀／標記等行為：入帳成功才跳 +XP 提示，回傳實際 gain */
+function awardPractice(n,key,capPrefix,capN){
+  var r=awardXP(n,key,capPrefix,capN);
+  if(r.gain)xpPop(r.gain);
+  return r.gain;
+}
+function markGain(val){return val==="known"?XP_MARK_KNOWN:XP_MARK_HARD}
 
 function speak(text,rate){
   try{
@@ -4189,7 +4281,9 @@ var FS_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 })();
 document.addEventListener("click",function(e){
   var g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
-  var s=e.target.closest("[data-speak]");if(s){speak(s.dataset.speak);return}
+  var s=e.target.closest("[data-speak]");
+  if(s){awardPractice(1,"listen:"+s.dataset.speak.toLowerCase().slice(0,80));
+    speak(s.dataset.speak);return}
   var c=e.target.closest("[data-cat]");if(c){openCat(c.dataset.cat);return}
 });
 
@@ -4206,7 +4300,8 @@ var PALM_FINGERS=[
 ];
 var PALM_PALM={letter:"手掌",ipa:"u",sym:["v-oo.png"],rows:[["oo","food","食物"],["ue","blue","藍色"],["ui","fruit","水果"]]};
 function palmHead(f){
-  return '<button type="button" class="palm-head" data-p44sound="'+esc(f.ipa)+'" '+
+  return '<button type="button" class="palm-head" data-p44sound="'+esc(f.ipa)+
+    '" data-xpkey="palm:'+esc(f.letter)+'" '+
     'aria-label="聽 '+(f.letter==="手掌"?"手掌":"手指 "+f.letter)+' /'+esc(f.ipa)+'/ 音" title="點一下聽 /'+esc(f.ipa)+'/ 音">'+
     '<span class="lt">'+esc(f.letter)+'</span><span class="ipa">/'+esc(f.ipa)+'/ 🔊</span>'+
     '<span class="sym">'+f.sym.map(function(file){return p44Img(file,"","/"+f.ipa+"/ 的 SoR 符號圖")}).join("")+"</span></button>";
@@ -4214,7 +4309,8 @@ function palmHead(f){
 function palmRows(f){
   return '<div class="palm-rows">'+f.rows.map(function(r){
     return '<div class="palm-row">'+
-      '<button type="button" class="palm-spell" data-p44sound="'+esc(f.ipa)+'" '+
+      '<button type="button" class="palm-spell" data-p44sound="'+esc(f.ipa)+
+        '" data-xpkey="palm:'+esc(f.letter)+":"+esc(r[0])+'" '+
         'aria-label="拼法 '+esc(r[0])+'，聽 /'+esc(f.ipa)+'/ 音" title="點一下聽 /'+esc(f.ipa)+'/ 音">'+esc(r[0])+"</button>"+
       '<span class="palm-wordline">'+penWrap(r[1])+
         '<button type="button" class="palm-say" data-speak="'+esc(r[1])+'" aria-label="聽 '+esc(r[1])+'" title="聽 '+esc(r[1])+'">🔊</button></span>'+
@@ -4222,7 +4318,7 @@ function palmRows(f){
   }).join("")+"</div>";
 }
 function renderPalm(){
-  $("#palmBody").innerHTML=
+  $("#palmBody").innerHTML=levelHtml(null,true)+
     '<div class="palm-hand">'+PALM_FINGERS.map(function(f){
       return '<div class="palm-finger '+f.cls+'">'+palmHead(f)+palmRows(f)+"</div>";
     }).join("")+"</div>"+
@@ -4290,7 +4386,7 @@ function openCat(id){
     var list=LESSONS.filter(function(l){return l[0]===id});
     var extra=id==="split"?'<p class="lede"><button type="button" class="btn dark" data-go="split">✂️ 直接開始拆字練習（'+SPLIT_WORDS.length+' 字題庫）</button></p>':"";
     var foot=id==="family"?'<div class="notebox">'+COMBO_SRC_NOTE+'<a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">facebook.com/share/1DfBhR7pMS</a><br>306 支全處理，教學 157 支整理成學習卡，其餘多為重播／非教學。</div>':"";
-    $("#catBody").innerHTML=extra+'<div class="lessons">'+list.map(lessonCard).join("")+"</div>"+foot;
+    $("#catBody").innerHTML=levelHtml(null,true)+extra+'<div class="lessons">'+list.map(lessonCard).join("")+"</div>"+foot;
   }
   go("cat");
 }
@@ -4328,10 +4424,10 @@ function renderCombo(){
     if(comboFilter==="known")return prog[c[0]]==="known";
     return true;
   });
-  var h='<div class="p44-filter">'+[["all","全部 "+COMBOS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
+  var h=levelHtml(null,true)+'<div class="p44-filter">'+[["all","全部 "+COMBOS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
       return '<button type="button" data-combofilter="'+f[0]+'" class="'+(comboFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
     '<div class="meta"><span>顯示 '+pool.length+" / "+COMBOS.length+' 組</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
-    '<p class="p44-hint">🖊️ 點單字開點讀筆。「▶ 原影片」回看該支，「☆ 收藏」收整串複習。</p>';
+    '<p class="p44-hint">🖊️ 點單字開點讀筆。「▶ 原影片」回看該支，「☆ 收藏」收整串複習。標記記住了 +5 XP、還不熟 +2 XP。</p>';
   h+=pool.length?'<div class="combo-grid">'+pool.map(comboCard).join("")+"</div>"
     :'<div class="empty">這個分類目前沒有組合。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
   h+='<div class="notebox">'+COMBO_SRC_NOTE+'<a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">facebook.com/share/1DfBhR7pMS</a><br>'+
@@ -4343,7 +4439,9 @@ document.addEventListener("click",function(e){
   if(f){comboFilter=f.dataset.combofilter;renderCombo();return}
   var m=e.target.closest("[data-combo-mark]");if(!m)return;
   var prog=comboProg(),k=m.dataset.combo;
-  if(prog[k]===m.dataset.comboMark)delete prog[k];else prog[k]=m.dataset.comboMark;
+  if(prog[k]===m.dataset.comboMark)delete prog[k];
+  else{prog[k]=m.dataset.comboMark;
+    awardPractice(markGain(m.dataset.comboMark),"mark:combo:"+k+":"+m.dataset.comboMark)}
   store("eng-combo-v1",prog);
   var y=window.scrollY;renderCombo();window.scrollTo(0,y);
 });
@@ -4382,10 +4480,10 @@ function renderRoots(){
     if(rootFilter==="known")return prog[r[0]]==="known";
     return true;
   });
-  var h='<div class="p44-filter">'+[["all","全部 "+ROOTS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
+  var h=levelHtml(null,true)+'<div class="p44-filter">'+[["all","全部 "+ROOTS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
       return '<button type="button" data-rootfilter="'+f[0]+'" class="'+(rootFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
     '<div class="meta"><span>顯示 '+pool.length+" / "+ROOTS.length+' 個字根</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
-    '<p class="p44-hint">🖊️ 點衍生字開點讀筆。近義字根一起記：mit↔miss（送）、puls↔pel（推）。</p>';
+    '<p class="p44-hint">🖊️ 點衍生字開點讀筆。近義字根一起記：mit↔miss（送）、puls↔pel（推）。標記記住了 +5 XP、還不熟 +2 XP。</p>';
   h+=pool.length?'<div class="combo-grid">'+pool.map(rootCard).join("")+"</div>"
     :'<div class="empty">這個分類目前沒有字根。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
   h+='<div class="notebox">'+ROOT_SRC_NOTE+'<a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">facebook.com/Lisa.moon.dance</a><br>'+
@@ -4397,7 +4495,9 @@ document.addEventListener("click",function(e){
   if(f){rootFilter=f.dataset.rootfilter;renderRoots();return}
   var m=e.target.closest("[data-root-mark]");if(!m)return;
   var prog=rootProg(),k=m.dataset.root;
-  if(prog[k]===m.dataset.rootMark)delete prog[k];else prog[k]=m.dataset.rootMark;
+  if(prog[k]===m.dataset.rootMark)delete prog[k];
+  else{prog[k]=m.dataset.rootMark;
+    awardPractice(markGain(m.dataset.rootMark),"mark:root:"+k+":"+m.dataset.rootMark)}
   store("eng-roots-v1",prog);
   var y=window.scrollY;renderRoots();window.scrollTo(0,y);
 });
@@ -4408,7 +4508,7 @@ function renderEP(){
     '<article class="lesson"><h3>怎麼練<span class="tag">方法</span></h3><p>跟著影片指字讀音：每個單字拆音節、標重音、唸出聲。字典專利音標與語調矩陣標示輕重音（「先哼再唸」）。沒有字典也沒關係，重點是跟著拆、開口唸。</p><div class="ex"><span class="en">'+penWrap("Point, split, and read aloud.")+'</span><span class="zh">指字、拆字、唸出聲。</span></div><div class="row"><button type="button" class="btn solid" data-speak="Point, split, and read aloud.">🔊 聽例句</button><a class="btn" href="https://www.youtube.com/watch?v=5cuDBxoWtD0" target="_blank" rel="noopener">▶ 2分鐘看懂練習課</a></div></article>'+
     '<article class="lesson"><h3>每日跟練建議<span class="tag">節奏</span></h3><p>每天 1 支（約35分鐘）太重，拆成兩天：前半跟讀、後半自己挑該頁 10 個字先拆再對答案。60 支約 4 個月走完一輪；也可先挑與 14 天拆字主題對應的集數。</p><div class="ex"><span class="en">'+penWrap("Half an episode a day.")+'</span><span class="zh">每天半支，穩穩走完。</span></div><div class="row"><button type="button" class="btn solid" data-speak="Half an episode a day.">🔊 聽例句</button><button type="button" class="btn" data-go="plan">📅 看 14 天計畫</button></div></article></div>';
   var groups=[[0,20],[20,40],[40,60]];
-  var h=intro+groups.map(function(g,gi){
+  var h=levelHtml(null,true)+intro+groups.map(function(g,gi){
     var rows=EP_LIST.slice(g[0],g[1]).map(function(ep){
       var isDone=!!done[ep[0]];
       return '<div class="ep"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span>'+
@@ -4425,7 +4525,8 @@ function renderEP(){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-ep]");if(!b)return;
   var done=store("eng-ep-v1")||{};
-  if(done[b.dataset.ep])delete done[b.dataset.ep];else done[b.dataset.ep]=1;
+  if(done[b.dataset.ep])delete done[b.dataset.ep];
+  else{done[b.dataset.ep]=1;awardPractice(10,"ep:"+b.dataset.ep)}
   store("eng-ep-v1",done);renderEP();
 });
 
@@ -4449,6 +4550,10 @@ function doSearch(){
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
+  var lookupGain=0;
+  sor.words.forEach(function(w){
+    lookupGain+=awardXP(3,"lookup:"+w.toLowerCase(),"lookup:",10).gain});
+  if(lookupGain)xpPop(lookupGain);
   hydrateGtZh(box);
   hydrateDictLookup(box);
   box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -4480,7 +4585,7 @@ function renderSplit(){
   var w=st.deck[st.i];st.answered=false;
   var opts=shuffle([w[1],w[2],w[3]]);
   box.innerHTML='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 題</span><span id="splitScore">答對 '+st.score+" · 本輪 +"+st.xp+' XP</span></div>'+
+    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 題</span><span id="splitScore">答對 '+st.score+" · 本輪 +"+st.xp+' XP · Lv.'+levelOf(xpTotal()).level+'</span></div>'+
     '<div class="bigword">'+penWrap(w[0])+'</div><p class="prompt">正確的音節拆法是？（大寫＝重音；🖊️ 點單字開點讀筆）</p>'+
     '<div class="opts'+optsLayoutClass(opts)+'">'+opts.map(function(o){return '<button type="button" class="opt en" data-opt="'+esc(o)+'">'+esc(o)+"</button>"}).join("")+"</div>"+
     '<div class="feedback" id="splitFb"></div>'+
@@ -4489,14 +4594,14 @@ function renderSplit(){
   box.querySelectorAll(".opt").forEach(function(b){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
-      var ok=b.dataset.opt===w[1],gain=ok?10:2;
+      var ok=b.dataset.opt===w[1],gain=ok?XP_CHOICE_OK:XP_CHOICE_NO;
       if(ok)st.score++;else{st.wrong.push(w);
         wrongAdd({id:"split|"+w[0],src:"拆字練習",kind:"choice",
           q:w[0]+" 正確的音節拆法是？（大寫＝重音）",opts:[w[1],w[2],w[3]],
           answer:w[1],your:b.dataset.opt,
           explain:w[1]+" "+w[4]+"（"+w[5]+"）· "+w[6],say:w[0]});}
       st.xp+=gain;awardXP(gain);
-      $("#splitScore").textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP";
+      $("#splitScore").textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level;
       box.querySelectorAll(".opt").forEach(function(x){
         x.disabled=true;
         if(x.dataset.opt===w[1])x.classList.add("right");
@@ -4545,7 +4650,7 @@ function renderFlash(){
   var card=st.deck[st.i],l=card.l,catName=(CATEGORIES.filter(function(c){return c.id===l[0]})[0]||{}).name||"";
   var status=prog[card.id]==="known"?"✓ 已標記記住了":prog[card.id]==="hard"?"★ 已標記還不熟":"";
   box.innerHTML='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 張 · '+esc(catName)+'</span><span>記住了 '+known+" · 還不熟 "+hard+"</span></div>"+
+    '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+' 張 · '+esc(catName)+'</span><span>記住了 '+known+" · 還不熟 "+hard+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level+"</span></div>"+
     '<div class="flash" id="flashCard"><div class="flash-in">'+
       '<div class="face front"><span class="hint">'+esc(l[1])+(status?" · "+status:"")+'</span><span class="en">'+penWrap(l[3])+'</span><span class="hint">先自己唸、想意思，點卡片翻面；🖊️ 點單字開點讀筆</span></div>'+
       '<div class="face back"><span class="zh">'+esc(l[4])+'</span><span class="note">'+esc(l[2])+'</span><span class="hint">點卡片翻回正面</span></div>'+
@@ -4557,7 +4662,8 @@ function renderFlash(){
   $("#flashCard").addEventListener("click",function(e){if(e.target.closest("[data-pen]"))return;this.classList.toggle("flipped")});
   function mark(v){
     var p=store("eng-flash-v1")||{};p[card.id]=v;store("eng-flash-v1",p);
-    var gain=v==="known"?5:2;st.xp+=gain;awardXP(gain);
+    var gain=awardPractice(markGain(v),"mark:flash:"+card.id+":"+v);
+    st.xp+=gain;
     st.i++;renderFlash();
   }
   $("#flashHard").addEventListener("click",function(){mark("hard")});
@@ -4626,7 +4732,7 @@ function renderQuiz(){
   var q=st.deck[st.i];st.answered=false;
   box.innerHTML='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
     '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+" 題 · "+esc(q.src)+
-    '</span><span id="quizScore">得分 '+st.score+" · 本輪 +"+st.xp+" XP</span></div>"+
+    '</span><span id="quizScore">得分 '+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level+"</span></div>"+
     '<p class="quiz-q">'+esc(q.q)+"</p>"+
     '<div class="opts'+optsLayoutClass(q.opts.map(function(o){return o.t}))+'">'+q.opts.map(function(o){
       return '<button type="button" class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+"</button>"}).join("")+"</div>"+
@@ -4636,7 +4742,7 @@ function renderQuiz(){
   box.querySelectorAll(".opt").forEach(function(b){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
-      var ok=b.dataset.ok==="1",gain=ok?10:2;
+      var ok=b.dataset.ok==="1",gain=ok?XP_CHOICE_OK:XP_CHOICE_NO;
       if(ok)st.score++;
       else wrongAdd({id:"quiz|"+q.q+"|"+q.opts.filter(function(o){return o.ok})[0].t,
         src:"測驗 · "+q.src,kind:"choice",q:q.q,
@@ -4644,7 +4750,7 @@ function renderQuiz(){
         answer:q.opts.filter(function(o){return o.ok})[0].t,
         your:b.textContent,explain:q.explain});
       st.xp+=gain;awardXP(gain);
-      $("#quizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP";
+      $("#quizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level;
       box.querySelectorAll(".opt").forEach(function(x){
         x.disabled=true;
         if(x.dataset.ok==="1")x.classList.add("right");
@@ -4832,7 +4938,8 @@ function p44Pool(){
 }
 function p44Mark(ipa,val){
   var prog=p44Prog();
-  if(prog[ipa]===val)delete prog[ipa];else prog[ipa]=val;
+  if(prog[ipa]===val)delete prog[ipa];
+  else{prog[ipa]=val;awardPractice(markGain(val),"mark:p44:"+ipa+":"+val)}
   store("eng-cards44-v1",prog);
 }
 function p44Counts(){
@@ -4851,7 +4958,7 @@ function renderP44(){
 }
 function renderP44Browse(){
   var prog=p44Prog(),c=p44Counts(),pool=p44Pool();
-  var head='<div class="meta"><span>顯示 '+pool.length+' / '+PHONEMES.length+' 張（44音＋組合音'+PHONEMES.filter(function(x){return x[1]==="combo"}).length+'）</span><span>✓ 記住了 '+c.known+' · ★ 還不熟 '+c.hard+'</span></div>'+
+  var head=levelHtml(null,true)+'<div class="meta"><span>顯示 '+pool.length+' / '+PHONEMES.length+' 張（44音＋組合音'+PHONEMES.filter(function(x){return x[1]==="combo"}).length+'）</span><span>✓ 記住了 '+c.known+' · ★ 還不熟 '+c.hard+'</span></div>'+
     '<p class="p44-hint">👆 聲母、韻尾不同音，點圖聽該位置的音（如 /r/ 韻尾捲舌 ㄦ、/l/ 韻尾暗、塞音韻尾不爆破）。一拼法一例字：點字開點讀筆，🔊 聽整字。</p>';
   if(!pool.length){$("#p44Body").innerHTML=head+'<div class="empty">目前沒有標記「還不熟」的牌卡。先瀏覽全部牌卡，把不熟的標起來，這裡就會集中出現。</div>';return}
   $("#p44Body").innerHTML=head+'<div class="p44-grid">'+pool.map(function(x){
@@ -4902,7 +5009,7 @@ function startP44Flip(){
   var prog=p44Prog();
   function rank(x){return prog[x[0]]==="hard"?0:prog[x[0]]==="known"?2:1}
   var deck=shuffle(p44Pool()).sort(function(a,b){return rank(a)-rank(b)});
-  p44Flip={deck:deck,i:0,flipped:false};
+  p44Flip={deck:deck,i:0,flipped:false,xp:0};
   renderP44Flip();
 }
 function renderP44Flip(){
@@ -4911,13 +5018,13 @@ function renderP44Flip(){
     $("#p44FlipAll").addEventListener("click",function(){p44Filter="all";p44Flip=null;renderP44()});return}
   if(st.i>=st.deck.length){
     $("#p44Body").innerHTML='<div class="stage center"><div class="bigword" style="font-size:34px">這一輪翻完了 🎉</div>'+
-      '<p class="prompt">記住了 '+c.known+' 張 · 還不熟 '+c.hard+' 張。再來一輪時，「還不熟」會排在最前面。</p>'+
+      '<p class="prompt">記住了 '+c.known+' 張 · 還不熟 '+c.hard+' 張。本輪獲得 <b>+'+st.xp+' XP</b>；再來一輪時，「還不熟」會排在最前面。</p>'+levelHtml()+
       '<button type="button" class="btn solid" id="p44FlipAgain">🔁 再來一輪（還不熟優先）</button></div>';
     $("#p44FlipAgain").addEventListener("click",startP44Flip);return;
   }
   var x=st.deck[st.i],prog=p44Prog(),mark=prog[x[0]];
   $("#p44Body").innerHTML='<div class="stage"><div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+' / '+st.deck.length+' 張 · '+P44_TYPE[x[1]]+'</span><span>✓ '+c.known+' · ★ '+c.hard+'</span></div>'+
+    '<div class="meta"><span>第 '+(st.i+1)+' / '+st.deck.length+' 張 · '+P44_TYPE[x[1]]+'</span><span>✓ '+c.known+' · ★ '+c.hard+' · 本輪 +'+st.xp+' XP · Lv.'+levelOf(xpTotal()).level+'</span></div>'+
     '<div class="p44-flip'+(st.flipped?" flipped":"")+'" id="p44FlipCard"><div class="p44-flip-in">'+
       '<div class="p44-face front"><span class="hint" style="opacity:.75;font-weight:700">看符號，先自己唸這個音</span><span class="p44-soundwrap" data-p44sound="'+esc(x[0])+'" title="點符號聽單音">'+p44MainSym(x,"symimg",true)+'</span><span style="opacity:.75;font-weight:700;font-size:14px">點符號聽單音（'+(P44_AUDIO[x[0]]?"真人示範音":"合成音")+'）· 點其他地方翻面看例字</span></div>'+
       '<div class="p44-face back"><div class="symrow" data-p44sound="'+esc(x[0])+'" title="點符號聽 /'+esc(x[0])+'/ 單音">'+p44MainSym(x,"")+(x[6]?p44Img(x[6],"","/"+x[0]+"/ 的韻尾形符號圖",' data-p44sound="'+esc(x[0])+'" data-p44pos="coda" title="點韻尾形聽韻尾音"'):"")+'</div><span class="word">'+esc(x[2])+'</span><span style="font-size:21px;font-weight:900">'+esc(x[3])+'</span><span class="p44-spell">/'+esc(x[0])+'/ · 常見拼法：'+esc(x[4])+'</span>'+(x[7]?'<span style="font-size:14px;font-weight:700">'+esc(x[7])+'</span>':"")+'<span style="font-weight:700;font-size:14px">點聲母形聽聲母音、點韻尾形聽韻尾音 · 點其他地方翻回正面</span></div>'+
@@ -4929,26 +5036,29 @@ function renderP44Flip(){
   $("#p44FlipCard").addEventListener("click",function(e){
     if(e.target.closest("[data-p44sound]"))return; /* 點符號只發單音，不翻面 */
     st.flipped=!st.flipped;this.classList.toggle("flipped",st.flipped)});
-  function advance(val){if(val){var p=p44Prog();p[x[0]]=val;store("eng-cards44-v1",p)}st.i++;st.flipped=false;renderP44Flip()}
+  function advance(val){
+    if(val){var p=p44Prog();p[x[0]]=val;store("eng-cards44-v1",p);
+      st.xp+=awardPractice(markGain(val),"mark:p44:"+x[0]+":"+val)}
+    st.i++;st.flipped=false;renderP44Flip()}
   $("#p44FlipHard").addEventListener("click",function(){advance("hard")});
   $("#p44FlipKnown").addEventListener("click",function(){advance("known")});
   $("#p44FlipSkip").addEventListener("click",function(){advance(null)});
 }
 function renderP44QuizStart(){
   $("#p44Body").innerHTML='<div class="stage center"><div class="bigword" style="font-size:34px">🎧 聽音選卡</div>'+
-    '<p class="prompt">一輪 12 題：聽代表單字，依提示的目標拼法，選出正確的注音符號圖。</p>'+
+    '<p class="prompt">一輪 12 題：聽代表單字，依提示的目標拼法，選出正確的注音符號圖。答對 +10 XP、答錯 +2 XP。</p>'+levelHtml()+
     '<button type="button" class="btn solid" id="p44QuizStart">開始測驗（會播放聲音）</button></div>';
   $("#p44QuizStart").addEventListener("click",startP44Quiz);
 }
 function startP44Quiz(){
-  p44Quiz={deck:shuffle(PHONEMES).slice(0,12),i:0,score:0,answered:false};
+  p44Quiz={deck:shuffle(PHONEMES).slice(0,12),i:0,score:0,xp:0,answered:false};
   renderP44Quiz(true);
 }
 function renderP44Quiz(autoplay){
   var st=p44Quiz;
   if(st.i>=st.deck.length){
     $("#p44Body").innerHTML='<div class="stage center"><div class="bigword">'+st.score+' / '+st.deck.length+'</div>'+
-      '<p class="prompt">'+(st.score===st.deck.length?"全對！44 音聽辨很穩。":st.score>=9?"不錯，錯的音回牌卡多聽幾次。":"先回「全部牌卡」逐張聽，再來測一輪。")+'</p>'+
+      '<p class="prompt">'+(st.score===st.deck.length?"全對！44 音聽辨很穩。":st.score>=9?"不錯，錯的音回牌卡多聽幾次。":"先回「全部牌卡」逐張聽，再來測一輪。")+'<br>本輪獲得 <b>+'+st.xp+' XP</b></p>'+levelHtml()+
       '<button type="button" class="btn solid" id="p44QuizAgain">🔁 再測一輪</button></div>';
     $("#p44QuizAgain").addEventListener("click",startP44Quiz);return;
   }
@@ -4959,7 +5069,7 @@ function renderP44Quiz(autoplay){
   })).slice(0,3);
   var opts=shuffle(distract.concat([x]));
   $("#p44Body").innerHTML='<div class="stage"><div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
-    '<div class="meta"><span>第 '+(st.i+1)+' / '+st.deck.length+' 題 · '+P44_TYPE[x[1]]+'</span><span id="p44QuizScore">得分 '+st.score+'</span></div>'+
+    '<div class="meta"><span>第 '+(st.i+1)+' / '+st.deck.length+' 題 · '+P44_TYPE[x[1]]+'</span><span id="p44QuizScore">得分 '+st.score+' · 本輪 +'+st.xp+' XP · Lv.'+levelOf(xpTotal()).level+'</span></div>'+
     '<p class="prompt" style="margin-top:16px">聽例字，目標拼法是 <b class="en" style="color:var(--ink);font-size:20px">'+esc(firstSpell)+'</b>，它是哪個注音符號？</p>'+
     '<div class="center"><button type="button" class="btn solid" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
     '<div class="p44-opts">'+opts.map(function(o){
@@ -4970,14 +5080,15 @@ function renderP44Quiz(autoplay){
   $("#p44Body").querySelectorAll("[data-p44opt]").forEach(function(b){
     b.addEventListener("click",function(){
       if(st.answered)return;st.answered=true;
-      var ok=b.dataset.p44opt===x[0];
+      var ok=b.dataset.p44opt===x[0],gain=ok?XP_CHOICE_OK:XP_CHOICE_NO;
+      st.xp+=gain;awardXP(gain);
       if(ok)st.score++;
       else wrongAdd({id:"p44|"+x[0]+"|"+firstSpell+"|"+x[2],src:"44音聽音選卡",
         kind:"p44",q:"聽例字 "+x[2]+"，目標拼法 "+firstSpell+" 是哪個注音符號？",
         opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.p44opt,
         explain:x[2]+"（"+x[3]+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
         say:x[2],p44:{spell:firstSpell,word:x[2],zh:x[3],spells:x[4]}});
-      $("#p44QuizScore").textContent="得分 "+st.score;
+      $("#p44QuizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level;
       $("#p44Body").querySelectorAll("[data-p44opt]").forEach(function(el){
         /* 作答後選項改為點了聽該音單音，方便對照聽辨；
            延後一拍才掛上，避免作答這一下同時觸發單音 */
@@ -4995,7 +5106,7 @@ function renderP44Quiz(autoplay){
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 正確答案是 /"+esc(x[0])+"/")+"</b> "+p44MainSym(x,"p44-fb-sym")+' <span class="split">'+esc(x[2])+"</span>（"+esc(x[3])+"）· /"+esc(x[0])+"/ 常見拼法："+esc(x[4])+(x[7]?" · <span class=\"fb-explain\">"+esc(x[7])+"</span>":"")+
         '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
         '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
-        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span>'+(ok?"":wrongNote());
+        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span> <b class="xp-gain">+'+gain+' XP</b>'+(ok?"":wrongNote());
       $("#p44QuizNext").disabled=false;
     });
   });
@@ -5004,7 +5115,9 @@ function renderP44Quiz(autoplay){
 }
 document.addEventListener("click",function(e){
   var snd=e.target.closest("[data-p44sound]");
-  if(snd){p44Speak(snd.dataset.p44sound,snd,null,snd.dataset.p44pos);return}
+  if(snd){awardPractice(snd.dataset.xpkey?2:1,
+      snd.dataset.xpkey||("p44sound:"+snd.dataset.p44sound+":"+(snd.dataset.p44pos||"onset")));
+    p44Speak(snd.dataset.p44sound,snd,null,snd.dataset.p44pos);return}
   var t=e.target.closest("#p44Tabs button[data-p44mode]");
   if(t){p44Mode=t.dataset.p44mode;if(p44Mode==="flip")p44Flip=null;if(p44Mode==="quiz")p44Quiz=null;renderP44();return}
   var f=e.target.closest("#p44Filter button[data-p44filter]");
@@ -5015,7 +5128,9 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key!=="Enter"&&e.key!==" ")return;
   var snd=e.target.closest?e.target.closest('.p44-symbols[data-p44sound]'):null;
-  if(snd){e.preventDefault();p44Speak(snd.dataset.p44sound,snd,null,snd.dataset.p44pos)}
+  if(snd){e.preventDefault();
+    awardPractice(1,"p44sound:"+snd.dataset.p44sound+":"+(snd.dataset.p44pos||"onset"));
+    p44Speak(snd.dataset.p44sound,snd,null,snd.dataset.p44pos)}
 });
 
 /* ============ 14 天計畫 ============ */
@@ -6124,7 +6239,8 @@ function renderDictBox(box,idx,card,res){
    保留 Audio 參照避免被回收中斷。 */
 var dictAudioEl=null;
 function playDictAudio(btn){
-  var word=btn.dataset.dictWord||"",url=btn.dataset.dictAudio||"",
+  var word=btn.dataset.dictWord||"",url=btn.dataset.dictAudio||"";
+  if(word)awardPractice(1,"dictaudio:"+word.toLowerCase());
       accent=btn.dataset.dictAccent||"";
   var head=btn.closest(".dict-head");
   var status=head?head.querySelector(".dict-audio-status"):null;
@@ -6274,6 +6390,7 @@ function penRender(r,opts,focusClose){
    查到才顯示音節與 SoR 符號，查不到才退回規則拆解並標明僅供參考。 */
 function openPen(word){
   var r=penResolve(word),seq=++penSeq;
+  awardPractice(1,"pen:"+r.lower);
   var zh=penZh(r.word)||"";
   var needDict=(r.src==="rule"||!r.known)&&r.lower.length>2&&!PEN_NODICT[r.lower]&&
     !/片段|字母組合|字尾|字首|字母名/.test(zh);
@@ -6320,22 +6437,26 @@ document.addEventListener("click",function(e){
   var pw=e.target.closest("[data-pen]");
   if(pw){openPen(pw.dataset.pen);return}
   var tile=e.target.closest("[data-pen-phoneme]");
-  if(tile){p44Speak(tile.dataset.penPhoneme,tile,null,tile.dataset.penPos);return}
+  if(tile){awardPractice(1,"p44sound:"+tile.dataset.penPhoneme+":"+(tile.dataset.penPos||"onset"));
+    p44Speak(tile.dataset.penPhoneme,tile,null,tile.dataset.penPos);return}
   var sylBtn=e.target.closest("[data-pen-syl]");
   if(sylBtn&&penCur&&penCur.syl){
+    awardPractice(1,"pensyl:"+penCur.word.toLowerCase()+":"+sylBtn.dataset.penSyl);
     penPlaySeq(penSylAudioSeq(penCur.syl[Number(sylBtn.dataset.penSyl)]||[]));
     return;
   }
   var sorSyl=e.target.closest("[data-sor-syl]");
   if(sorSyl){
     var sp=sorSyl.dataset.sorSyl.split(":"),sc=sorCards[Number(sp[0])];
-    if(sc&&sc.syl)penPlaySeq(penSylAudioSeq(sc.syl[Number(sp[1])]||[]));
+    if(sc&&sc.syl){awardPractice(1,"pensyl:"+sc.word.toLowerCase()+":"+sp[1]);
+      penPlaySeq(penSylAudioSeq(sc.syl[Number(sp[1])]||[]))}
     return;
   }
   var sorSeq=e.target.closest("[data-sor-seq]");
   if(sorSeq){
     var sq=sorCards[Number(sorSeq.dataset.sorSeq)];
     if(sq&&sq.syl){
+      awardPractice(1,"sorseq:"+sq.word.toLowerCase());
       var all=[];
       sq.syl.forEach(function(sy,i){if(i)all.push(null);all=all.concat(penSylAudioSeq(sy))});
       penPlaySeq(all);
@@ -6345,11 +6466,12 @@ document.addEventListener("click",function(e){
   var sorSay=e.target.closest("[data-sor-say]");
   if(sorSay){
     var sy2=sorSay.dataset.sorSay.split(":"),sw=sorCards[Number(sy2[0])];
-    if(sw)speak(sw.word,Number(sy2[1]));
+    if(sw){awardPractice(1,"listen:"+sw.word.toLowerCase());speak(sw.word,Number(sy2[1]))}
     return;
   }
   var say=e.target.closest("[data-pen-say]");
-  if(say&&penCur){speak(penCur.word,Number(say.dataset.penSay));return}
+  if(say&&penCur){awardPractice(1,"listen:"+penCur.word.toLowerCase());
+    speak(penCur.word,Number(say.dataset.penSay));return}
   if(e.target.id==="penOverlay")closePen();
 });
 document.addEventListener("keydown",function(e){
@@ -6357,6 +6479,7 @@ document.addEventListener("keydown",function(e){
 });
 
 function renderPlan(){
+  $("#planLevel").innerHTML=levelHtml(null,true);
   var done=store("eng-plan-v1")||{};
   var n=PLAN.filter(function(d){return done[d[0]]}).length;
   $("#planBar").style.width=(n/PLAN.length*100)+"%";
@@ -6374,7 +6497,8 @@ function renderPlan(){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-day]");if(!b)return;
   var done=store("eng-plan-v1")||{};
-  if(done[b.dataset.day])delete done[b.dataset.day];else done[b.dataset.day]=1;
+  if(done[b.dataset.day])delete done[b.dataset.day];
+  else{done[b.dataset.day]=1;awardPractice(20,"plan:day"+b.dataset.day)}
   store("eng-plan-v1",done);renderPlan();
 });
 /* ============ 學習模式（每日課程，參考 Speak 介面） ============ */
@@ -6410,7 +6534,7 @@ function renderHomeLearn(){
     '<div class="sp-statgrid">'+
     '<div class="sp-stat"><div class="n">'+st.spoken+'</div><div class="t">💬 已說的句子（累計）</div></div>'+
     '<div class="sp-stat"><div class="n">'+Math.round(st.sec/60)+' 分鐘</div><div class="t">🕐 學習時間（累計）</div></div>'+
-    '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+st.xp+' XP</div></div>'+
+    '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+fmtXP(st.xp)+' XP</div></div>'+
     '<div class="sp-stat"><div class="t">🔤 詞彙和表達方式</div><div class="sp-vocab">'+
       '<div><div class="n">'+v.hard+'</div><div class="t">新學的<span>還不熟</span></div></div>'+
       '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根記住</span></div></div>'+
@@ -6421,7 +6545,8 @@ function renderHomeLearn(){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-save]");if(!b)return;
   var m=savedMap(),idx=b.dataset.save;
-  if(m[idx])delete m[idx];else m[idx]={t:Date.now(),reviewed:0};
+  if(m[idx])delete m[idx];
+  else{m[idx]={t:Date.now(),reviewed:0};awardPractice(1,"save:"+idx)}
   store("eng-saved-v1",m);
   document.querySelectorAll('[data-save="'+idx+'"]').forEach(function(x){
     var on=!!m[idx];x.classList.toggle("saved",on);x.textContent=on?"★ 已收藏":"☆ 收藏";
@@ -6753,7 +6878,7 @@ function renderLearnHome(){
     '<div class="sp-bolt"><svg width="72" height="88" viewBox="0 0 72 88" aria-hidden="true"><polygon points="42,2 12,50 32,50 24,86 62,34 40,34" fill="#ffd60a" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>'+
     '<h3 style="font-size:26px;margin:8px 0 4px">今日課程 · 10 題</h3>'+
     learnProgressHtml()+
-    '<p class="sp-sub">🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+st.xp+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
+    '<p class="sp-sub">🔥 連續學習 '+streakOf(st)+' 天 · 累計 '+fmtXP(st.xp)+' XP · 今日已說 '+today.spoken+' 句</p>'+levelHtml()+
     '<div class="sp-actions"><button type="button" class="sp-btn primary" id="learnStart">⚡ 開始學習</button>'+
     '<button type="button" class="sp-btn" data-go="saved">🔖 複習收藏句（'+savedN+'）</button>'+
     (wrongPendingCount()?'<button type="button" class="sp-btn" data-go="wrong">📕 只練錯題（待複習 '+wrongPendingCount()+'）</button>':"")+'</div>'+
@@ -6788,7 +6913,7 @@ function learnShell(kind,inner){
   $("#learnBody").innerHTML='<div class="sp-wrap"><div class="sp-top">'+
     '<button type="button" class="sp-x" id="learnQuit" aria-label="結束這一輪">✕</button>'+segsHtml(st)+
     '<button type="button" class="sp-x" id="learnRestart" aria-label="重新開始">↻</button></div>'+
-    '<div class="sp-card" id="learnCard"><div class="sp-kind">'+kind+" · 第 "+(st.i+1)+" / "+st.qs.length+' 題</div>'+inner+"</div></div>";
+    '<div class="sp-card" id="learnCard"><div class="sp-kind">'+kind+" · 第 "+(st.i+1)+" / "+st.qs.length+' 題 · Lv.'+levelOf(xpTotal()+st.xp).level+'</div>'+inner+"</div></div>";
   $("#learnQuit").addEventListener("click",quitLearn);
   $("#learnRestart").addEventListener("click",function(){stopRecog();clearOwnVoice();savePartial();startLearn(st.mode,st.mode==="saved"?(st.savedList||st.qs.map(function(q){return q.idx})):null)});
   $("#learnCard").addEventListener("click",function(e){
@@ -7584,7 +7709,7 @@ function renderSpeakQ(q){
       explain:l[4]+"（"+l[1]+"）",say:l[3]});
     reveal(res.judged);markReviewed();learnState.spoken++;learnState.revealed=true;
     lockButtons();
-    finishAnswer(ok,perfect?16:ok?12:6,
+    finishAnswer(ok,perfect?XP_SPEAK_PERFECT:ok?XP_SPEAK_OK:XP_SPEAK_NO,
       '<p class="sp-accuracy">'+(perfect?"🎉 全部唸對！":ok?"唸得不錯":"再練一次會更好")+" · "+accuracyText(res)+"</p>"+
       '<p class="sp-sub">您說的：「'+esc(transcript)+'」</p>'+extraNote(res)+
       '<p class="sp-zh">'+esc(l[4])+"</p>"+wrongWordsHtml(res)+(ok?"":wrongNote())+
@@ -7658,7 +7783,7 @@ function renderSpeakQ(q){
     wrongAdd({id:"speak|"+q.idx,src:"學習模式 · 跟讀",kind:"speak",
       q:l[3],opts:[],answer:l[3],your:"（按了顯示答案）",
       explain:l[4]+"（"+l[1]+"）",say:l[3]});
-    finishAnswer(false,4,'<p class="sp-accuracy">已顯示答案，未辨識核對</p><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵字黃底標出。聽範例唸一次，再繼續。</p>'+wrongNote()+'<div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
+    finishAnswer(false,XP_CHOICE_NO,'<p class="sp-accuracy">已顯示答案，未辨識核對</p><p class="sp-zh">'+esc(l[4])+'</p><p class="sp-sub">關鍵字黃底標出。聽範例唸一次，再繼續。</p>'+wrongNote()+'<div class="sp-actions">'+(micUsable?ownPlayBtnHtml():"")+'<button type="button" class="sp-btn" data-speak="'+esc(l[3])+'">🔊 再聽一次</button></div>');
     syncOwnPlayButtons();
   }
   revealBtn.addEventListener("click",showAnswer);
@@ -7760,7 +7885,7 @@ function renderComboQ(q){
         answer:opts.filter(function(o){return o.ok})[0].t,your:b.textContent,
         explain:"-"+c[0]+" "+c[1]+"。"+c[2]+"（"+c[3].map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）",
         say:c[3].map(function(w){return w[0]}).join(", ")});
-      finishAnswer(ok,ok?12:3,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">-'+esc(c[0])+' <span class="sp-hl">'+esc(c[1])+"</span></p>"+
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">-'+esc(c[0])+' <span class="sp-hl">'+esc(c[1])+"</span></p>"+
         '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(c[2])+"</p>"+
         '<p class="sp-zh">'+c[3].map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
     });
@@ -7822,7 +7947,7 @@ function renderRootQ(q){
         answer:opts.filter(function(o){return o.ok})[0].t,your:b.textContent,
         explain:r[0]+"＝"+r[1]+"。"+r[2]+"（"+ws.map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）",
         say:ws.map(function(w){return w[0]}).join(", ")});
-      finishAnswer(ok,ok?12:3,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(r[0])+' <span class="sp-hl">'+esc(r[1])+"</span></p>"+
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(r[0])+' <span class="sp-hl">'+esc(r[1])+"</span></p>"+
         '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(r[2])+"</p>"+
         '<p class="sp-zh">'+ws.map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
     });
@@ -7882,7 +8007,7 @@ function renderSplitQ(q){
         explain:d.word+" "+(d.mode==="split"?d.split:d.ipa)+"（"+d.zh+"）"+
           (d.mode==="stress"?" 音節："+d.sylIpa+"（ˈ＝重音）":"")+" "+d.note,
         say:d.word});
-      finishAnswer(ok,ok?12:3,
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,
         '<p class="sp-sent" style="font-size:30px;margin:4px 0">'+penWrap(d.word)+
         ' <span class="sp-hl">'+esc(d.mode==="split"?d.split:d.ipa)+"</span></p>"+
         (d.mode==="stress"?'<p class="sp-zh">音節：'+esc(d.sylIpa)+"（ˈ＝重音）</p>":"")+
@@ -7918,7 +8043,7 @@ function renderP44Q(q){
         opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.lp44,
         explain:d.word+"（"+d.zh+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
         say:d.word,p44:{spell:d.spell,word:d.word,zh:d.zh,spells:x[4]}});
-      finishAnswer(ok,ok?12:3,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(d.word)+"</p>"+
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(d.word)+"</p>"+
         '<p class="sp-zh">/'+esc(x[0])+"/（"+esc(d.zh)+"）· 拼法 "+esc(d.spell)+" · 常見拼法："+esc(x[4])+"</p>"+
         (x[7]?'<p class="sp-sub">'+esc(x[7])+"</p>":"")+
         '<p class="sp-sub">作答後點上方任一符號，可聽它的單音對照。</p>'+(ok?"":wrongNote())+
@@ -7946,7 +8071,7 @@ function renderQuizQ(q){
         opts:opts.map(function(o){return o.t}),
         answer:opts.filter(function(o){return o.ok})[0].t,
         your:b.textContent,explain:item.explain});
-      finishAnswer(ok,ok?12:3,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item.explain)+"</p>"+(ok?"":wrongNote()));
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,'<p class="sp-sub" style="font-size:16.5px;color:var(--ink)">'+esc(item.explain)+"</p>"+(ok?"":wrongNote()));
     });
   });
 }
@@ -7976,6 +8101,7 @@ function renderSaved(){
         '<button type="button" class="del" data-unsave="'+i+'">移除</button></div>';
     }).join("")+"</div>";
   }
+  h=levelHtml(null,true)+h;
   h+='<div class="sp-sticky"><button type="button" class="sp-btn primary" id="savedStart"'+(list.length?"":" disabled")+'>⚡ 開始複習（'+Math.min(10,list.length)+' 題跟讀）</button></div>';
   $("#savedBody").innerHTML=h;
   $("#savedBody").querySelectorAll("[data-savedfilter]").forEach(function(b){
@@ -8076,7 +8202,7 @@ function renderWrong(){
       mastered=all.filter(function(e){return e.mastered}),
       list=wrongFilter==="mastered"?mastered:wrongFilter==="all"?all:pending;
   var counts={pending:pending.length,mastered:mastered.length,all:all.length};
-  var h='<div class="wrong-bar"><div class="wrong-counts"><b>待複習 '+pending.length+"</b>"+
+  var h=levelHtml(null,true)+'<div class="wrong-bar"><div class="wrong-counts"><b>待複習 '+pending.length+"</b>"+
     "<span>已掌握 "+mastered.length+" · 共 "+all.length+"</span></div>"+
     '<div class="wrong-bar-actions">'+
     '<button type="button" class="btn solid" id="wrongStart"'+(pending.length?"":" disabled")+">📕 只練錯題（"+pending.length+"）</button>"+
@@ -8132,7 +8258,7 @@ function startWrongPractice(){
 }
 function wrongFinish(e,ok,fbHtml){
   var st=wrongState;if(!st||st.answered)return;st.answered=true;
-  var gain=ok?10:2;st.xp+=gain;awardXP(gain);
+  var gain=ok?XP_WRONG_OK:XP_CHOICE_NO;st.xp+=gain;awardXP(gain);
   var m=wrongMap(),cur=m[e.id];
   if(cur){
     if(ok){cur.mastered=true;st.masteredNow++;st.score++}
@@ -8140,7 +8266,7 @@ function wrongFinish(e,ok,fbHtml){
     m[e.id]=cur;wrongSave(m);
   }
   var sc=$("#wrongScore");
-  if(sc)sc.textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP";
+  if(sc)sc.textContent="答對 "+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level;
   var fb=$("#wrongFb");
   fb.className="feedback show "+(ok?"ok":"no");
   fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了，已標已掌握":"❌ 再想想，還留在待複習")+"</b> "+
@@ -8257,7 +8383,7 @@ function renderWrongQ(){
   st.answered=false;
   var head='<div class="bar"><i style="width:'+(st.i/st.deck.length*100)+'%"></i></div>'+
     '<div class="meta"><span>第 '+(st.i+1)+" / "+st.deck.length+" 題 · "+esc(e.src||"錯題")+
-    " · 錯 "+(e.count||1)+' 次</span><span id="wrongScore">答對 '+st.score+" · 本輪 +"+st.xp+" XP</span></div>";
+    " · 錯 "+(e.count||1)+' 次</span><span id="wrongScore">答對 '+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level+"</span></div>";
   var foot='<div class="center mt"><button type="button" class="btn" id="wrongQuit">✕ 結束複習</button>'+
     '<button type="button" class="btn dark" id="wrongNext" disabled>'+
     (st.i+1>=st.deck.length?"看結果 →":"下一題 →")+"</button></div>";
