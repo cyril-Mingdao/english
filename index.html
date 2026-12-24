@@ -316,6 +316,9 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .combo-actions button,.combo-actions a{flex:1 1 auto;min-width:0;border:2px solid var(--line);background:var(--surface);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
   color:var(--ink);border-radius:999px;padding:6px 10px;font-weight:800;font-size:14px;min-height:44px;line-height:1.35}
 .combo-actions button.marked,.combo-actions button.saved{background:var(--black);color:var(--yellow)}
+.combo-word.phrase{flex:1 1 100%;max-width:100%}
+.combo-word .chunk-en{color:var(--ink);font-family:"Archivo","Noto Sans TC",sans-serif;font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.combo-word .chunk-say{background:none;border:0;font:inherit;cursor:pointer;padding:0 2px}
 .combo-state{font-size:12.5px;font-weight:900;color:var(--muted)}
 /* 點讀筆 */
 .pen-word{background:none;border:0;border-bottom:2px dotted currentColor;color:inherit;font:inherit;
@@ -1970,7 +1973,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 <!-- 首頁 -->
 <section class="view on" id="view-home">
   <div class="hero">
-    <div class="kicker">四個系列 · 一個練習場</div>
+    <div class="kicker">五個系列 · 一個練習場</div>
     <h1>拆解發音，<span class="y">學英文</span></h1>
     <p>核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
     <div id="homeLearn"></div>
@@ -2010,6 +2013,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
       <li><b>系列二「SoR 腦科學英文教室」</b>（YouTube）：全影片筆記；講座無字幕，依標題整理。<br><a href="https://www.youtube.com/@SoRTW" target="_blank" rel="noopener">https://www.youtube.com/@SoRTW</a></li>
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支全處理，教學 157 支逐支觀看整理，約 196 標題不重複；附原影片連結，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
+      <li><b>系列五「Alexsa Medusa」</b>（Facebook）：English Through Word Chunks 54 支整理成字塊卡，句型例句為補充練習。<br><a href="https://facebook.com/Alexamedusa.19" target="_blank" rel="noopener">https://facebook.com/Alexamedusa.19</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字與點讀筆字卡</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
@@ -2129,6 +2133,7 @@ var CATEGORIES = [
   {id:"combo", icon:"🔡", name:"字母組合家族", desc:"系列三「星想事成的英語學姐」：每組字母組合一張卡——拼法、發音、同家族單字。157 支逐支觀看整理，附原影片連結。"},
   {id:"family", icon:"🌳", name:"單詞家族", desc:"系列三：詞根、字尾、短語、主題家族，一次記一串。157 支逐支觀看整理，附原影片連結。"},
   {id:"roots", icon:"🌱", name:"字根詞塊", desc:"系列四「Lisa Moon」21 支：一支一字根＋一串衍生字。點字開點讀筆。"},
+  {id:"chunks", icon:"🧱", name:"字塊家族", desc:"系列五「Alexsa Medusa」English Through Word Chunks 54 支：一支一字塊＋一串範例。點字開點讀筆。"},
   {id:"phonics", icon:"🔤", name:"發音拼讀", desc:"系列一第一章＋補充篇發音進階：字母、音標、不發音字母、字母組合、連讀與重音技巧。"},
   {id:"grammar", icon:"🧩", name:"句型文法", desc:"be 動詞、I like eating、to/for、go home、either/neither 等最容易錯的句型地基。"},
   {id:"speaking", icon:"💬", name:"日常口語", desc:"每天用得到的短語與回應：我都行、沒聽懂、Thank you 怎麼回、我知道了不用 I know。"},
@@ -2629,6 +2634,67 @@ var ROOTS = [
 ["fer","帶來 /fɜːr/","fer /fɜːr/＝帶來，拆字 trans-fer、re-fer：trans-（跨）＋fer＝轉移，pre-（先）＋fer＝偏愛（先拿）。",[["transfer","轉移"],["refer","參考"],["prefer","偏愛"],["infer","推斷"],["offer","提供"],["suffer","遭受"],["confer","商議"],["defer","推遲"]],"","https://www.facebook.com/reel/2212394536312952/"]
 ];
 var ROOT_SRC_NOTE = "來源：Lisa Moon（Facebook，21 支字根詞塊教學，逐支觀看整理）。頻道：";
+/* 字塊家族（系列五：Alexsa Medusa「English Through Word Chunks」，
+   Facebook 54 支整理成 53 張字塊卡；主題與範例字依逐支清單，
+   句型例句為補充練習，錯誤字不採用）:
+   [鍵, 主題, 意思／發音, 說明, [[範例,中文],...]] */
+var CHUNKS = [
+["ter1","-ter","/tɚ/「特兒」","字尾 -ter 弱化唸 /tɚ/，美式 t 常閃音，聽起來像快速的 d。",[["water","水"],["winter","冬天"],["center","中心"],["letter","信／字母"],["better","更好的"],["computer","電腦"],["sister","姐妹"],["butter","奶油"]]],
+["might","I might …","可能會…","I might＋原形動詞，表示「我可能會…」，比 I will 更不確定。",[["I might go.","我可能會去。"],["I might be late.","我可能會遲到。"],["I might need help.","我可能需要幫忙。"]]],
+["no-idea","You have no idea how …","你根本不知道有多…","後面接形容詞或子句，強調程度超乎想像。",[["You have no idea how happy I am.","你根本不知道我有多開心。"],["You have no idea how much I miss you.","你根本不知道我有多想你。"],["You have no idea how hard it is.","你根本不知道這有多難。"]]],
+["and","-and","/ænd/","看到 -and 就唸 /ænd/，a 是短母音 /æ/。",[["and","和"],["hand","手"],["land","土地"],["sand","沙"],["band","樂團／帶子"],["stand","站"],["grand","宏偉的"],["brand","品牌"]]],
+["way","-way","/weɪ/ 路／方法","-way 是「路／方法」，複合字重音多在前面。",[["way","方法／路"],["subway","地鐵"],["railway","鐵路"],["highway","高速公路"],["airway","航道"],["waterway","水道"],["runway","跑道"]]],
+["ear","-ear","/ɪr/","這串 -ear 唸 /ɪr/，母音短而放鬆，不是長音 i。",[["ear","耳朵"],["hear","聽見"],["fear","害怕"],["dear","親愛的"],["near","近的"],["year","年"],["clear","清楚的"]]],
+["er","-er","/ɚ/「兒」","家人字尾 -er 弱化唸 /ɚ/，捲舌輕輕帶過。",[["father","父親"],["mother","母親"],["sister","姐妹"],["brother","兄弟"],["teacher","老師"]]],
+["each","-each","/itʃ/","-each 唸 /itʃ/：長音 i 加 ch。",[["each","每個"],["beach","海灘"],["peach","桃子"],["teach","教"],["reach","到達"],["breach","違反／缺口"]]],
+["mate","-mate","/meɪt/ 夥伴","-mate 是「夥伴」，前面加地點或關係就是一起的人。",[["mate","夥伴"],["schoolmate","校友"],["classmate","同學"],["roommate","室友"],["deskmate","同桌"],["playmate","玩伴"]]],
+["time-to","It's time to / for …","是時候了","It's time to＋原形動詞；It's time for＋名詞。",[["It's time to go.","該走了。"],["It's time to eat.","該吃飯了。"],["It's time for lunch.","午餐時間到了。"],["It's time for bed.","該睡覺了。"]]],
+["reduplication","疊詞片語","名詞＋介系詞＋名詞","同一個名詞重複，中間放介系詞，意思常是「面對面、一步步」。",[["face to face","面對面"],["hand in hand","手牽手"],["one by one","一個一個來"]]],
+["linking","連讀・弱讀","字尾子音接母音","子音結尾接母音開頭連著唸；of、and 等小字弱化。",[["pick it up","把它撿起來（連讀）"],["a cup of tea","一杯茶（of 弱讀）"],["bread and butter","麵包和奶油（and 弱讀）"]]],
+["eat","-eat","/it/","這串 -eat 唸 /it/，ea 是長音 i。",[["eat","吃"],["beat","打／擊敗"],["feat","功績"],["heat","熱"],["meat","肉"],["neat","整齊的"]]],
+["all","-all","/ɔl/","-all 唸 /ɔl/，母音張口，l 是黏舌的 dark L。",[["all","全部"],["ball","球"],["call","打電話／稱呼"],["fall","秋天／掉落"],["hall","大廳"],["mall","購物中心"]]],
+["short-on","I'm short on …","我缺少…","I'm short on＋名詞，表示某樣東西不夠用。",[["I'm short on time.","我時間不夠。"],["I'm short on money.","我錢不夠。"],["I'm short on sleep.","我睡眠不足。"]]],
+["got-it","Got it. / I see.","收到／懂了","Got it 是「收到、明白」；I see 是「我懂了」，比 I know 自然。",[["Got it.","收到，明白。"],["I see.","我懂了。"],["I see what you mean.","我懂你的意思了。"]]],
+["whats-wrong","What's wrong?","怎麼了？","關心對方出什麼事；What's wrong with…問某人或某物怎麼了。",[["What's wrong?","怎麼了？"],["What's wrong with you?","你怎麼了？"],["What's wrong with the car?","車子怎麼了？"]]],
+["man","-man","/mæn/ 人","-man 是「人」，複合字裡常弱化唸 /mən/。",[["man","男人"],["superman","超人"],["snowman","雪人"],["gentleman","紳士"],["policeman","警察"],["sportsman","運動員"],["fireman","消防員"],["salesman","業務員"]]],
+["let-me","Let me …","讓我…","Let me＋原形動詞，思考或主動幫忙時最常用。",[["Let me see.","讓我想想／我看看。"],["Let me try.","讓我試試。"],["Let me think.","讓我想一下。"],["Let me guess.","讓我猜猜。"]]],
+["dying-to","I'm dying to …","我超想…","I'm dying to＋原形動詞，誇張表示非常想做某事。",[["I'm dying to see you.","我超想見你。"],["I'm dying to go home.","我超想回家。"],["I'm dying to eat.","我超想吃東西。"]]],
+["you-rock","You rock!","你太棒了","稱讚別人做得好，這幾句都比 Good 更口語有力。",[["You rock!","你太棒了！"],["You did it!","你做到了！"],["Way to go!","幹得好！"],["Good job!","做得好！"]]],
+["pose","-pose","/poʊz/ 放／擺","pose 是「放、擺」：op-（相對）＋pose＝反對，pro-（向前）＋pose＝提議。",[["pose","擺姿勢"],["oppose","反對"],["depose","罷免"],["suppose","假設"],["compose","組成／作曲"],["impose","強加"],["propose","提議／求婚"]]],
+["hands-off","Hands off! / Watch out!","別碰／小心","Hands off 是「別碰」；Watch out 是「小心」，提醒危險。",[["Hands off!","別碰！"],["Watch out!","小心！"],["Watch out for cars.","小心車子。"]]],
+["over","over-","過度…","over- 加在動詞前，表示「過度、太多」。",[["overeat","吃太多"],["overdrink","喝太多"],["oversleep","睡過頭"],["overcook","煮過頭"]]],
+["igh","-igh","/aɪ/","igh 唸 /aɪ/，gh 不發音。",[["high","高的"],["sigh","嘆氣"],["night","夜晚"]]],
+["my-bad","My bad. / I don't get it.","我的錯／我不懂","My bad 是口語道歉「我的錯」；I don't get it 是「我聽不懂」。",[["My bad.","我的錯，抱歉。"],["I don't get it.","我不懂。"],["Sorry, I don't get it.","抱歉，我沒聽懂。"]]],
+["act","act","/ækt/ 行動","act 是「行動、表演」，加字尾變成做這件事的人或形容詞。",[["act","行動／表演"],["actor","演員"],["actress","女演員"],["active","活躍的"]]],
+["home","home-","/hoʊm/ 家","home 是「家」，複合字都和家或回家有關。",[["home","家"],["homemade","自製的"],["homecoming","返校日／回家"],["homework","作業"]]],
+["like","-like","像…的","-like 加在名詞後，表示「像…的」。",[["doglike","像狗的"],["fishlike","像魚的"],["cat-like","像貓的"]]],
+["ice","-ice","/aɪs/","-ice 唸 /aɪs/：長音 aɪ 加 s。",[["ice","冰"],["mice","老鼠（複數）"],["nice","好的"],["dice","骰子"],["slice","切片"]]],
+["go","-go","/ɡoʊ/","這串都有 go 的音，ago、logo、ego、mango 重音位置不同。",[["go","去"],["ago","以前"],["logo","標誌"],["ego","自我"],["mango","芒果"]]],
+["ture","-ture","/tʃɚ/","字尾 -ture 唸 /tʃɚ/，t 和 u 連成 ch 的音。",[["future","未來"],["nature","自然"],["feature","特色"]]],
+["ar","-ar","/ɑr/","這串 -ar 重讀唸 /ɑr/，張口加捲舌。",[["bar","酒吧／條"],["car","車"],["far","遠的"],["jar","罐子"]]],
+["ing","-ing","/ɪŋ/","-ing 唸 /ɪŋ/，字尾是鼻音 ŋ，不要加 g 的音。",[["sing","唱"],["ring","戒指／響"],["bring","帶來"],["spring","春天／彈簧"]]],
+["et","-et","/ɛt/","-et 唸 /ɛt/，e 是短母音。",[["pet","寵物"],["get","得到"],["net","網"],["wet","濕的"],["set","設定／一組"]]],
+["x","x","/ks/","字尾 x 唸 /ks/，一個字母兩個音。",[["six","六"],["mix","混合"],["fix","修理"],["fox","狐狸"],["box","盒子"]]],
+["old","-old","/oʊld/","-old 唸 /oʊld/，o 是長音。",[["old","老的／舊的"],["cold","冷的"],["gold","金"],["hold","拿著"],["told","告訴了"]]],
+["an","-an","/æn/","-an 唸 /æn/，a 是短母音 /æ/。",[["can","能／罐子"],["man","男人"],["pan","平底鍋"],["fan","風扇／粉絲"],["van","廂型車"]]],
+["ad","-ad","/æd/","-ad 唸 /æd/，字尾 d 輕輕收尾。",[["dad","爸爸"],["bad","壞的"],["sad","難過的"],["mad","生氣的"],["had","有（過去式）"]]],
+["ash","-ash","/æʃ/","-ash 唸 /æʃ/，sh 是「噓」的音。",[["cash","現金"],["dash","衝／短跑"],["rash","疹子"],["flash","閃光"]]],
+["cket","-cket","/kɪt/","-cket 唸 /kɪt/，ck 只發一個 k 音。",[["pocket","口袋"],["rocket","火箭"],["racket","球拍"]]],
+["it","-it","/ɪt/","-it 唸 /ɪt/，i 是短母音。",[["sit","坐"],["hit","打"],["fit","合身"],["bit","一點"],["pit","坑"]]],
+["ble","-ble","/bəl/","字尾 -ble 唸 /bəl/，e 不發音；label 的 a 是長音。",[["able","能夠的"],["table","桌子"],["label","標籤"],["fable","寓言"]]],
+["est","-est","/ɛst/","-est 唸 /ɛst/，e 是短母音。",[["best","最好的"],["rest","休息／其餘"],["test","測驗"],["west","西方"]]],
+["py","-py","/pi/","字尾 -py 唸 /pi/，y 唸長音 i。",[["happy","快樂的"],["puppy","小狗"],["zippy","活潑有勁的"]]],
+["ain","-ain","/eɪn/","這串 -ain 唸 /eɪn/，ai 是長音 a。",[["rain","下雨"],["pain","痛"],["gain","獲得"],["main","主要的"]]],
+["dont-know","I don't know / care / mind","不知道／不在乎／不介意","know 是不知道，care 是不在乎，mind 是不介意，意思不同。",[["I don't know.","我不知道。"],["I don't care.","我不在乎。"],["I don't mind.","我不介意。"]]],
+["tle","-tle","/təl/","字尾 -tle 唸 /təl/，美式 t 常閃音。",[["little","小的"],["bottle","瓶子"],["battle","戰鬥"],["cattle","牛（集合）"],["rattle","嘎嘎聲／搖鈴"],["settle","解決／定居"],["kettle","水壺"]]],
+["ny","-ny","/ni/","字尾 -ny 唸 /ni/；any、many 的 a 唸短音 /ɛ/。",[["any","任何"],["many","許多"],["rainy","下雨的"],["sunny","晴朗的"]]],
+["ter2","-ter（after／waiter）","/tɚ/「特兒」","-ter 再練一串：after、waiter 的 t 也閃音弱化。",[["after","之後"],["sister","姐妹"],["water","水"],["waiter","服務生"]]],
+["tion","-tion","/ʃən/","字尾 -tion 唸 /ʃən/，重音在它前一個音節。",[["nation","國家"],["notion","概念"],["motion","動作／移動"]]],
+["are","-are","/ɛr/","這串 -are 唸 /ɛr/，e 不發音。",[["care","關心"],["share","分享"],["bare","裸露的"],["dare","敢"],["rare","稀有的"]]],
+["low","-low","/loʊ/","-low 唸 /loʊ/，ow 在這串是長音 o。",[["low","低的"],["slow","慢的"],["blow","吹"],["glow","發光"],["flow","流動"],["yellow","黃色的"]]]
+];
+var CHUNK_SRC_NOTE = "來源：Alexsa Medusa「English Through Word Chunks」（Facebook，54 支整理成 "+CHUNKS.length+" 張字塊卡；句型例句為補充練習）。頻道：";
+
 
 /* 測驗題庫: [題目, 選項[], 正解索引, 解說] */
 var QUIZ = [
@@ -2750,6 +2816,9 @@ function quizPool(){
   })});
   ROOTS.forEach(function(r){r[3].forEach(function(w){
     vocabAdd(w[0],w[1],"字根 "+r[0]+"＝"+r[1]+"。"+r[2]);
+  })});
+  CHUNKS.forEach(function(c){c[4].forEach(function(w){
+    vocabAdd(w[0],w[1],"字塊「"+c[1]+"」（"+c[2]+"）："+c[3]);
   })});
   Object.keys(P44_EXAMPLES).forEach(function(ipa){
     P44_EXAMPLES[ipa].forEach(function(w){
@@ -2882,6 +2951,45 @@ function quizPool(){
         return {q:"「"+w[0]+"（"+w[1]+"）」裡的字根 "+r[0]+" 是什麼意思？",
           opts:meaningOpts(),
           explain:w[0]+"（"+w[1]+"）。"+explain,src:"字根詞塊"};
+      });
+    });
+  });
+  /* 字塊家族（系列五）：範例群→主題、範例→主題、主題→範例。
+     干擾排除含相同範例的字塊，避免也可能正確。 */
+  CHUNKS.forEach(function(c){
+    var explain="字塊「"+c[1]+"」（"+c[2]+"）："+c[3]+"（"+
+      c[4].map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）";
+    function titleOpts(excludeWords){
+      var ds=qDistract(CHUNKS,3,function(x){return x[1]},
+        function(x){
+          if(x===c)return false;
+          return !x[4].some(function(w){
+            return excludeWords.indexOf(w[0])>-1});
+        });
+      return qOpts(c[1],ds.map(function(x){return x[1]}));
+    }
+    add("字塊家族","chunk:"+c[0],function(){
+      var ws=shuffle(c[4]).slice(0,3).map(function(w){return w[0]});
+      return {q:ws.join("、")+" 共同的字塊主題是？",
+        opts:titleOpts(ws),explain:explain,src:"字塊家族"};
+    });
+    add("字塊家族","chunk:"+c[0],function(){
+      var word=c[4][Math.floor(Math.random()*c[4].length)];
+      var others=[];
+      shuffle(CHUNKS.filter(function(x){return x!==c})).forEach(function(x){
+        x[4].forEach(function(w){
+          if(!c[4].some(function(y){return y[0]===w[0]})&&
+             others.indexOf(w[0])===-1)others.push(w[0])});
+      });
+      return {q:"哪個屬於「"+c[1]+"」（"+c[2]+"）字塊？",
+        opts:qOpts(word[0],shuffle(others).slice(0,3)),
+        explain:word[0]+"（"+word[1]+"）。"+explain,src:"字塊家族"};
+    });
+    c[4].forEach(function(w){
+      add("字塊家族","chunkword:"+c[0]+":"+w[0].toLowerCase(),function(){
+        return {q:"「"+w[0]+"（"+w[1]+"）」屬於哪個字塊主題？",
+          opts:titleOpts([w[0]]),
+          explain:w[0]+"（"+w[1]+"）。"+explain,src:"字塊家族"};
       });
     });
   });
@@ -3453,7 +3561,43 @@ var PEN_EXC = {
 "absolutely":"ˈæ b . s ə . l u t . l i","advertisement":"ˈæ d . v ɚ . t aɪ z . m ə n t",
 "permission":"p ɚ . ˈm ɪ ʃ . ə n","admission":"ə d . ˈm ɪ ʃ . ə n","omission":"oʊ . ˈm ɪ ʃ . ə n",
 "secretary":"ˈs e . k r ə . t e . r i","suggest":"s ə ɡ . ˈdʒ e s t",
-"hierarchy":"ˈh aɪ . ə . r ɑ r . k i","engineer":"e n . dʒ ɪ . ˈn ɪ r","etiquette":"ˈe . t ɪ . k e t"
+"hierarchy":"ˈh aɪ . ə . r ɑ r . k i","engineer":"e n . dʒ ɪ . ˈn ɪ r","etiquette":"ˈe . t ɪ . k e t",
+/* 系列五字塊範例字（2026-12-24 新增，逐字核對美式音標整字入表） */
+"winter":"ˈw ɪ n . t ɚ","center":"ˈs e n . t ɚ","letter":"ˈl e . t ɚ","better":"ˈb e . t ɚ","sister":"ˈs ɪ s . t ɚ","butter":"ˈb ʌ . t ɚ",
+"and":"æ n d","hand":"h æ n d","land":"l æ n d","sand":"s æ n d","band":"b æ n d","stand":"s t æ n d","grand":"ɡ r æ n d","brand":"b r æ n d",
+"way":"w eɪ","subway":"ˈs ʌ b . w eɪ","railway":"ˈr eɪ l . w eɪ","highway":"ˈh aɪ . w eɪ","airway":"ˈe r . w eɪ","waterway":"ˈw ɔ . t ɚ . w eɪ","runway":"ˈr ʌ n . w eɪ",
+"ear":"ɪ r","hear":"h ɪ r","fear":"f ɪ r","dear":"d ɪ r","near":"n ɪ r","year":"j ɪ r","clear":"k l ɪ r",
+"each":"i tʃ","beach":"b i tʃ","peach":"p i tʃ","teach":"t i tʃ","reach":"r i tʃ","breach":"b r i tʃ",
+"mate":"m eɪ t","schoolmate":"ˈs k u l . m eɪ t","classmate":"ˈk l æ s . m eɪ t","roommate":"ˈr u m . m eɪ t","deskmate":"ˈd e s k . m eɪ t","playmate":"ˈp l eɪ . m eɪ t",
+"eat":"i t","beat":"b i t","feat":"f i t","heat":"h i t","meat":"m i t","neat":"n i t",
+"all":"ɔ l","ball":"b ɔ l","call":"k ɔ l","fall":"f ɔ l","hall":"h ɔ l","mall":"m ɔ l",
+"man":"m æ n","superman":"ˈs u . p ɚ . m æ n","snowman":"ˈs n oʊ . m æ n","gentleman":"ˈdʒ e n . t ə l . m ə n","policeman":"p ə . ˈl i s . m ə n","sportsman":"ˈs p ɔ r t s . m ə n","fireman":"ˈf aɪ r . m ə n","salesman":"ˈs eɪ l z . m ə n",
+"oppose":"ə . ˈp oʊ z","depose":"d ɪ . ˈp oʊ z","compose":"k ə m . ˈp oʊ z","impose":"ɪ m . ˈp oʊ z","propose":"p r ə . ˈp oʊ z",
+"overeat":"oʊ . v ɚ . ˈi t","overdrink":"oʊ . v ɚ . ˈd r ɪ ŋ k","oversleep":"oʊ . v ɚ . ˈs l i p","overcook":"oʊ . v ɚ . ˈk ʊ k",
+"high":"h aɪ","sigh":"s aɪ","night":"n aɪ t","act":"æ k t","actor":"ˈæ k . t ɚ","actress":"ˈæ k . t r ə s",
+"home":"h oʊ m","homemade":"h oʊ m . ˈm eɪ d","homecoming":"ˈh oʊ m . k ʌ m . ɪ ŋ",
+"doglike":"ˈd ɔ ɡ . l aɪ k","fishlike":"ˈf ɪ ʃ . l aɪ k",
+"ice":"aɪ s","mice":"m aɪ s","nice":"n aɪ s","dice":"d aɪ s","slice":"s l aɪ s",
+"go":"ɡ oʊ","logo":"ˈl oʊ . ɡ oʊ","mango":"ˈm æ ŋ . ɡ oʊ","feature":"ˈf i . tʃ ɚ",
+"bar":"b ɑ r","car":"k ɑ r","far":"f ɑ r","jar":"dʒ ɑ r",
+"sing":"s ɪ ŋ","ring":"r ɪ ŋ","bring":"b r ɪ ŋ","spring":"s p r ɪ ŋ",
+"pet":"p e t","get":"ɡ e t","net":"n e t","wet":"w e t","set":"s e t",
+"six":"s ɪ k s","mix":"m ɪ k s","fix":"f ɪ k s","fox":"f ɑ k s","box":"b ɑ k s",
+"old":"oʊ l d","cold":"k oʊ l d","gold":"ɡ oʊ l d","hold":"h oʊ l d","told":"t oʊ l d",
+"can":"k æ n","pan":"p æ n","fan":"f æ n","van":"v æ n",
+"dad":"d æ d","bad":"b æ d","sad":"s æ d","mad":"m æ d",
+"cash":"k æ ʃ","dash":"d æ ʃ","rash":"r æ ʃ","flash":"f l æ ʃ",
+"pocket":"ˈp ɑ . k ɪ t","rocket":"ˈr ɑ . k ɪ t","racket":"ˈr æ . k ɪ t",
+"sit":"s ɪ t","hit":"h ɪ t","fit":"f ɪ t","bit":"b ɪ t","pit":"p ɪ t",
+"able":"ˈeɪ . b ə l","table":"ˈt eɪ . b ə l","label":"ˈl eɪ . b ə l","fable":"ˈf eɪ . b ə l",
+"best":"b e s t","rest":"r e s t","test":"t e s t","west":"w e s t",
+"happy":"ˈh æ . p i","puppy":"ˈp ʌ . p i",
+"rain":"r eɪ n","pain":"p eɪ n","gain":"ɡ eɪ n","main":"m eɪ n",
+"bottle":"ˈb ɑ . t ə l","battle":"ˈb æ . t ə l","cattle":"ˈk æ . t ə l","rattle":"ˈr æ . t ə l","settle":"ˈs e . t ə l","kettle":"ˈk e . t ə l",
+"rainy":"ˈr eɪ . n i","sunny":"ˈs ʌ . n i","after":"ˈæ f . t ɚ","waiter":"ˈw eɪ . t ɚ",
+"nation":"ˈn eɪ . ʃ ə n","notion":"ˈn oʊ . ʃ ə n","motion":"ˈm oʊ . ʃ ə n",
+"care":"k e r","share":"ʃ e r","bare":"b e r","dare":"d e r","rare":"r e r",
+"low":"l oʊ","slow":"s l oʊ","blow":"b l oʊ","glow":"ɡ l oʊ","flow":"f l oʊ","yellow":"ˈj e . l oʊ"
 };
 var PEN_VOWELS = {"i":1,"ɪ":1,"e":1,"ɛ":1,"æ":1,"ɑ":1,"ɔ":1,"o":1,"ʊ":1,"u":1,"ʌ":1,"ə":1,"ɝ":1,"ɚ":1,"aɪ":1,"aʊ":1,"ɔɪ":1,"eɪ":1,"oʊ":1};
 function penParseExc(s){
@@ -4046,26 +4190,27 @@ function queueMarkDone(name,key){
   if(!queueBatchDepth)queueFlush();
 }
 
-/* ============ 等級系統（2026-12-23 按題庫比例全盤檢討） ============
-   題庫 6,116 題（跟讀310／組合787／字根368／拆字850／44音156／
-   選擇3,645）。全站 XP 計分一致：
+/* ============ 等級系統（2026-12-23 按題庫比例全盤檢討；
+   2026-12-24 系列五字塊加入後按新題庫同比例調整後段門檻） ============
+   題庫 7,518 題（跟讀363／組合787／字根＋字塊713／拆字1,263／
+   44音156／選擇4,236）。全站 XP 計分一致：
    · 選擇題（學習／測驗／拆字／44音聽音）答對 +10、答錯 +2
    · 跟讀（學習／收藏句）全對 +15、達標 +10、未達標 +3、
      顯示答案 +2、未辨識 +0（不假裝通過）
    · 錯題本複習答對 +12（含標已掌握獎勵 +2）、答錯 +2；
      跟讀錯題正確率達 80% 才算答對
-   · 標記（閃卡／44音翻面與牌卡／字母組合／字根）
+   · 標記（閃卡／44音翻面與牌卡／字母組合／字根／字塊）
      記住了 +5、還不熟 +2（同一項同一狀態只計一次，防反覆切換刷分）
    · 點讀練習（點讀筆開字卡、聽例句／單字、44音點聽單音、
      手掌點讀、收藏加入）+1～2（同一項只計一次）
    · 查新單字 +3（同一字只計一次、每日上限 30 XP）
    · 14天計畫完成一天 +20、EP 標記練完 +10（各只計一次）
-   一輪全池估算：答對率 80% 約 52,000 XP、90% 約 57,000 XP、
-   全對約 62,000 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
-   61,800 XP——練完整個題庫約達最高級附近，錯題訂正與複習
+   一輪全池估算：答對率 80% 約 64,000 XP、90% 約 70,000 XP、
+   全對約 76,000 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
+   75,900 XP——練完整個題庫約達最高級附近，錯題訂正與複習
    補上最後一段。門檻前段（Lv.2～5）與舊制相同，既有 XP
    數字不歸零、不縮水（例：677 XP 仍是 Lv.4），只把後段
-   拉開對應 6,116 題；Lv.20 為最高級，之後 XP 繼續累計。
+   按 7,518 題同比例拉開；Lv.20 為最高級，之後 XP 繼續累計。
    XP 存 eng-learn-v1（學習模式結算時入帳，其餘即時入帳），
    「只計一次」的帳本存 eng-xp-ledger-v1。 */
 var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","子音獵人",
@@ -4075,10 +4220,10 @@ var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","�
 var LEVEL_ICONS=["🌱","🌱","🌿","🌿","🔎","🎯","✂️","🧩","🔡","⚡",
   "🗣️","🏅","👂","📚","🎤","🎓","🛠️","🌊","👑","🏆"];
 /* 累計 XP 門檻（Lv.1～20）：每級所需逐級增加
-   100／200／300／400／600／800／1,100／1,400／1,700／2,100／
-   2,600／3,200／3,900／4,700／5,600／6,600／7,700／8,800／10,000 */
-var LEVEL_THRESHOLDS=[0,100,300,600,1000,1600,2400,3500,4900,6600,
-  8700,11300,14500,18400,23100,28700,35300,43000,51800,61800];
+   100／200／300／400／700／1,000／1,400／1,700／2,100／2,600／
+   3,200／3,900／4,800／5,800／6,900／8,100／9,500／10,900／12,300 */
+var LEVEL_THRESHOLDS=[0,100,300,600,1000,1700,2700,4100,5800,7900,
+  10500,13700,17600,22400,28200,35100,43200,52700,63600,75900];
 var XP_CHOICE_OK=10,XP_CHOICE_NO=2,XP_SPEAK_PERFECT=15,XP_SPEAK_OK=10,
   XP_SPEAK_NO=3,XP_WRONG_OK=12,XP_MARK_KNOWN=5,XP_MARK_HARD=2;
 function fmtXP(n){return Math.max(0,Math.floor(n||0)).toLocaleString("zh-TW")}
@@ -4328,14 +4473,15 @@ function renderPalm(){
 }
 
 /* ============ 首頁 ============ */
-function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:LESSONS.filter(function(l){return l[0]===id}).length}
+function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:id==="chunks"?CHUNKS.length:LESSONS.filter(function(l){return l[0]===id}).length}
 var PRAC_GROUPS=[
   ["發音與拆字",[
     ["cards44","🎴","SoR 44音發音牌卡","點符號聽真人示範單音，翻面練習、聽音選卡。",PHONEMES.length+" 張牌卡"],
     ["palm","✋","手掌長母音","五根手指記 A E I O U 長母音，手掌記 /u/，點了就發音。","6 個長母音"],
     ["split","✂️","拆字練習","選出正確音節拆法，答完唸給你聽。",SPLIT_WORDS.length+" 字題庫"],
     ["cat:combo","🔡","字母組合家族","看組合想發音，點同家族單字聽音。",COMBOS.length+" 組組合"],
-    ["cat:roots","🌱","字根詞塊","一字根帶一串衍生字，點字開點讀筆。",ROOTS.length+" 個字根"]
+    ["cat:roots","🌱","字根詞塊","一字根帶一串衍生字，點字開點讀筆。",ROOTS.length+" 個字根"],
+    ["cat:chunks","🧱","字塊家族","一字塊帶一串範例，點字開點讀筆。",CHUNKS.length+" 張字塊卡"]
   ]],
   ["複習與測驗",[
     ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
@@ -4357,7 +4503,7 @@ function renderPracGrid(){
 }
 renderPracGrid();
 $("#catGrid").innerHTML=CATEGORIES.filter(function(c){
-  return ["cards44","combo","family","roots"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
+  return ["cards44","combo","family","roots","chunks"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
 }).map(function(c){
   return '<button type="button" class="cat'+(c.core?" core":"")+'" data-cat="'+c.id+'">'+
     '<span class="ic">'+c.icon+"</span><b>"+esc(c.name)+(c.core?' <span class="tag">核心</span>':"")+"</b>"+
@@ -4383,6 +4529,7 @@ function openCat(id){
   if(id==="cards44"){go("cards44");return}
   if(id==="combo"){renderCombo()}
   else if(id==="roots"){renderRoots()}
+  else if(id==="chunks"){renderChunks()}
   else if(id==="ep"){renderEP()}
   else{
     var list=LESSONS.filter(function(l){return l[0]===id});
@@ -4503,6 +4650,71 @@ document.addEventListener("click",function(e){
   store("eng-roots-v1",prog);
   var y=window.scrollY;renderRoots();window.scrollTo(0,y);
 });
+/* ============ 字塊家族（系列五：Alexsa Medusa） ============ */
+var chunkFilter="all";
+function chunkProg(){return store("eng-chunks-v1")||{}}
+function chunkByKey(k){return CHUNKS.filter(function(c){return c[0]===k})[0]}
+function chunkItem(c){
+  var phrase=c[4].some(function(w){return /\s/.test(w[0])});
+  return {en:phrase?c[4].map(function(w){return w[0]}).join(" ")
+      :c[4].map(function(w){return w[0]}).join(", ")+".",
+    zh:"字塊 "+c[1]+"（"+c[2]+"）："+
+      c[4].map(function(w){return w[0]+"（"+w[1]+"）"}).join("、"),
+    title:"字塊家族 "+c[1]};
+}
+function chunkCard(c){
+  var prog=chunkProg(),st=prog[c[0]],saved=!!savedMap()["chunk:"+c[0]];
+  return '<article class="combo-card'+(st==="hard"?" hard":"")+'">'+
+    '<div class="combo-head"><span class="combo-spell">'+esc(c[1])+'</span><span class="combo-ipa">'+esc(c[2])+"</span></div>"+
+    '<p class="combo-note">'+esc(c[3])+(st==="known"?' <span class="combo-state">· ✓ 記住了</span>':st==="hard"?' <span class="combo-state">· ★ 還不熟</span>':"")+"</p>"+
+    '<div class="combo-words">'+c[4].map(function(w){
+      if(/^[A-Za-z][A-Za-z']*$/.test(w[0]))
+        return '<button type="button" class="combo-word" data-pen="'+esc(w[0])+'" aria-label="點讀筆：'+esc(w[0])+'"><b>'+esc(w[0])+"</b><span>"+esc(w[1])+"</span></button>";
+      return '<div class="combo-word phrase"><span class="chunk-en">'+penWrap(w[0])+
+        ' <button type="button" class="chunk-say" data-speak="'+esc(w[0])+'" aria-label="聽 '+esc(w[0])+'" title="聽整句">🔊</button></span><span>'+esc(w[1])+"</span></div>";
+    }).join("")+"</div>"+
+    '<div class="combo-actions">'+
+    '<button type="button" data-chunk-mark="hard" data-chunk="'+esc(c[0])+'" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
+    '<button type="button" data-chunk-mark="known" data-chunk="'+esc(c[0])+'" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
+    '<button type="button" data-save="chunk:'+esc(c[0])+'" class="'+(saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+"</button>"+
+    "</div></article>";
+}
+function renderChunks(){
+  var prog=chunkProg();
+  var known=CHUNKS.filter(function(c){return prog[c[0]]==="known"}).length;
+  var hard=CHUNKS.filter(function(c){return prog[c[0]]==="hard"}).length;
+  var pool=CHUNKS.filter(function(c){
+    if(chunkFilter==="hard")return prog[c[0]]==="hard";
+    if(chunkFilter==="known")return prog[c[0]]==="known";
+    return true;
+  });
+  var h=levelHtml(null,true)+'<div class="p44-filter">'+[["all","全部 "+CHUNKS.length],["hard","★ 只看還不熟"],["known","✓ 只看記住了"]].map(function(f){
+      return '<button type="button" data-chunkfilter="'+f[0]+'" class="'+(chunkFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
+    '<div class="meta"><span>顯示 '+pool.length+" / "+CHUNKS.length+' 張字塊卡</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
+    '<p class="p44-hint">🖊️ 點單字開點讀筆，🔊 聽整句。標記記住了 +5 XP、還不熟 +2 XP。</p>';
+  h+=pool.length?'<div class="combo-grid">'+pool.map(chunkCard).join("")+"</div>"
+    :'<div class="empty">這個分類目前沒有字塊。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
+  h+='<div class="notebox">'+CHUNK_SRC_NOTE+'<a href="https://facebook.com/Alexamedusa.19" target="_blank" rel="noopener">facebook.com/Alexamedusa.19</a></div>';
+  $("#catBody").innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var f=e.target.closest("[data-chunkfilter]");
+  if(f){chunkFilter=f.dataset.chunkfilter;renderChunks();return}
+  var m=e.target.closest("[data-chunk-mark]");if(!m)return;
+  var prog=chunkProg(),k=m.dataset.chunk;
+  if(prog[k]===m.dataset.chunkMark)delete prog[k];
+  else{prog[k]=m.dataset.chunkMark;
+    awardPractice(markGain(m.dataset.chunkMark),"mark:chunk:"+k+":"+m.dataset.chunkMark)}
+  store("eng-chunks-v1",prog);
+  var y=window.scrollY;
+  if(curView==="cat"&&$("#catTitle").textContent.indexOf("字塊家族")>-1)renderChunks();
+  else if($("#results").contains(m)){
+    var card=m.closest(".combo-card"),c=chunkByKey(k);
+    if(card&&c){var t=document.createElement("div");t.innerHTML=chunkCard(c);
+      card.replaceWith(t.firstChild)}
+  }
+  window.scrollTo(0,y);
+});
 /* EP 清單（可收合＋完成標記） */
 function renderEP(){
   var done=store("eng-ep-v1")||{};
@@ -4534,7 +4746,7 @@ document.addEventListener("click",function(e){
 
 /* ============ 搜尋 ============
    輸入英文單字先生成 SoR 字卡（音標完全引用外部字典、查不到才規則拆解，見 sorSearchHtml），
-   下方同時保留學習卡／字母組合／字根／EP 搜尋結果。 */
+   下方同時保留學習卡／字母組合／字根／字塊／EP 搜尋結果。 */
 function doSearch(){
   var qRaw=$("#q").value.trim(),q=qRaw.toLowerCase(),box=$("#results");
   if(!q){box.innerHTML="";return}
@@ -4542,13 +4754,15 @@ function doSearch(){
   var hits=LESSONS.filter(function(l){return (l[1]+" "+l[2]+" "+l[3]+" "+l[4]).toLowerCase().indexOf(q)>-1});
   var comboHits=COMBOS.filter(function(c){return (c[0]+" -"+c[0]+" "+c[1]+" "+c[2]+" "+c[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q.replace(/^-/,""))>-1});
   var rootHits=ROOTS.filter(function(r){return (r[0]+" "+r[1]+" "+r[2]+" "+r[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
+  var chunkHits=CHUNKS.filter(function(c){return (c[1]+" "+c[2]+" "+c[3]+" "+c[4].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var epHits=/^ep\d*/.test(q)?EP_LIST.filter(function(ep){return ep[0].toLowerCase().indexOf(q)>-1}):[];
-  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length;
+  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length+chunkHits.length;
   if(!sor.html&&!hitN){box.innerHTML='<div class="empty">找不到「'+esc(qRaw)+'」，換個關鍵字試試（例如：development、-less、mit、重音、餐廳、go home）。</div>';return}
   var h=sor.html;
   if(hitN)h+='<h2 class="sec">'+(sor.html?"學習卡搜尋結果":"搜尋結果")+"（"+hitN+"）</h2>";
   if(comboHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+comboHits.map(comboCard).join("")+"</div>";
   if(rootHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+rootHits.map(rootCard).join("")+"</div>";
+  if(chunkHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+chunkHits.map(chunkCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
@@ -4624,7 +4838,7 @@ function renderSplit(){
 
 /* ============ 閃卡 ============ */
 var flashState=null;
-$("#flashCat").innerHTML='<option value="all">全部類別</option>'+CATEGORIES.filter(function(c){return c.id!=="ep"&&c.id!=="cards44"&&c.id!=="combo"&&c.id!=="roots"}).map(function(c){
+$("#flashCat").innerHTML='<option value="all">全部類別</option>'+CATEGORIES.filter(function(c){return c.id!=="ep"&&c.id!=="cards44"&&c.id!=="combo"&&c.id!=="roots"&&c.id!=="chunks"}).map(function(c){
   return '<option value="'+c.id+'">'+c.icon+" "+esc(c.name)+"</option>"}).join("");
 $("#flashCat").addEventListener("change",startFlash);
 function startFlash(){
@@ -4685,7 +4899,7 @@ function quizCountChoice(){
 function renderQuizStart(){
   quizState=null;
   var pool=quizPool(),counts=quizPoolCounts(),choice=quizCountChoice();
-  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","44音","拆字","易錯點","14天計畫"];
+  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","字塊家族","44音","拆字","易錯點","14天計畫"];
   $("#quizStage").innerHTML='<div class="quiz-start">'+
     '<div class="bigword">📝 選擇題測驗</div>'+
     '<p class="prompt">題庫共 <b>'+pool.length+'</b> 題，由全站材料生成，每題即時解說；答對 <b>+10 XP</b>、答錯 <b>+2 XP</b>，累積升級。</p>'+
@@ -5180,6 +5394,11 @@ var PEN_ZH={};
   Object.keys(P44_EXAMPLES).forEach(function(k){P44_EXAMPLES[k].forEach(function(w){add(w[1],w[2])})});
   COMBOS.forEach(function(c){c[3].forEach(function(w){add(w[0],w[1])})});
   ROOTS.forEach(function(r){r[3].forEach(function(w){add(w[0],w[1])})});
+  CHUNKS.forEach(function(c){c[4].forEach(function(w){
+    if(/^[A-Za-z][A-Za-z']*$/.test(w[0]))add(w[0],w[1])})});
+  add("pick","撿／挑");add("guess","猜");add("dying","快死了／超想（口語）");
+  add("rock","岩石／搖滾；太棒了（口語）");add("cars","車子（複數）");
+  add("mean","意思");add("did","做（過去式）");
   LESSONS.forEach(function(l){
     var en=String(l[3]).split(/[,\/]/).map(function(x){return x.trim()}),
         zz=String(l[4]).split(/[、，\/]/).map(function(x){return x.trim()});
@@ -6597,6 +6816,7 @@ function vocabCounts(){
   PHONEMES.forEach(function(x){if(p[x[0]]==="known")pk++;else if(p[x[0]]==="hard")hard++});
   COMBOS.forEach(function(c){if(cp[c[0]]==="known")fk++;else if(cp[c[0]]==="hard")hard++});
   var rp=rootProg();ROOTS.forEach(function(r){if(rp[r[0]]==="known")fk++;else if(rp[r[0]]==="hard")hard++});
+  var kp=chunkProg();CHUNKS.forEach(function(c){if(kp[c[0]]==="known")fk++;else if(kp[c[0]]==="hard")hard++});
   return {hard:hard,flashKnown:fk,p44Known:pk};
 }
 function renderHomeLearn(){
@@ -6616,7 +6836,7 @@ function renderHomeLearn(){
     '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+fmtXP(st.xp)+' XP</div></div>'+
     '<div class="sp-stat"><div class="t">🔤 詞彙和表達方式</div><div class="sp-vocab">'+
       '<div><div class="n">'+v.hard+'</div><div class="t">新學的<span>還不熟</span></div></div>'+
-      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根記住</span></div></div>'+
+      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根／字塊記住</span></div></div>'+
       '<div><div class="n">'+v.p44Known+'</div><div class="t">精熟的<span>44音記住</span></div></div>'+
     '</div></div></div>';
 }
@@ -6635,12 +6855,14 @@ function savedItem(key){
   key=String(key);
   if(key.indexOf("c:")===0){var c=comboByKey(key.slice(2));return c?comboItem(c):null}
   if(key.indexOf("r:")===0){var r=rootByKey(key.slice(2));return r?rootItem(r):null}
+  if(key.indexOf("chunk:")===0){var c=chunkByKey(key.slice(6));return c?chunkItem(c):null}
   var l=LESSONS[Number(key)];return l?{en:l[3],zh:l[4],title:l[1]}:null;
 }
 function speakLesson(key){
   key=String(key);
   if(key.indexOf("c:")===0){var c=comboByKey(key.slice(2));if(!c)return null;var it=comboItem(c);return ["combo",it.title,"",it.en,it.zh]}
   if(key.indexOf("r:")===0){var r=rootByKey(key.slice(2));if(!r)return null;var ri=rootItem(r);return ["roots",ri.title,"",ri.en,ri.zh]}
+  if(key.indexOf("chunk:")===0){var c=chunkByKey(key.slice(6));if(!c)return null;var ci=chunkItem(c);return ["chunks",ci.title,"",ci.en,ci.zh]}
   return LESSONS[Number(key)];
 }
 /* 跟讀句池：學習卡例句（完整句、短句、單字皆可跟讀挖空；
@@ -6685,6 +6907,8 @@ function learnVocab(){
   }
   COMBOS.forEach(function(c){c[3].forEach(function(w){add(w[0],w[1])})});
   ROOTS.forEach(function(r){r[3].forEach(function(w){add(w[0],w[1])})});
+  CHUNKS.forEach(function(c){c[4].forEach(function(w){
+    if(/^[A-Za-z][A-Za-z']*$/.test(w[0]))add(w[0],w[1])})});
   Object.keys(P44_EXAMPLES).forEach(function(ipa){
     P44_EXAMPLES[ipa].forEach(function(w){add(w[1],w[2])})});
   SPLIT_WORDS.forEach(function(w){add(w[0],w[5])});
@@ -6703,6 +6927,7 @@ function learnPools(){
   var speak=speakPool().slice();
   COMBOS.forEach(function(c){speak.push("c:"+c[0])});
   ROOTS.forEach(function(r){speak.push("r:"+r[0])});
+  CHUNKS.forEach(function(c){speak.push("chunk:"+c[0])});
   var combo=[],root=[],split=[],p44=[];
   COMBOS.forEach(function(c){
     combo.push({key:c[0],mode:"ipa",c:c});
@@ -6721,6 +6946,14 @@ function learnPools(){
         mode:"deriv-meaning",r:r,w:w[0],zh:w[1]});
       root.push({key:"deriv-root:"+r[0]+":"+w[0].toLowerCase(),
         mode:"deriv-root",r:r,w:w[0],zh:w[1]});
+    });
+  });
+  CHUNKS.forEach(function(c){
+    root.push({key:"chunk:"+c[0],mode:"chunk-group",c:c});
+    root.push({key:"chunk-word:"+c[0],mode:"chunk-word",c:c});
+    c[4].forEach(function(w){
+      root.push({key:"chunk-member:"+c[0]+":"+w[0].toLowerCase(),
+        mode:"chunk-member",c:c,w:w[0],zh:w[1]});
     });
   });
   var p44Seen={};
@@ -7726,7 +7959,7 @@ function renderSpeakQ(q){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var micBlocked=micPolicyAllowed()===false;
   var micUsable=!!SR&&!micBlocked;
-  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":"🗣️ 跟讀句子",
+  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
     '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
@@ -7973,6 +8206,7 @@ function renderComboQ(q){
 
 /* ---- 字根詞塊題 ---- */
 function renderRootQ(q){
+  if(q.d.c)return renderChunkQ(q);
   var d=q.d,r=d.r,ws=rootWords(r),opts,head,prompt;
   if(d.mode==="group"||d.mode==="deriv-root"){
     var ds=qDistract(ROOTS,3,function(x){return x[0]},function(x){
@@ -8029,6 +8263,67 @@ function renderRootQ(q){
       finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(r[0])+' <span class="sp-hl">'+esc(r[1])+"</span></p>"+
         '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(r[2])+"</p>"+
         '<p class="sp-zh">'+ws.map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
+    });
+  });
+}
+/* ---- 字塊家族題（系列五，與字根共用同一不重複佇列） ---- */
+function renderChunkQ(q){
+  var d=q.d,c=d.c,opts,head,prompt;
+  function titleOpts(excludeWords){
+    var ds=qDistract(CHUNKS,3,function(x){return x[1]},
+      function(x){
+        if(x===c)return false;
+        return !x[4].some(function(w){
+          return excludeWords.indexOf(w[0])>-1});
+      });
+    return shuffle([{t:c[1],ok:true}].concat(
+      ds.map(function(x){return {t:x[1],ok:false}})));
+  }
+  if(d.mode==="chunk-group"){
+    var ws=shuffle(c[4]).slice(0,3).map(function(w){return w[0]});
+    opts=titleOpts(ws);
+    head='<p class="sp-sent" style="font-size:clamp(20px,5vw,30px)">'+
+      ws.map(function(w){return penWrap(w)}).join("、")+"</p>";
+    prompt="這三個範例共同的字塊主題是？";
+  }else if(d.mode==="chunk-member"){
+    opts=titleOpts([d.w]);
+    head='<p class="sp-sent" style="font-size:clamp(20px,5vw,32px)">'+penWrap(d.w)+"</p>";
+    prompt=d.w+"（"+d.zh+"）屬於哪個字塊主題？";
+  }else{
+    var word=c[4][Math.floor(Math.random()*c[4].length)][0],others=[];
+    shuffle(CHUNKS.filter(function(x){return x!==c})).forEach(function(x){
+      x[4].forEach(function(w){
+        if(!c[4].some(function(y){return y[0]===w[0]})&&
+           others.indexOf(w[0])===-1)others.push(w[0])});
+    });
+    opts=shuffle([{t:word,ok:true}].concat(
+      shuffle(others).slice(0,3).map(function(w){return {t:w,ok:false}})));
+    head='<p class="sp-sent">'+esc(c[1])+' <span style="font-size:24px;color:var(--muted)">'+esc(c[2])+"</span></p>";
+    prompt="哪個屬於這個字塊？";
+  }
+  var sayText=c[4].map(function(w){return w[0]}).join(", ");
+  learnShell("🧱 字塊家族",
+    head+'<p class="sp-sub">'+esc(prompt)+"</p>"+
+    '<div class="sp-controls"><button type="button" class="sp-round" data-speak="'+esc(sayText)+'" aria-label="聽字塊範例">🔊</button></div>'+
+    '<div class="sp-opts'+optsLayoutClass(opts.map(function(o){return o.t}))+'">'+opts.map(function(o){return '<button type="button" class="opt" data-lchunk="'+(o.ok?1:0)+'">'+esc(o.t)+"</button>"}).join("")+"</div>"+
+    '<div class="sp-feedback" id="learnFb"></div>');
+  $("#learnCard").querySelectorAll("[data-lchunk]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(learnState.answeredQ)return;learnState.revealed=true;
+      var ok=b.dataset.lchunk==="1";
+      $("#learnCard").querySelectorAll("[data-lchunk]").forEach(function(x){
+        x.disabled=true;
+        if(x.dataset.lchunk==="1")x.classList.add("right");else if(x===b)x.classList.add("wrong");
+      });
+      speak(sayText);
+      if(!ok)wrongAdd({id:"lchunk|"+d.key,src:"學習模式 · 字塊家族",kind:"choice",
+        q:prompt,opts:opts.map(function(o){return o.t}),
+        answer:opts.filter(function(o){return o.ok})[0].t,your:b.textContent,
+        explain:c[1]+"（"+c[2]+"）："+c[3]+"（"+c[4].map(function(w){return w[0]+"（"+w[1]+"）"}).join("、")+"）",
+        say:sayText});
+      finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,(ok?"":wrongNote())+'<p class="sp-sent" style="font-size:30px;margin:4px 0">'+esc(c[1])+' <span class="sp-hl">'+esc(c[2])+"</span></p>"+
+        '<p class="sp-sub" style="color:var(--ink);font-size:16px">'+esc(c[3])+"</p>"+
+        '<p class="sp-zh">'+c[4].map(function(w){return penWrap(w[0])+"（"+esc(w[1])+"）"}).join("、")+"</p>");
     });
   });
 }
