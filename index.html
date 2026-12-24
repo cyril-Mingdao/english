@@ -6186,7 +6186,7 @@ function dictBoxInner(word,lower,res){
   var posList=(w.state==="ok"&&w.pos&&w.pos.length)?w.pos:((b&&b.pos)||[]);
   var hasDef=posList.some(function(m){return m.def});
   var audio="",audioAccent="";
-  if(w.state==="ok"&&w.audio){audio=w.audio;audioAccent=w.audioAccent||""}
+  if(w.state==="ok"&&w.audio){audio=dictAudioUrl(w.audio);audioAccent=w.audioAccent||""}
   if(!audio&&b&&b.state==="ok"){
     audio=dictAudioUrl(pickB&&pickB.primary.audio)||dictAudioUrl(b.audio)||
       dictAudioUrl(((b.variants||[]).filter(function(v){return v.audio})[0]||{}).audio);
@@ -6275,63 +6275,82 @@ function renderDictBox(box,idx,card,res){
    保留 Audio 參照避免被回收中斷。 */
 var dictAudioEl=null;
 function playDictAudio(btn){
-  var word=btn.dataset.dictWord||"",url=btn.dataset.dictAudio||"";
-  if(word)awardPractice(1,"dictaudio:"+word.toLowerCase());
+  var word=btn.dataset.dictWord||"",
+      url=dictAudioUrl(btn.dataset.dictAudio||""),
       accent=btn.dataset.dictAccent||"";
   var head=btn.closest(".dict-head");
   var status=head?head.querySelector(".dict-audio-status"):null;
   function setStatus(t){if(status)status.textContent=t}
   function restore(){btn.disabled=false;btn.textContent="🔊 字典發音"}
+  /* 按下先給反應：載入狀態立刻顯示，後面任何一步出錯都不會無動作 */
+  btn.disabled=true;btn.textContent="⏳ 載入中…";
+  setStatus("載入字典音檔中…");
+  if(word){try{awardPractice(1,"dictaudio:"+word.toLowerCase())}catch(e){}}
   if(dictAudioEl){try{dictAudioEl.pause()}catch(e){}dictAudioEl=null}
   try{speechSynthesis.cancel()}catch(e){}
-  if(typeof p44StopAudio==="function")p44StopAudio();
-  btn.disabled=true;btn.textContent="⏳ 載入中…";setStatus("");
+  try{if(typeof p44StopAudio==="function")p44StopAudio()}catch(e){}
   var tried={},finished=false;
   function tts(msg){
     if(finished)return;finished=true;
     if(dictAudioEl){try{dictAudioEl.pause()}catch(e){}dictAudioEl=null}
-    restore();setStatus(msg);speak(word,0.85);
+    restore();
+    if(word&&typeof speechSynthesis!=="undefined"){setStatus(msg);speak(word,0.85)}
+    else setStatus(msg+"（此裝置無法整字朗讀）");
   }
   function tryBackup(){
     if(finished)return;
-    setStatus("字典音檔播不出來，改抓備援音檔…");
+    setStatus(Object.keys(tried).length
+      ?"字典音檔播不出來，改抓備援音檔…":"抓備援字典音檔中…");
     dictLookup(word).then(function(res){
+      if(finished)return;
       var au="";
-      if(res.state==="ok"){
+      if(res&&res.state==="ok"){
         au=dictAudioUrl(res.audio)||
-          dictAudioUrl((res.variants.filter(function(v){return v.audio})[0]||{}).audio);
+          dictAudioUrl(((res.variants||[]).filter(function(v){return v.audio})[0]||{}).audio);
       }
       if(au&&!tried[au])playUrl(au,"");
-      else tts("字典沒有可播的音檔，改用整字朗讀。");
-    });
+      else if(res&&res.state==="err")
+        tts("字典連不上，改用整字朗讀。");
+      else tts(Object.keys(tried).length
+        ?"字典音檔播不出來，改用整字朗讀。"
+        :"字典沒有可播的音檔，改用整字朗讀。");
+    }).catch(function(){tts("字典連不上，改用整字朗讀。")});
   }
   function playUrl(u,acc){
     if(finished)return;
     tried[u]=1;
-    var done=false,timer=null;
+    var done=false,timer=null,endTimer=null;
+    function clearTimers(){
+      if(timer)clearTimeout(timer);
+      if(endTimer)clearTimeout(endTimer);
+    }
     function fail(){
       if(done||finished)return;done=true;
-      if(timer)clearTimeout(timer);
-      if(dictAudioEl){try{dictAudioEl.pause()}catch(e){}dictAudioEl=null}
+      clearTimers();
+      if(dictAudioEl===el){try{el.pause()}catch(e){}dictAudioEl=null}
       tryBackup();
+    }
+    function finish(){
+      if(done||finished)return;done=true;finished=true;
+      clearTimers();
+      if(dictAudioEl===el)dictAudioEl=null;
+      restore();setStatus(acc?"音檔口音："+acc:"");
     }
     var el;
     try{el=new Audio(u)}catch(e){fail();return}
     dictAudioEl=el;
     el.preload="auto";
-    timer=setTimeout(function(){if(!done&&el.paused)fail()},6000);
+    timer=setTimeout(function(){if(!done&&el.paused)fail()},8000);
     el.addEventListener("playing",function(){
       if(done||finished)return;
       if(timer)clearTimeout(timer);
       btn.textContent="🔊 播放中…";
-      setStatus(acc?"音檔口音："+acc:"");
+      setStatus(acc?"音檔口音："+acc:"播放字典音檔中…");
+      /* ended 沒觸發時也要還原按鈕，不讓它卡在播放中 */
+      var wait=(isFinite(el.duration)&&el.duration>0?el.duration+3:15)*1000;
+      endTimer=setTimeout(finish,wait);
     });
-    el.addEventListener("ended",function(){
-      if(done||finished)return;done=true;finished=true;
-      if(timer)clearTimeout(timer);
-      if(dictAudioEl===el)dictAudioEl=null;
-      restore();setStatus("");
-    });
+    el.addEventListener("ended",finish);
     el.addEventListener("error",fail);
     try{
       var pr=el.play();
