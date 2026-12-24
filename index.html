@@ -324,7 +324,7 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pen-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;
   align-items:flex-end;justify-content:center}
 .pen-overlay.on{display:flex}
-.pen-sheet{background:var(--surface);color:var(--ink);width:min(660px,100%);max-height:90vh;overflow:auto;
+.pen-sheet{background:var(--surface);color:var(--ink);width:min(660px,100%);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
   border-radius:22px 22px 0 0;border:3px solid var(--line);border-bottom:0;
   padding:16px clamp(14px,4vw,24px) calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:700px){.pen-overlay{align-items:center;padding:20px}
@@ -407,6 +407,8 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .pos-def-zh{color:var(--ink);font-weight:700;line-height:1.6;overflow-wrap:anywhere;min-width:0}
 .pos-def-zh-none{color:var(--muted);font-size:13.5px}
 .dict-note{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.65;margin:10px 0 0;overflow-wrap:break-word}
+.pos-def,.pos-def-zh,.dict-variants,.dict-note,.pen-note{text-wrap:pretty}
+.dict-gt-word{display:block;margin-top:10px}
 .dict-box-pending{display:none}
 .dict-variants{margin-top:10px;color:var(--muted);font-weight:700;line-height:1.65;overflow-wrap:anywhere}
 .dict-variants b{color:var(--ink)}
@@ -2009,7 +2011,7 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：306 支全處理，教學 157 支逐支觀看整理，約 196 標題不重複；附原影片連結，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：21 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
-      <li><b>查新單字</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
+      <li><b>查新單字與點讀筆字卡</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
     </ul>
     <div class="ft-bottom">
@@ -5642,6 +5644,20 @@ function hydrateGtZh(root){
     });
   });
 }
+/* 查無英文釋義時，Google 翻譯整字解釋的填入（標「Google 翻譯」；
+   譯不出來就移除，不留空行）。與中文標籤共用 gtLookup 快取。 */
+function hydrateGtWord(root){
+  if(!root)return;
+  root.querySelectorAll("[data-gt-word]").forEach(function(el){
+    var w=el.getAttribute("data-gt-word");
+    el.removeAttribute("data-gt-word");
+    gtLookup(w).then(function(zh){
+      if(!el.isConnected)return;
+      if(zh)el.innerHTML=esc(zh)+' <span class="pen-zh-src">Google 翻譯</span>';
+      else el.remove();
+    });
+  });
+}
 function penTile(ph,pos){
   var sym=PEN_SYM[ph]||{},exact=pos==="vowel"?sym.vowel:sym[pos],
     file=exact||(pos==="onset"?sym.coda:pos==="coda"?sym.onset:null);
@@ -6150,11 +6166,76 @@ function hydrateDictLookup(root){
     });
   });
 }
-function renderDictBox(box,idx,card,res){
-  box.classList.remove("dict-box-pending");
-  var w=res.wikt,b=res.backup;
+/* 字典區塊（查新單字字卡與點讀筆字卡共用）：維基詞典連結、字典發音、
+   詞性／英文釋義，釋義下方 Google 翻譯中文解釋（標來源）；
+   查無釋義且中文標籤是本站字典時，補 Google 翻譯整字解釋。
+   資料走 dictLookupWord，兩處共用維基／備援／Google 快取。 */
+function dictPosHtml(list){
+  return list&&list.length?'<div class="pos-list">'+list.map(function(m){
+    return '<div class="pos-row"><span class="pos-tag">'+
+      esc(POS_ZH[m.pos]||m.pos)+"</span>"+
+      (m.def?'<span class="pos-def-col"><span class="pos-def">'+esc(m.def)+
+        "</span>"+posDefZhHtml(m.def)+"</span>":"")+"</div>";
+  }).join("")+"</div>":"";
+}
+function dictBoxInner(word,lower,res){
+  var w=res.wikt||{state:"err"},b=res.backup;
   var pickW=w.state==="ok"?pickVariant(w.variants):null;
   var pickB=!pickW&&b&&b.state==="ok"?pickVariant(b.variants):null;
+  var pick=pickW||pickB,fromWikt=!!pickW;
+  var posList=(w.state==="ok"&&w.pos&&w.pos.length)?w.pos:((b&&b.pos)||[]);
+  var hasDef=posList.some(function(m){return m.def});
+  var audio="",audioAccent="";
+  if(w.state==="ok"&&w.audio){audio=w.audio;audioAccent=w.audioAccent||""}
+  if(!audio&&b&&b.state==="ok"){
+    audio=dictAudioUrl(pickB&&pickB.primary.audio)||dictAudioUrl(b.audio)||
+      dictAudioUrl(((b.variants||[]).filter(function(v){return v.audio})[0]||{}).audio);
+  }
+  var verdict;
+  if(w.state==="ok")
+    verdict='<a class="dict-verdict ok" href="https://en.wiktionary.org/wiki/'+
+      encodeURIComponent(lower)+
+      '" target="_blank" rel="noopener">📖 維基詞典 ↗</a>';
+  else if(pick||(b&&b.state==="ok"))
+    verdict='<span class="dict-verdict info">📖 備援字典</span>';
+  else if(w.state==="err"||(b&&b.state==="err"))
+    verdict='<span class="dict-verdict info">📖 字典連不上</span>';
+  else
+    verdict='<span class="dict-verdict info">📖 字典查不到</span>';
+  var othersHtml="";
+  if(pick&&pick.others.length){
+    var shown=pick.others.slice(0,6).map(function(v){
+      return esc(v.text)+(v.accent?"（"+esc(v.accent)+"）":"");
+    }).join("、");
+    if(pick.others.length>6)
+      shown+="…等 "+pick.others.length+" 種";
+    othersHtml='<p class="dict-variants"><b>字典另有唸法：</b>'+shown+"</p>";
+  }
+  var zh=penZh(word)||"";
+  var gtWordHtml=(!hasDef&&zh&&lower.length>=2&&
+      !/片段|字母組合|字尾|字首|字母名/.test(zh))
+    ?'<span class="pos-def-zh pos-def-zh-none dict-gt-word" data-gt-word="'+
+      esc(lower)+'">中文解釋翻譯中…</span>':"";
+  var html='<div class="dict-head">'+verdict+
+    '<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+
+      '" data-dict-accent="'+esc(audioAccent)+
+      '" data-dict-word="'+esc(word)+'">🔊 字典發音</button>'+
+    '<span class="dict-audio-status" role="status" aria-live="polite"></span>'+
+    "</div>"+othersHtml+dictPosHtml(posList)+gtWordHtml;
+  var reason="";
+  if(!pick){
+    reason=(w.state==="err"||(b&&b.state==="err"))?"字典連不上":
+      (w.state==="ok"||(b&&b.state==="ok"))?"字典沒有這個字的音標":"字典查不到";
+  }
+  return {html:html,pick:pick,fromWikt:fromWikt,reason:reason};
+}
+function hydrateDictBoxContent(box){
+  hydrateGtDef(box);
+  hydrateGtWord(box);
+}
+function renderDictBox(box,idx,card,res){
+  box.classList.remove("dict-box-pending");
+  var out=dictBoxInner(card.word,card.lower,res),pick=out.pick;
   var cardEl=box.closest(".sor-card");
   var bodyEl=cardEl&&cardEl.querySelector('[data-sor-body="'+idx+'"]');
   var badgeEl=cardEl&&cardEl.querySelector('[data-sor-badge="'+idx+'"]');
@@ -6162,17 +6243,8 @@ function renderDictBox(box,idx,card,res){
     if(badgeEl){badgeEl.textContent=text;
       badgeEl.classList.toggle("rule",!!isRule)}
   }
-  function posHtmlOf(list){
-    return list&&list.length?'<div class="pos-list">'+list.map(function(m){
-      return '<div class="pos-row"><span class="pos-tag">'+
-        esc(POS_ZH[m.pos]||m.pos)+"</span>"+
-        (m.def?'<span class="pos-def-col"><span class="pos-def">'+esc(m.def)+
-          "</span>"+posDefZhHtml(m.def)+"</span>":"")+"</div>";
-    }).join("")+"</div>":"";
-  }
-  var pick=pickW||pickB;
   if(pick){
-    var fromWikt=!!pickW;
+    var fromWikt=out.fromWikt;
     var srcLabel=fromWikt?"引自維基詞典":"引自 dictionaryapi.dev 備援";
     var r2={word:card.word,lower:card.lower,known:true,
       src:fromWikt?"wikt":"dictapi",dictText:pick.primary.text,
@@ -6183,56 +6255,20 @@ function renderDictBox(box,idx,card,res){
     }
     if(bodyEl)bodyEl.innerHTML=sorBodyHtml(r2,idx);
     setBadge(fromWikt?"音標引自維基詞典":"備援字典音標",false);
-    var audio="",audioAccent="";
-    if(fromWikt){audio=w.audio||"";audioAccent=w.audioAccent||""}
-    else audio=dictAudioUrl(pick.primary.audio)||dictAudioUrl(b.audio)||
-      dictAudioUrl((b.variants.filter(function(v){return v.audio})[0]||{}).audio);
-    var othersHtml="";
-    if(pick.others.length){
-      var shown=pick.others.slice(0,6).map(function(v){
-        return esc(v.text)+(v.accent?"（"+esc(v.accent)+"）":"");
-      }).join("、");
-      if(pick.others.length>6)
-        shown+="…等 "+pick.others.length+" 種";
-      othersHtml='<p class="dict-variants"><b>字典另有唸法：</b>'+shown+"</p>";
-    }
-    var verdict=fromWikt
-      ?'<a class="dict-verdict ok" href="https://en.wiktionary.org/wiki/'+
-        encodeURIComponent(card.lower)+
-        '" target="_blank" rel="noopener">📖 維基詞典 ↗</a>'
-      :'<span class="dict-verdict info">📖 備援字典</span>';
-    box.innerHTML='<div class="dict-head">'+verdict+
-      '<button type="button" class="btn dict-audio" data-dict-audio="'+esc(audio)+
-        '" data-dict-accent="'+esc(audioAccent)+
-        '" data-dict-word="'+esc(card.word)+'">🔊 字典發音</button>'+
-      '<span class="dict-audio-status" role="status" aria-live="polite"></span>'+
-      "</div>"+othersHtml+
-      posHtmlOf(fromWikt?w.pos:(b.pos&&b.pos.length?b.pos:w.pos));
-    hydrateGtDef(box);
-    return;
-  }
-  /* 兩邊都沒有可用音標：退回規則拆解，誠實標明僅供參考 */
-  var reason,verdictText;
-  if(w.state==="err"||(b&&b.state==="err")){
-    reason="字典連不上";verdictText="📖 字典連不上，規則拆解僅供參考";
-  }else if(w.state==="ok"||(b&&b.state==="ok")){
-    reason="字典沒有這個字的音標";verdictText="📖 字典沒有音標，規則拆解僅供參考";
   }else{
-    reason="字典查不到";verdictText="📖 字典查不到，規則拆解僅供參考";
+    /* 兩邊都沒有可用音標：退回規則拆解，誠實標明僅供參考 */
+    var fb=penResolve(card.word);
+    if(sorCards[idx]===card){
+      card.syl=fb.syl;card.stress=fb.stress;card.src="rule";
+    }
+    if(bodyEl)bodyEl.innerHTML=sorBodyHtml(
+      {word:card.word,lower:card.lower,known:fb.known,syl:fb.syl,
+       stress:fb.stress,stressGuess:fb.stressGuess,src:"rule"},idx,
+      out.reason+"，規則拆解僅供參考。");
+    setBadge(out.reason+"·規則拆解",true);
   }
-  var fb=penResolve(card.word);
-  if(sorCards[idx]===card){
-    card.syl=fb.syl;card.stress=fb.stress;card.src="rule";
-  }
-  if(bodyEl)bodyEl.innerHTML=sorBodyHtml(
-    {word:card.word,lower:card.lower,known:fb.known,syl:fb.syl,
-     stress:fb.stress,stressGuess:fb.stressGuess,src:"rule"},idx,
-    reason+"，規則拆解僅供參考。");
-  setBadge(reason+"·規則拆解",true);
-  box.innerHTML='<div class="dict-head"><span class="dict-verdict info">'+
-    verdictText+"</span></div>"+
-    posHtmlOf(w.state==="ok"&&w.pos.length?w.pos:(b&&b.pos));
-  hydrateGtDef(box);
+  box.innerHTML=out.html;
+  hydrateDictBoxContent(box);
 }
 /* 字典發音播放：先播維基詞典音檔，播不出來改抓 dictionaryapi.dev
    備援音檔，再不行改整字朗讀並顯示原因，按了永遠有反應。
@@ -6374,6 +6410,9 @@ function penSheetHtml(r,opts){
   h+='<div class="pen-actions">'+
     '<button type="button" class="btn solid" data-pen-say="0.85">🔊 整字重播</button>'+
     '<button type="button" class="btn" data-pen-say="0.55">🐢 慢速唸</button></div>'+
+    (opts.dict&&!opts.loading
+      ?'<div class="dict-box" data-pen-dict="1"><div class="dict-head">'+
+        '<span class="dict-verdict info">📖 查維基詞典中…</span></div></div>':"")+
     '<p class="pen-note">SoR 符號經蕭文乾博士同意非營利使用（<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>／<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>）；44 音剪輯自<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">英語44音線上課程</a>。</p>';
   return h;
 }
@@ -6385,18 +6424,40 @@ function penRender(r,opts,focusClose){
   $("#penClose").addEventListener("click",closePen);
   if(focusClose)$("#penClose").focus();
 }
+/* 點讀筆字卡同步查新單字字典區塊：完整單字才查外部字典，
+   音節片段／字母組合／字首字尾不查，避免抓到別的義項。 */
+function penDictEligible(r){
+  if(!r||!r.lower||r.lower.length<2||r.src==="letter"||r.src==="frag")
+    return false;
+  if(PEN_NODICT[r.lower])return false;
+  return !/片段|字母組合|字尾|字首|字母名/.test(penZh(r.word)||"");
+}
+function fillPenDict(seq,r,res){
+  if(seq!==penSeq)return; /* 已點別的字或已關閉，舊結果不覆蓋 */
+  var box=$("#penSheet").querySelector("[data-pen-dict]");
+  if(!box)return;
+  box.innerHTML=dictBoxInner(r.word,r.lower,res).html;
+  hydrateDictBoxContent(box);
+}
+function hydratePenDict(seq,r){
+  dictLookupWord(r.lower).then(function(res){fillPenDict(seq,r,res)})
+    .catch(function(){
+      fillPenDict(seq,r,{wikt:{state:"err"},backup:{state:"err"}})});
+}
 /* 點讀筆優先字典音標：本站字典（PEN_EXC，音標依維基詞典美式主唸法
    核對）與字母／組合直接顯示；其餘先查維基詞典（備援 dictionaryapi.dev），
-   查到才顯示音節與 SoR 符號，查不到才退回規則拆解並標明僅供參考。 */
+   查到才顯示音節與 SoR 符號，查不到才退回規則拆解並標明僅供參考。
+   不論音標來源，完整單字都同步顯示字典區塊（維基詞典連結、詞性／
+   英文釋義、Google 翻譯中文解釋、字典發音），與查新單字共用快取。 */
 function openPen(word){
   var r=penResolve(word),seq=++penSeq;
   awardPractice(1,"pen:"+r.lower);
-  var zh=penZh(r.word)||"";
-  var needDict=(r.src==="rule"||!r.known)&&r.lower.length>2&&!PEN_NODICT[r.lower]&&
-    !/片段|字母組合|字尾|字首|字母名/.test(zh);
+  var eligible=penDictEligible(r);
+  var needDict=eligible&&(r.src==="rule"||!r.known)&&r.lower.length>2;
   if(!needDict){
-    penRender(r,{},true);
+    penRender(r,{dict:eligible},true);
     speak(r.word,0.8);
+    if(eligible)hydratePenDict(seq,r);
     return;
   }
   penRender(r,{loading:true},true);
@@ -6412,19 +6473,18 @@ function openPen(word){
         dictText:pick.primary.text,
         syl:penAdjustSyl(pick.primary.ipa.syl,pick.primary.ipa.stress),
         stress:pick.primary.ipa.stress,stressGuess:false};
-      var note=pickW?"音標引自維基詞典。":"備援字典音標。";
-      if(pick.others.length)
-        note+="字典另有唸法："+pick.others.slice(0,3).map(function(o){
-          return o.text+(o.accent?"（"+o.accent+"）":"")}).join("、")+"。";
-      penRender(r2,{note:note},false);
+      penRender(r2,{note:pickW?"音標引自維基詞典。":"備援字典音標。",
+        dict:true},false);
     }else{
       var offline=(w&&w.state==="err")||(b&&b.state==="err");
       penRender(r,{note:offline?"字典連不上，規則拆解僅供參考。"
-        :"字典查不到，規則拆解僅供參考。"},false);
+        :"字典查不到，規則拆解僅供參考。",dict:true},false);
     }
+    fillPenDict(seq,r,res); /* 同一次查詢結果填字典區塊，不重查 */
   }).catch(function(){
     if(seq!==penSeq)return;
-    penRender(r,{note:"字典連不上，規則拆解僅供參考。"},false);
+    penRender(r,{note:"字典連不上，規則拆解僅供參考。",dict:true},false);
+    fillPenDict(seq,r,{wikt:{state:"err"},backup:{state:"err"}});
   });
 }
 function closePen(){
