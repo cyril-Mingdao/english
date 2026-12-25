@@ -2095,6 +2095,25 @@ body.learn-focus .sp-feedback.show:has(.video-embed) .sp-nextbar{
   #wrongStage:has(.feedback.show .video-embed) .p44-opts{
     min-height:calc(2*64px + 12px);grid-auto-rows:minmax(64px,1fr)}
 }
+/* 兩側空白讓給影片（2026-12-25）：直式影片不再被高度預算壓窄，
+   寬度填滿解說框可用寬（上限 480px），高依 9:16 推導、維持比例不裁切；
+   僅螢幕很矮時以 80dvh 為高上限換算寬，避免影片高過一屏太多。
+   橫式同理放寬到解說框寬（上限 760px、70dvh 高換算）。
+   標題列與影片同寬對齊；外框左右 padding 同步收窄把寬度讓給影片；
+   高度放不下時由題目卡／題目區捲動，繼續鈕仍在影片下方不遮蔽。 */
+.video-embed{width:min(100%,760px,calc(min(70dvh,760px)*16/9));margin-top:8px}
+.video-embed.vertical{width:min(100%,480px,calc(80dvh*9/16))}
+.video-embed.vertical .video-frame{width:100%;margin:0}
+.feedback.show:has(.video-embed){padding-left:8px;padding-right:8px}
+.sp-feedback.show:has(.video-embed){padding:10px 8px 12px}
+#view-learn .sp-card:has(.sp-feedback.show .video-embed),
+body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
+  padding-left:10px;padding-right:10px}
+#view-learn .sp-wrap:has(.sp-feedback.show .video-embed){
+  padding-left:8px;padding-right:8px}
+#quizStage:has(.video-embed),#splitStage:has(.video-embed),
+#flashStage:has(.video-embed),#p44Body>.stage:has(.video-embed),
+#wrongStage:has(.video-embed){padding-left:10px;padding-right:10px}
 /* 全螢幕／滿版展開維持原樣：播放器吃滿剩餘高度，不受上方尺寸預算限制 */
 .video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
   width:100%;height:100%;max-width:none}
@@ -4568,7 +4587,7 @@ function videoEmbedInfo(url){
     var vertical=/facebook\.com\/(reel\/|share\/r\/)/.test(url);
     return {vertical:vertical,
       src:"https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(url)+
-        "&show_text=false&autoplay=false&width="+(vertical?360:560)};
+        "&show_text=false&autoplay=false&width="+(vertical?480:760)};
   }
   return null;
 }
