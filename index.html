@@ -455,31 +455,34 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
    未放大時維持比例完整顯示、不裁切：寬度同時受容器寬與高度預算限制，
    高度由 aspect-ratio 推導（直式 9:16、橫式 16:9），不用 max-height 硬切；
    全螢幕鈕放大／縮小切換，嵌入失敗留原連結備援 */
-.video-embed{width:min(100%,560px,calc(min(44dvh,420px)*16/9));
-  margin:14px auto 4px;text-align:left;min-width:0;flex:0 0 auto}
+.video-embed{width:min(100%,560px,calc(min(48dvh,460px)*16/9));
+  margin:10px auto 4px;text-align:left;min-width:0;flex:0 0 auto}
 .video-embed.vertical{width:min(100%,360px)}
-.video-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+/* 標題列壓扁成單列：左「▶ 原影片」，右上僅留 ⛶／↗ 圖示鈕，高度讓給影片 */
+.video-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;
   background:var(--black);color:var(--yellow);border:2.5px solid var(--line);
-  border-radius:14px 14px 0 0;padding:7px 10px 7px 14px}
-.video-title{font-weight:900;font-size:15px;line-height:1.4;white-space:nowrap}
-.video-tools{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
-.video-tool{display:inline-flex;align-items:center;justify-content:center;min-height:40px;
-  padding:6px 13px;border-radius:999px;border:2px solid var(--yellow);background:transparent;
-  color:var(--yellow);font:inherit;font-size:14px;font-weight:900;line-height:1.35;
+  border-radius:14px 14px 0 0;padding:3px 5px 3px 12px}
+.video-title{font-weight:900;font-size:14px;line-height:1.2;white-space:nowrap}
+.video-tools{display:flex;gap:6px;flex-wrap:nowrap;margin-left:auto;flex:0 0 auto}
+.video-tool{display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;
+  border:2px solid var(--yellow);background:transparent;
+  color:var(--yellow);font:inherit;font-size:17px;font-weight:900;line-height:1;
   text-decoration:none;white-space:nowrap;cursor:pointer}
+.video-tool:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .video-tool:active{transform:translateY(1px)}
 .video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;
   border:2.5px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
 .video-embed.vertical .video-frame{aspect-ratio:9/16;
-  width:min(100%,calc(min(52dvh,520px)*9/16));margin:0 auto}
+  width:min(100%,calc(min(56dvh,560px)*9/16));margin:0 auto}
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .video-fallback{margin:8px 2px 0;font-size:14px;font-weight:700;line-height:1.6}
 .video-fallback a{color:inherit;font-weight:900}
 .video-embed.noembed .video-bar{border-radius:14px}
 @media(max-width:640px){
-  .video-embed{width:min(100%,560px,calc(min(40dvh,380px)*16/9))}
+  .video-embed{width:min(100%,560px,calc(min(44dvh,420px)*16/9))}
   .video-embed.vertical .video-frame{
-    width:min(100%,calc(min(48dvh,480px)*9/16))}}
+    width:min(100%,calc(min(52dvh,520px)*9/16))}}
 .video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
   width:100%;height:100%;max-width:none;margin:0;background:#000;display:flex;flex-direction:column;
   box-sizing:border-box;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -4496,8 +4499,9 @@ function videoEmbedHtml(url){
   var bar='<div class="video-bar"><span class="video-title">▶ 原影片</span>'+
     '<span class="video-tools">'+
     (info?'<button type="button" class="video-tool" data-video-fs aria-pressed="false" '+
-      'aria-label="原影片全螢幕">⛶ 全螢幕</button>':"")+
-    '<a class="video-tool" href="'+esc(url)+'" target="_blank" rel="noopener">原連結 ↗</a>'+
+      'aria-label="原影片全螢幕" title="全螢幕"><span aria-hidden="true">⛶</span></button>':"")+
+    '<a class="video-tool" href="'+esc(url)+'" target="_blank" rel="noopener" '+
+      'aria-label="原連結（新分頁開啟）" title="原連結"><span aria-hidden="true">↗</span></a>'+
     "</span></div>";
   if(!info)return '<div class="video-embed noembed">'+bar+"</div>";
   return '<div class="video-embed'+(info.vertical?" vertical":"")+'">'+bar+
@@ -4550,9 +4554,10 @@ function syncVideoFsBtns(){
   document.querySelectorAll("[data-video-fs]").forEach(function(b){
     var box=b.closest(".video-embed");
     var on=!!box&&(fsEl===box||box.classList.contains("video-expanded"));
-    b.textContent=on?"⛶ 縮小":"⛶ 全螢幕";
+    b.innerHTML='<span aria-hidden="true">⛶</span>';
     b.setAttribute("aria-pressed",on?"true":"false");
     b.setAttribute("aria-label",on?"縮小原影片":"原影片全螢幕");
+    b.title=on?"縮小":"全螢幕";
   });
 }
 document.addEventListener("click",function(e){
