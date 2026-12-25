@@ -123,10 +123,10 @@ p.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
 /* practice stage */
 .stage{background:var(--surface);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
   padding:clamp(16px,4vw,24px);margin-top:14px;min-width:0}
-.bar{height:14px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--soft)}
+.bar{height:9px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--soft)}
 .bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .3s}
 .meta{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font-weight:800;
-  margin:10px 0 4px;font-size:15px;line-height:1.55}
+  margin:6px 0 2px;font-size:14px;line-height:1.4}
 .meta>span{min-width:0}
 .bigword{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(34px,10vw,56px);text-align:center;
   margin:18px 0 2px;line-height:1.2;overflow-wrap:anywhere}
@@ -439,16 +439,16 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .sp-chip{background:#2a2a2a;color:#fff;border:2px solid #444;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14.5px}
 #homeLearn .sp-chip{border-radius:12px;padding:7px 6px;text-align:center;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
 .sp-chip b{color:var(--yellow)}
-.sp-wrap{background:var(--soft);border:3px solid var(--line);border-radius:22px;padding:clamp(14px,3.5vw,22px);margin-top:14px;min-width:0}
-.sp-top{display:flex;align-items:center;gap:12px}
-.sp-x{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);background:var(--surface);
-  color:var(--ink);font-size:20px;font-weight:900;line-height:1}
-.sp-segs{flex:1 1 auto;display:flex;gap:5px;min-width:0}
-.sp-segs i{flex:1 1 0;height:10px;border-radius:999px;background:var(--line-soft);min-width:0}
+.sp-wrap{background:var(--soft);border:3px solid var(--line);border-radius:22px;padding:10px clamp(14px,3.5vw,22px) 12px;margin-top:14px;min-width:0}
+.sp-top{display:flex;align-items:center;gap:8px}
+.sp-x{flex:0 0 auto;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--surface);
+  color:var(--ink);font-size:15px;font-weight:900;line-height:1}
+.sp-segs{flex:1 1 auto;display:flex;gap:4px;min-width:0}
+.sp-segs i{flex:1 1 0;height:7px;border-radius:999px;background:var(--line-soft);min-width:0}
 .sp-segs i.done{background:var(--black)}
 @media(prefers-color-scheme:dark){.sp-segs i.done{background:var(--yellow)}}
 .sp-segs i.now{background:var(--yellow);box-shadow:0 0 0 2px var(--line) inset}
-.sp-card{background:var(--surface);border-radius:24px;padding:clamp(20px,5vw,34px);margin-top:16px;
+.sp-card{background:var(--surface);border-radius:24px;padding:clamp(20px,5vw,34px);margin-top:10px;
   box-shadow:0 4px 18px rgba(0,0,0,.08);min-width:0}
 .sp-kind{text-align:center;color:var(--muted);font-weight:900;font-size:14px;letter-spacing:.08em}
 /* 原影片嵌入播放器：作答前不出現，顯示答案／解說後才在題目下方嵌入；
@@ -746,12 +746,12 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   body.learn-focus #view-learn{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
   body.learn-focus #view-learn>h2{display:none}
   body.learn-focus #learnBody{flex:1 1 auto;min-height:0;display:flex}
-  body.learn-focus .sp-wrap{flex:1 1 auto;min-height:0;margin-top:0;padding:12px;border-radius:20px;
+  body.learn-focus .sp-wrap{flex:1 1 auto;min-height:0;margin-top:0;padding:8px 10px;border-radius:20px;
     display:flex;flex-direction:column}
-  body.learn-focus .sp-top{gap:10px}
-  body.learn-focus .sp-x{width:40px;height:40px;min-height:40px;font-size:17px}
-  body.learn-focus .sp-segs i{height:8px}
-  body.learn-focus .sp-card{flex:1 1 auto;min-height:0;margin-top:10px;padding:16px 16px 14px;border-radius:20px;
+  body.learn-focus .sp-top{gap:8px}
+  body.learn-focus .sp-x{width:32px;height:32px;min-height:32px;font-size:14px}
+  body.learn-focus .sp-segs i{height:6px}
+  body.learn-focus .sp-card{flex:1 1 auto;min-height:0;margin-top:8px;padding:16px 16px 14px;border-radius:20px;
     display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain}
   body.learn-focus .sp-kind{font-size:12.5px;letter-spacing:.06em;line-height:1.4}
   body.learn-focus .sp-sent{font-size:clamp(23px,min(7.4vw,4.4dvh),31px);line-height:1.38;margin:10px 0 4px}
@@ -865,9 +865,9 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
     padding:clamp(12px,2.4dvh,24px) clamp(16px,3vw,32px);
     overflow-y:auto;overscroll-behavior:contain}
   #quizStage>*,#splitStage>*,#flashStage>*,#p44Body>.stage>*{flex:0 0 auto}
-  #quizStage .bar,#splitStage .bar,#flashStage .bar,#p44Body>.stage .bar{height:clamp(10px,1.8dvh,14px)}
+  #quizStage .bar,#splitStage .bar,#flashStage .bar,#p44Body>.stage .bar{height:clamp(8px,1.2dvh,10px)}
   #quizStage .meta,#splitStage .meta,#flashStage .meta,#p44Body>.stage .meta{
-    margin:clamp(6px,1.2dvh,10px) 0 0;font-size:clamp(13.5px,2dvh,15px);line-height:1.45}
+    margin:clamp(4px,.8dvh,6px) 0 0;font-size:clamp(13.5px,2dvh,15px);line-height:1.4}
   .quiz-q{font-size:clamp(18px,3dvh,23px);margin:clamp(10px,2dvh,18px) 0 clamp(8px,1.6dvh,14px)}
   #splitStage .bigword{font-size:clamp(32px,7dvh,54px);margin:clamp(6px,1.6dvh,14px) 0 0}
   #splitStage .prompt,#p44Body>.stage .prompt{
@@ -918,9 +918,9 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   body.learn-focus #view-learn>h2,body.learn-focus #view-learn>.lede{display:none}
   #learnBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   #view-learn .sp-wrap{flex:1 1 auto;min-height:0;margin-top:0;
-    padding:clamp(12px,2.2dvh,22px);display:flex;flex-direction:column}
-  #view-learn .sp-x{width:clamp(40px,6dvh,48px);height:clamp(40px,6dvh,48px);min-height:0}
-  #view-learn .sp-card{flex:1 1 auto;min-height:0;margin-top:clamp(10px,1.8dvh,16px);
+    padding:clamp(8px,1.4dvh,14px) clamp(12px,2.2dvh,22px);display:flex;flex-direction:column}
+  #view-learn .sp-x{width:clamp(32px,4.5dvh,38px);height:clamp(32px,4.5dvh,38px);min-height:0;font-size:15px}
+  #view-learn .sp-card{flex:1 1 auto;min-height:0;margin-top:clamp(8px,1.2dvh,10px);
     padding:clamp(16px,3dvh,30px) clamp(20px,4vw,36px);
     display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
   #view-learn .sp-wrap>.sp-card:only-child{margin-top:0}
@@ -1095,7 +1095,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   #p44Body img.p44-fb-sym{width:clamp(44px,min(5vw,8dvh),72px);height:clamp(44px,min(5vw,8dvh),72px)}
   #p44Body .p44-pair.p44-fb-sym{width:clamp(100px,min(11vw,16dvh),160px)}
   /* 學習模式：題卡填滿，句子／選項／按鈕隨螢幕放大，上下均分 */
-  #view-learn .sp-wrap{padding:clamp(14px,2.4dvh,26px) clamp(16px,2.4vw,36px)}
+  #view-learn .sp-wrap{padding:clamp(8px,1.4dvh,14px) clamp(16px,2.4vw,36px)}
   #view-learn .sp-card{padding:clamp(20px,3.6dvh,40px) clamp(24px,4vw,56px)}
   #view-learn .sp-kind{font-size:clamp(14px,min(1.5vw,2.4dvh),18px)}
   #view-learn .sp-sent{font-size:clamp(32px,min(4.2vw,6.4dvh),58px)!important;
