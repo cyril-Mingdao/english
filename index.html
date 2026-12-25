@@ -3209,14 +3209,14 @@ function quizPool(){
       return {q:"哪一組是 /"+x[0]+"/ 的常見拼法？（代表單字 "+x[2]+"，"+x[3]+"）",
         opts:qOpts(x[4],ds.map(function(y){return y[4]})),
         explain:"/"+x[0]+"/ 常見拼法："+x[4]+"，如 "+x[2]+"（"+x[3]+"）。"+(x[7]||""),
-        video:SOR_CHANNEL,src:"44音牌卡"};
+        video:p44Video(x[0]),src:"44音牌卡"};
     });
     add("44音","p44:"+x[0],function(){
       return {q:"/"+x[0]+"/（如 "+x[2]+"，"+x[3]+"）屬於哪一類？",
         opts:qOpts(P44_CAT[x[1]],
           ["子音","母音","雙母音","組合音"].filter(function(t){return t!==P44_CAT[x[1]]})),
         explain:"/"+x[0]+"/ 是"+P44_CAT[x[1]]+"，代表單字 "+x[2]+"（"+x[3]+"），常見拼法："+x[4]+"。",
-        video:SOR_CHANNEL,src:"44音牌卡"};
+        video:p44Video(x[0]),src:"44音牌卡"};
     });
     (P44_EXAMPLES[x[0]]||[]).forEach(function(w){
       add("44音","word:"+w[1].toLowerCase(),function(){
@@ -3228,7 +3228,7 @@ function quizPool(){
           opts:qOpts("/"+x[0]+"/",ds.map(function(y){return "/"+y[0]+"/"})),
           explain:w[1]+"（"+w[2]+"）裡的 "+w[0]+" 唸 /"+x[0]+"/；/"+x[0]+
             "/ 常見拼法："+x[4]+"。"+(x[7]||""),
-          video:SOR_CHANNEL,src:"44音牌卡"};
+          video:p44Video(x[0]),src:"44音牌卡"};
       });
     });
   });
@@ -4438,6 +4438,65 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
    其餘字塊卡尚無逐支連結，不附；系列二 SoR（44音）用頻道連結。 */
 var SOR_CHANNEL="https://www.youtube.com/@SoRTW";
 var CHUNK_LINKS={"ter1":"https://www.facebook.com/share/r/1L9NC8hubT/"};
+/* YouTube 對應秒數（2026-12-25 使用者明示：影片需跳到對應秒數）：
+   嵌入播放器帶 start=秒數、原連結帶 t=秒數，標題列顯示「M:SS 起」。
+   只填有依據的秒數，不編造：
+   - 第01堂 SoR 概論：筆記章節 00:24:40「美國人為何需要 SoR」為首個實質章節
+     （其後 1:04:27 五階段上、1:38:11 五階段下），跳過片頭直接進主題。
+   - 節拍器兩支（6 小時循環 backing track）：跳 30 秒避開片頭、直接進穩定節拍段
+     （循環內容全程相同，非章節標記）。
+   - 其餘講座（第02–07、25堂）與 EP01–EP60 練習課、短片：無章節秒數資料，
+     整支即該主題，維持從頭播放；日後取得章節秒數填入此表即可全站生效。
+   - 44 音：見下方 P44_VIDEO，逐音跳官方課程「跟我念」示範段。 */
+var YT_START={"U0oil-XdAdI":1480,"TenfAtC298E":30,"0LPiOnxxv1U":30};
+/* 44 音原影片：官方「英語44音線上課程」逐音影片＋「注音符號跟我念」示範段起始秒
+   （剪音 manifest 實測區間取整秒）。
+   /ɑ/=/ɔ/、/o/=/oʊ/ 共用同一支；組合音 sk/sp/st/str/tr/dr 與 /ʊr/ 為剪接音、
+   無單支原影片，退回 SoR 頻道連結（維持原行為）。 */
+var P44_VIDEO={
+"p":["ZNtHtiIo_dw",86],"b":["7ti6a-pZ_jY",91],"t":["xW_Dx3UllUU",133],
+"d":["qgbLaEx7QF4",104],"k":["XgZsU-bUmao",82],"g":["2ZL8Jp2C6tE",82],
+"ɡ":["2ZL8Jp2C6tE",82],"f":["7YbRB-3Ij4s",95],"v":["Cs07d_34Ytk",108],
+"θ":["U8j58KU9s_4",117],"ð":["9Oz7hdet5YM",101],"s":["mhK1oErrVgA",85],
+"z":["3X_syniBAj0",96],"ʃ":["CV09zpn0JhA",117],"ʒ":["JjCrTD2ZsNM",96],
+"tʃ":["zkZnPmICABQ",114],"dʒ":["SsEgJY2JDlU",115],"m":["4TjumJzGUEU",93],
+"n":["c9KuLUBlBio",94],"ŋ":["yGvb-9CYGU0",98],"l":["F2LInXejyfw",123],
+"r":["Czl29mzv8kg",94],"w":["cOka0zvjoz8",89],"j":["EcE3o4yeNiY",89],
+"h":["JZjAScqW7mo",92],"i":["4BK09TTeWsg",124],"ɪ":["NuvDEVwg6JI",91],
+"e":["Nu37rkcaFJw",93],"ɛ":["Nu37rkcaFJw",93],"æ":["9s6M88Yq7NA",91],
+"ɑ":["XzLOT9raRVM",140],"ɔ":["XzLOT9raRVM",140],"o":["RmNKwmfzVjo",94],
+"oʊ":["RmNKwmfzVjo",94],"ʊ":["EtPNNNU-yHc",89],"u":["7FjS4DyB0wM",96],
+"ʌ":["0ps7BaETZtg",93],"ə":["Nka5KF58bcw",108],"ɝ":["Y2kmpFISZ6A",94],
+"ɚ":["Y2kmpFISZ6A",94],"aɪ":["pv0J5SX11hY",93],"aʊ":["-OlUgrF_c50",94],
+"ɔɪ":["XfaNB-usZXI",93],"eɪ":["jZU27z49dTo",97],"ɪr":["VZ5OAVV3WCo",93],
+"er":["E86AOkObsNY",92],"ɛr":["E86AOkObsNY",92],"ɑr":["EQJxqSBV7js",117],
+"ɔr":["VjSWCMdi01w",92],"ər":["Y2kmpFISZ6A",94]};
+function p44Video(ipa){
+  var v=P44_VIDEO[ipa];
+  return v?"https://www.youtube.com/watch?v="+v[0]+"&t="+v[1]+"s":SOR_CHANNEL;
+}
+/* 解析 YouTube 連結的影片 id 與既有秒數（t=95／t=95s／t=1m35s／start=95） */
+function ytParse(url){
+  var m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*[?&]v=|watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  if(!m)return null;
+  var t=String(url).match(/[?&#](?:t|start)=([0-9hms]+)/),sec=0;
+  if(t){
+    var h=t[1].match(/(\d+)h/),mi=t[1].match(/(\d+)m(?!s)/),se=t[1].match(/(\d+)s/);
+    sec=(h?+h[1]*3600:0)+(mi?+mi[1]*60:0)+(se?+se[1]:(/^\d+$/.test(t[1])?+t[1]:0));
+  }
+  if(!sec&&YT_START[m[1]])sec=YT_START[m[1]];
+  return {id:m[1],start:sec,vertical:/\/shorts\//.test(url)};
+}
+/* 原連結帶對應秒數：YouTube 連結正規化為 watch?v=…&t=秒s；非 YouTube 原樣回傳 */
+function ytTimedUrl(url){
+  var yt=ytParse(url);
+  if(!yt)return url;
+  return "https://www.youtube.com/watch?v="+yt.id+(yt.start>0?"&t="+yt.start+"s":"");
+}
+function fmtStart(sec){
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;
+  return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s2).padStart(2,"0");
+}
 function lessonVideo(l){
   if(!l)return "";
   if(l[5]||l[7])return l[5]||l[7];
@@ -4466,7 +4525,7 @@ function wordVideo(w){
     ROOTS.forEach(function(r){r[3].forEach(function(x){put(x[0],rootVideo(r))})});
     CHUNKS.forEach(function(c){c[4].forEach(function(x){put(x[0],chunkVideo(c))})});
     Object.keys(P44_EXAMPLES).forEach(function(ipa){
-      P44_EXAMPLES[ipa].forEach(function(x){put(x[1],SOR_CHANNEL)});
+      P44_EXAMPLES[ipa].forEach(function(x){put(x[1],p44Video(ipa))});
     });
   }
   return wordVideoCache[String(w).toLowerCase()]||"";
@@ -4478,13 +4537,15 @@ function planVideo(day){
 }
 /* 原影片嵌入（2026-12-25）：作答前不顯示，顯示答案／解說後在題目下方嵌入播放器，
    附全螢幕鈕放大／縮小；無來源不附。Facebook 用官方 plugins/video.php 嵌入原連結，
-   YouTube 用 youtube-nocookie embed；頻道／個人頁等無法嵌入的連結只給原連結備援，
+   YouTube 用 youtube-nocookie embed 並帶 start=對應秒數（YT_START／P44_VIDEO／連結自帶 t=），
+   原連結同步帶 t=秒數；頻道／個人頁等無法嵌入的連結只給原連結備援，
    嵌入載入失敗（逾時未載入）也顯示原連結備援。 */
 function videoEmbedInfo(url){
   if(!url)return null;
-  var yt=String(url).match(/(?:youtube\.com\/(?:watch\?[^#]*[?&]v=|watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
-  if(yt)return {src:"https://www.youtube-nocookie.com/embed/"+yt[1]+"?rel=0",
-    vertical:/\/shorts\//.test(url)};
+  var yt=ytParse(url);
+  if(yt)return {src:"https://www.youtube-nocookie.com/embed/"+yt.id+"?rel=0"+
+      (yt.start>0?"&start="+yt.start:""),
+    vertical:yt.vertical,start:yt.start,link:ytTimedUrl(url)};
   if(/facebook\.com\/(reel\/|share\/[rv]\/|watch\/?\?|[^/]+\/videos\/)/.test(url)){
     var vertical=/facebook\.com\/(reel\/|share\/r\/)/.test(url);
     return {vertical:vertical,
@@ -4496,11 +4557,13 @@ function videoEmbedInfo(url){
 function videoEmbedHtml(url){
   if(!url)return "";
   var info=videoEmbedInfo(url);
-  var bar='<div class="video-bar"><span class="video-title">▶ 原影片</span>'+
+  var link=info&&info.link?info.link:url;
+  var bar='<div class="video-bar"><span class="video-title">▶ 原影片'+
+    (info&&info.start>0?' · '+fmtStart(info.start)+' 起':"")+'</span>'+
     '<span class="video-tools">'+
     (info?'<button type="button" class="video-tool" data-video-fs aria-pressed="false" '+
       'aria-label="原影片全螢幕" title="全螢幕"><span aria-hidden="true">⛶</span></button>':"")+
-    '<a class="video-tool" href="'+esc(url)+'" target="_blank" rel="noopener" '+
+    '<a class="video-tool" href="'+esc(link)+'" target="_blank" rel="noopener" '+
       'aria-label="原連結（新分頁開啟）" title="原連結"><span aria-hidden="true">↗</span></a>'+
     "</span></div>";
   if(!info)return '<div class="video-embed noembed">'+bar+"</div>";
@@ -4508,7 +4571,7 @@ function videoEmbedHtml(url){
     '<div class="video-frame"><iframe src="'+esc(info.src)+'" title="原影片播放器" loading="lazy" '+
     'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '+
     'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
-    '<p class="video-fallback" hidden>嵌入播放不出來，<a href="'+esc(url)+
+    '<p class="video-fallback" hidden>嵌入播放不出來，<a href="'+esc(link)+
     '" target="_blank" rel="noopener">點這裡看原影片 ↗</a></p></div>';
 }
 /* 作答後把影片捲進可見範圍：題目區捲動，影片完整顯示、不被繼續鈕遮住。
@@ -5009,8 +5072,8 @@ function lessonCard(l){
     '<div class="ex"><span class="en">'+penWrap(l[3])+'</span><span class="zh">'+esc(l[4])+"</span></div>"+
     '<div class="row"><button type="button" class="btn solid" data-speak="'+esc(l[3])+'">🔊 聽例句</button>'+
     '<button type="button" class="btn'+(isSaved?" saved":"")+'" data-save="'+idx+'">'+(isSaved?"★ 已收藏":"☆ 收藏")+"</button>";
-  if(l[5])h+='<a class="btn" href="'+esc(l[5])+'" target="_blank" rel="noopener">▶ 原影片</a>';
-  if(l[7])h+='<a class="btn" href="'+esc(l[7])+'" target="_blank" rel="noopener">'+esc(l[8]||"▶ 串詞影片")+'</a>';
+  if(l[5])h+='<a class="btn" href="'+esc(ytTimedUrl(l[5]))+'" target="_blank" rel="noopener">▶ 原影片</a>';
+  if(l[7])h+='<a class="btn" href="'+esc(ytTimedUrl(l[7]))+'" target="_blank" rel="noopener">'+esc(l[8]||"▶ 串詞影片")+'</a>';
   return h+"</div></article>";
 }
 function openCat(id){
@@ -5051,7 +5114,7 @@ function comboCard(c){
     '<button type="button" data-combo-mark="hard" data-combo="'+esc(c[0])+'" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
     '<button type="button" data-combo-mark="known" data-combo="'+esc(c[0])+'" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
     '<button type="button" data-save="c:'+esc(c[0])+'" class="'+(saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+"</button>"+
-    (c[4]?'<a href="'+esc(c[4])+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
+    (c[4]?'<a href="'+esc(ytTimedUrl(c[4]))+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
     (c[5]?'<a href="'+esc(c[5])+'" target="_blank" rel="noopener">▶ 串詞影片</a>':"")+
     "</div></article>";
 }
@@ -5108,7 +5171,7 @@ function rootCard(r){
     '<button type="button" data-root-mark="hard" data-root="'+esc(r[0])+'" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
     '<button type="button" data-root-mark="known" data-root="'+esc(r[0])+'" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
     '<button type="button" data-save="r:'+esc(r[0])+'" class="'+(saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+"</button>"+
-    (r[5]?'<a href="'+esc(r[5])+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
+    (r[5]?'<a href="'+esc(ytTimedUrl(r[5]))+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
     "</div></article>";
 }
 function renderRoots(){
@@ -5168,7 +5231,7 @@ function chunkCard(c){
     '<button type="button" data-chunk-mark="hard" data-chunk="'+esc(c[0])+'" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
     '<button type="button" data-chunk-mark="known" data-chunk="'+esc(c[0])+'" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
     '<button type="button" data-save="chunk:'+esc(c[0])+'" class="'+(saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+"</button>"+
-    (chunkVideo(c)?'<a href="'+esc(chunkVideo(c))+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
+    (chunkVideo(c)?'<a href="'+esc(ytTimedUrl(chunkVideo(c)))+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
     "</div></article>";
 }
 function renderChunks(){
@@ -5218,7 +5281,7 @@ function renderEP(){
     var rows=EP_LIST.slice(g[0],g[1]).map(function(ep){
       var isDone=!!done[ep[0]];
       return '<div class="ep"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span>'+
-        '<a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a>'+
+        '<a class="btn" href="'+esc(ytTimedUrl(ep[3]))+'" target="_blank" rel="noopener">▶ 看影片</a>'+
         '<button type="button" class="'+(isDone?"done":"")+'" data-ep="'+esc(ep[0])+'">'+(isDone?"✓ 已練完":"標記練完")+"</button></div>";
     }).join("");
     var doneN=EP_LIST.slice(g[0],g[1]).filter(function(ep){return done[ep[0]]}).length;
@@ -5256,7 +5319,7 @@ function doSearch(){
   if(rootHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+rootHits.map(rootCard).join("")+"</div>";
   if(chunkHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+chunkHits.map(chunkCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
-  if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ep[3])+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
+  if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ytTimedUrl(ep[3]))+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
   var lookupGain=0;
   sor.words.forEach(function(w){
@@ -5753,7 +5816,7 @@ function renderP44Flip(){
     if(e.target.closest("[data-p44sound]"))return; /* 點符號只發單音，不翻面 */
     st.flipped=!st.flipped;this.classList.toggle("flipped",st.flipped);
     var pv=$("#p44FlipVideo");
-    if(st.flipped&&pv&&!pv.innerHTML)pv.innerHTML=videoEmbedHtml(SOR_CHANNEL);
+    if(st.flipped&&pv&&!pv.innerHTML)pv.innerHTML=videoEmbedHtml(p44Video(x[0]));
     if(pv)pv.hidden=!st.flipped});
   function advance(val){
     if(val){var p=p44Prog();p[x[0]]=val;store("eng-cards44-v1",p);
@@ -5806,7 +5869,7 @@ function renderP44Quiz(autoplay){
         kind:"p44",q:"聽例字 "+x[2]+"，目標拼法 "+firstSpell+" 是哪個注音符號？",
         opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.p44opt,
         explain:x[2]+"（"+x[3]+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
-        say:x[2],video:SOR_CHANNEL,p44:{spell:firstSpell,word:x[2],zh:x[3],spells:x[4]}});
+        say:x[2],video:p44Video(x[0]),p44:{spell:firstSpell,word:x[2],zh:x[3],spells:x[4]}});
       $("#p44QuizScore").textContent="得分 "+st.score+" · 本輪 +"+st.xp+" XP · Lv."+levelOf(xpTotal()).level;
       $("#p44Body").querySelectorAll("[data-p44opt]").forEach(function(el){
         /* 作答後選項改為點了聽該音單音，方便對照聽辨；
@@ -5825,7 +5888,7 @@ function renderP44Quiz(autoplay){
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 正確答案是 /"+esc(x[0])+"/")+"</b> "+p44MainSym(x,"p44-fb-sym")+' <span class="split">'+esc(x[2])+"</span>（"+esc(x[3])+"）· /"+esc(x[0])+"/ 常見拼法："+esc(x[4])+(x[7]?" · <span class=\"fb-explain\">"+esc(x[7])+"</span>":"")+
         '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
         '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
-        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span> <b class="xp-gain">+'+gain+' XP</b>'+(ok?"":wrongNote())+videoEmbedHtml(SOR_CHANNEL);
+        '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span> <b class="xp-gain">+'+gain+' XP</b>'+(ok?"":wrongNote())+videoEmbedHtml(p44Video(x[0]));
       $("#p44QuizNext").disabled=false;scrollVideoIntoView(fb);
     });
   });
@@ -9107,7 +9170,7 @@ function renderP44Q(q){
     '<div class="sp-controls"><button type="button" class="sp-round main" data-speak="'+esc(d.word)+'" aria-label="播放例字">🔊</button></div>'+
     '<div class="sp-opts sym p44-opts">'+opts.map(function(o){
       return '<button type="button" class="opt en" data-lp44="'+esc(o[0])+'" aria-label="符號圖選項">'+p44MainSym(o,"",true)+"</button>"}).join("")+"</div>"+
-    '<div class="sp-feedback" id="learnFb"></div>',SOR_CHANNEL);
+    '<div class="sp-feedback" id="learnFb"></div>',p44Video(x[0]));
   speak(d.word);
   $("#learnCard").querySelectorAll("[data-lp44]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -9121,7 +9184,7 @@ function renderP44Q(q){
         kind:"p44",q:"聽例字 "+d.word+"，目標拼法 "+d.spell+" 是哪個注音符號？",
         opts:opts.map(function(o){return o[0]}),answer:x[0],your:b.dataset.lp44,
         explain:d.word+"（"+d.zh+"）· /"+x[0]+"/ 常見拼法："+x[4]+(x[7]?" · "+x[7]:""),
-        say:d.word,video:SOR_CHANNEL,p44:{spell:d.spell,word:d.word,zh:d.zh,spells:x[4]}});
+        say:d.word,video:p44Video(x[0]),p44:{spell:d.spell,word:d.word,zh:d.zh,spells:x[4]}});
       finishAnswer(ok,ok?XP_CHOICE_OK:XP_CHOICE_NO,'<p class="sp-sent" style="font-size:32px;margin:4px 0">'+penWrap(d.word)+"</p>"+
         '<p class="sp-zh">/'+esc(x[0])+"/（"+esc(d.zh)+"）· 拼法 "+esc(d.spell)+" · 常見拼法："+esc(x[4])+"</p>"+
         (x[7]?'<p class="sp-sub">'+esc(x[7])+"</p>":"")+
@@ -9235,9 +9298,11 @@ function wrongAdd(entry){
    推不出來（如舊測驗題）就不顯示。 */
 function wrongVideo(e){
   if(!e)return "";
-  if(e.video)return e.video;
   var id=String(e.id||""),rest;
-  if(e.kind==="p44"||id.indexOf("p44|")===0)return SOR_CHANNEL;
+  if(id.indexOf("p44|")===0&&(!e.video||e.video===SOR_CHANNEL))
+    return p44Video(id.split("|")[1]);
+  if(e.video)return e.video;
+  if(e.kind==="p44")return SOR_CHANNEL;
   if(id.indexOf("speak|")===0)return speakVideo(id.slice(6));
   if(id.indexOf("lcombo|")===0){
     rest=id.slice(7).replace(/^(word|member):/,"");
