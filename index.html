@@ -476,6 +476,12 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .video-embed.vertical .video-frame{aspect-ratio:9/16;
   width:min(100%,calc(min(56dvh,560px)*9/16));margin:0 auto}
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* 離開題目／切頁／頁籤隱藏時 iframe 被移除停播，留下重播鈕，回來點一下重新載入 */
+.video-replay{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;
+  background:#000;color:var(--yellow);font:inherit;font-size:19px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.video-replay:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 .video-fallback{margin:8px 2px 0;font-size:14px;font-weight:700;line-height:1.6}
 .video-fallback a{color:inherit;font-weight:900}
 .video-embed.noembed .video-bar{border-radius:14px}
@@ -4586,6 +4592,76 @@ function videoEmbedHtml(url){
     '<p class="video-fallback" hidden>嵌入播放不出來，<a href="'+esc(link)+
     '" target="_blank" rel="noopener">點這裡看原影片 ↗</a></p></div>';
 }
+/* 離開頁面聲音還在播（2026-12-25 修）：切換頁面／回首頁只是把 .view 藏起來，
+   iframe 還活在 DOM 裡，YouTube／Facebook 會在背景繼續播（通知欄還顯示播放中）；
+   閃卡／44音翻回正面也只是 hidden。同理 TTS、單音與字典音檔也要一起停。
+   作法：把每個嵌入 iframe 移除（聲音立即停），原位留「▶ 播放原影片」重播鈕，
+   回來點一下才重新載入播放器（YouTube 帶 autoplay、Facebook autoplay=true）。
+   觸發點：go() 切頁（含回首頁、返回鈕）、各題型下一題的 render 入口、
+   閃卡／44音翻回正面收起影片、頁籤隱藏（切 App／回桌面／鎖屏）、pagehide。
+   注意不可用 window blur：點進 YouTube 播放器本身就會觸發 blur，會誤殺正在播的影片。 */
+function stopVideoEmbeds(root){
+  (root||document).querySelectorAll(".video-embed iframe").forEach(function(f){
+    var frame=f.closest?f.closest(".video-frame"):null;
+    var src=f.getAttribute("src")||"";
+    try{f.src="about:blank"}catch(e){}
+    f.remove();
+    if(frame&&src&&src!=="about:blank"&&!frame.querySelector(".video-replay")){
+      var b=document.createElement("button");
+      b.type="button";b.className="video-replay";b.dataset.videoSrc=src;
+      b.setAttribute("aria-label","播放原影片");
+      b.innerHTML='<span aria-hidden="true">▶</span> 播放原影片';
+      frame.appendChild(b);
+    }
+  });
+  document.querySelectorAll(".video-embed.video-expanded").forEach(function(box){
+    box.classList.remove("video-expanded")});
+  var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fsEl&&fsEl.classList&&fsEl.classList.contains("video-embed")){
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)try{exit.call(document)}catch(e){}
+  }
+  if(typeof syncVideoFsBtns==="function")syncVideoFsBtns();
+}
+function stopAllPlayback(){
+  stopVideoEmbeds();
+  /* 其餘非原影片的嵌入 iframe 一併卸載，避免任何背景聲音 */
+  document.querySelectorAll("iframe").forEach(function(f){
+    try{f.src="about:blank"}catch(e){} f.remove();
+  });
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  if(typeof p44StopAudio==="function")try{p44StopAudio()}catch(e){}
+  if(typeof dictAudioEl!=="undefined"&&dictAudioEl){
+    try{dictAudioEl.pause()}catch(e){} dictAudioEl=null;
+  }
+  document.querySelectorAll("audio,video").forEach(function(m){
+    try{m.pause()}catch(e){}
+  });
+  if(typeof stopRecog==="function")try{stopRecog()}catch(e){}
+}
+/* 重播鈕：先停其他聲音，再把播放器載回來並自動播放 */
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest(".video-replay"):null;
+  if(!b)return;
+  var frame=b.closest(".video-frame");if(!frame)return;
+  var src=b.dataset.videoSrc||"";if(!src)return;
+  stopAllPlayback();
+  if(/youtube-nocookie\.com\/embed\//.test(src)&&!/[?&]autoplay=/.test(src))
+    src+=(src.indexOf("?")>-1?"&":"?")+"autoplay=1";
+  if(/facebook\.com\/plugins\/video\.php/.test(src))
+    src=src.replace("autoplay=false","autoplay=true");
+  var f=document.createElement("iframe");
+  f.src=src;f.title="原影片播放器";f.loading="lazy";
+  f.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+  f.setAttribute("allowfullscreen","");
+  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+  b.remove();frame.appendChild(f);
+});
+/* 頁籤隱藏（切 App、回桌面、鎖屏、切分頁）與離開頁面：聲音立即停 */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)stopAllPlayback();
+});
+window.addEventListener("pagehide",stopAllPlayback);
 /* 作答後把影片捲進可見範圍：題目區捲動，影片完整顯示、不被繼續鈕遮住。
    無影片（或只有原連結列）時不捲，維持原本一屏。 */
 function scrollVideoIntoView(box){
@@ -4918,7 +4994,7 @@ var histFromPop=false;  /* 正在處理 popstate，go() 不要再動 history */
 var histSelfBack=false; /* 點「首頁」時自己呼叫 history.back()，該次 popstate 不處理 */
 function go(view){
   var prevView=curView;
-  if(prevView!==view){try{stopRecog()}catch(e){}} /* 離開跟讀題就停止辨識 */
+  if(prevView!==view)stopAllPlayback(); /* 切頁／回首頁：嵌入影片、TTS、音檔、辨識全停 */
   curView=view;
   document.body.dataset.view=view;
   if(view!=="learn")document.body.classList.remove("learn-focus");
@@ -5353,6 +5429,7 @@ function startSplit(){
   renderSplit();
 }
 function renderSplit(){
+  stopAllPlayback(); /* 下一題：上一題影片與聲音先停 */
   var st=splitState,box=$("#splitStage");
   if(st.i>=st.deck.length){
     box.innerHTML='<div class="center"><div class="bigword">'+st.score+" / "+st.deck.length+'</div>'+
@@ -5419,6 +5496,7 @@ function startFlash(){
   renderFlash();
 }
 function renderFlash(){
+  stopAllPlayback();
   var st=flashState,box=$("#flashStage"),prog=store("eng-flash-v1")||{};
   var known=Object.keys(prog).filter(function(k){return prog[k]==="known"}).length;
   var hard=Object.keys(prog).filter(function(k){return prog[k]==="hard"}).length;
@@ -5448,6 +5526,7 @@ function renderFlash(){
     this.classList.toggle("flipped");
     var fv=$("#flashVideo"),on=this.classList.contains("flipped");
     if(on&&!fv.innerHTML)fv.innerHTML=videoEmbedHtml(lessonVideo(l));
+    if(!on)stopVideoEmbeds(fv); /* 翻回正面收起影片：立即停播，不在背景播 */
     fv.hidden=!on;
   });
   function mark(v){
@@ -5503,6 +5582,7 @@ function startQuiz(n){
   renderQuiz();
 }
 function renderQuiz(){
+  stopAllPlayback();
   var st=quizState,box=$("#quizStage");
   if(st.i>=st.deck.length){
     var pct=st.deck.length?Math.round(st.score/st.deck.length*100):0;
@@ -5738,6 +5818,7 @@ function p44Counts(){
   return {known:k,hard:h};
 }
 function renderP44(){
+  stopAllPlayback(); /* 切 44音模式／篩選：影片與聲音先停 */
   document.body.dataset.p44mode=p44Mode;
   document.querySelectorAll("#p44Tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.p44mode===p44Mode)});
   document.querySelectorAll("#p44Filter button").forEach(function(b){b.classList.toggle("on",b.dataset.p44filter===p44Filter)});
@@ -5803,6 +5884,7 @@ function startP44Flip(){
   renderP44Flip();
 }
 function renderP44Flip(){
+  stopAllPlayback();
   var st=p44Flip,c=p44Counts();
   if(!st.deck.length){$("#p44Body").innerHTML='<div class="empty">這個範圍沒有牌卡（還不熟是空的）。<br><br><button type="button" class="btn solid" id="p44FlipAll">看全部 '+PHONEMES.length+' 張</button></div>';
     $("#p44FlipAll").addEventListener("click",function(){p44Filter="all";p44Flip=null;renderP44()});return}
@@ -5829,6 +5911,7 @@ function renderP44Flip(){
     st.flipped=!st.flipped;this.classList.toggle("flipped",st.flipped);
     var pv=$("#p44FlipVideo");
     if(st.flipped&&pv&&!pv.innerHTML)pv.innerHTML=videoEmbedHtml(p44Video(x[0]));
+    if(pv&&!st.flipped)stopVideoEmbeds(pv); /* 翻回正面收起影片：立即停播 */
     if(pv)pv.hidden=!st.flipped});
   function advance(val){
     if(val){var p=p44Prog();p[x[0]]=val;store("eng-cards44-v1",p);
@@ -5849,6 +5932,7 @@ function startP44Quiz(){
   renderP44Quiz(true);
 }
 function renderP44Quiz(autoplay){
+  stopAllPlayback(); /* 之後 autoplay 播新題，不受影響 */
   var st=p44Quiz;
   if(st.i>=st.deck.length){
     $("#p44Body").innerHTML='<div class="stage center"><div class="bigword">'+st.score+' / '+st.deck.length+'</div>'+
@@ -7862,6 +7946,7 @@ function finishAnswer(ok,xp,fbHtml){
   else if(window.innerWidth>640)fb.scrollIntoView({behavior:"auto",block:"center"});
 }
 function finishLearn(){
+  stopAllPlayback();
   document.body.classList.add("learn-focus");
   var st=learnState,r=persistSession(true,true);
   var pct=Math.round(st.correct/st.qs.length*100);
@@ -7887,6 +7972,7 @@ function finishLearn(){
   window.scrollTo(0,0);
 }
 function renderLearnQ(){
+  stopAllPlayback(); /* 下一題：上一題影片與聲音先停 */
   clearOwnVoice();
   var st=learnState,q=st.qs[st.i];
   st.answeredQ=false;st.revealed=false;
@@ -9377,6 +9463,7 @@ function wrongCard(e){
     "</div></article>";
 }
 function renderWrong(){
+  stopAllPlayback();
   wrongState=null;document.body.classList.remove("wrong-focus");
   var all=wrongList(),
       pending=all.filter(function(e){return !e.mastered}),
@@ -9559,6 +9646,7 @@ function setupWrongSpeak(e,box){
   if(SR)mic.addEventListener("click",tryMic);
 }
 function renderWrongQ(){
+  stopAllPlayback();
   var st=wrongState;
   if(!st||st.i>=st.deck.length){renderWrongResult();return}
   var e=wrongMap()[st.deck[st.i]];
@@ -9641,6 +9729,7 @@ function renderWrongQ(){
   if(e.kind==="p44"&&e.p44)speak(e.p44.word);
 }
 function renderWrongResult(){
+  stopAllPlayback();
   var st=wrongState;if(!st){renderWrong();return}
   document.body.classList.add("wrong-focus");
   var pending=wrongPendingCount();
