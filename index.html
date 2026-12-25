@@ -452,8 +452,11 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
   box-shadow:0 4px 18px rgba(0,0,0,.08);min-width:0}
 .sp-kind{text-align:center;color:var(--muted);font-weight:900;font-size:14px;letter-spacing:.08em}
 /* 原影片嵌入播放器：作答前不出現，顯示答案／解說後才在題目下方嵌入；
-   直式 Reel 限高、橫式 16:9，全螢幕鈕放大／縮小切換，嵌入失敗留原連結備援 */
-.video-embed{width:min(100%,560px);margin:14px auto 4px;text-align:left;min-width:0}
+   未放大時維持比例完整顯示、不裁切：寬度同時受容器寬與高度預算限制，
+   高度由 aspect-ratio 推導（直式 9:16、橫式 16:9），不用 max-height 硬切；
+   全螢幕鈕放大／縮小切換，嵌入失敗留原連結備援 */
+.video-embed{width:min(100%,560px,calc(min(44dvh,420px)*16/9));
+  margin:14px auto 4px;text-align:left;min-width:0;flex:0 0 auto}
 .video-embed.vertical{width:min(100%,360px)}
 .video-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   background:var(--black);color:var(--yellow);border:2.5px solid var(--line);
@@ -467,14 +470,16 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .video-tool:active{transform:translateY(1px)}
 .video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;
   border:2.5px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
-.video-embed.vertical .video-frame{aspect-ratio:9/16;max-height:min(58dvh,560px);
-  width:min(100%,calc(min(58dvh,560px)*9/16));margin:0 auto}
+.video-embed.vertical .video-frame{aspect-ratio:9/16;
+  width:min(100%,calc(min(52dvh,520px)*9/16));margin:0 auto}
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .video-fallback{margin:8px 2px 0;font-size:14px;font-weight:700;line-height:1.6}
 .video-fallback a{color:inherit;font-weight:900}
 .video-embed.noembed .video-bar{border-radius:14px}
-@media(max-width:640px){.video-embed.vertical .video-frame{max-height:min(54dvh,520px);
-  width:min(100%,calc(min(54dvh,520px)*9/16))}}
+@media(max-width:640px){
+  .video-embed{width:min(100%,560px,calc(min(40dvh,380px)*16/9))}
+  .video-embed.vertical .video-frame{
+    width:min(100%,calc(min(48dvh,480px)*9/16))}}
 .video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
   width:100%;height:100%;max-width:none;margin:0;background:#000;display:flex;flex-direction:column;
   box-sizing:border-box;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1997,6 +2002,99 @@ h1,h2,h3,h4,button,.btn,.sp-btn,.opt,.prompt,.sp-sub,.sp-zh,.sp-accuracy,
 .sp-status-main,.quiz-q,.sp-mastery,.sp-stat .t,.sp-vocab .t,
 .sp-vocab .t span{text-wrap:balance}
 .nw{white-space:nowrap}
+
+/* ===== 原影片完整顯示（2026-12-25）：未放大時不被切、不被按鈕遮 =====
+   解說框含影片時不再自己內捲（內捲會把影片下緣切在框裡），
+   改由外層題目卡／題目區捲動；「繼續」鈕排在影片下方正常流排，
+   不再 sticky 黏底蓋住影片。選項同步縮一階，把高度讓給影片。 */
+#quizStage .feedback.show:has(.video-embed),
+#splitStage .feedback.show:has(.video-embed),
+#p44Body>.stage .feedback.show:has(.video-embed),
+#wrongStage .feedback.show:has(.video-embed),
+#view-learn .sp-card:has(.sp-feedback.show) .sp-feedback.show:has(.video-embed),
+body.learn-focus .sp-card:has(.sp-feedback.show) .sp-feedback.show:has(.video-embed){
+  flex:0 0 auto;min-height:0;overflow:visible;margin-top:10px}
+.sp-feedback.show:has(.video-embed){padding-bottom:16px}
+/* 錯題練習區原本 overflow:hidden，含影片時改可捲，影片與下一題鈕都看得到 */
+body.wrong-focus #wrongStage:has(.feedback.show .video-embed){
+  overflow-y:auto;overscroll-behavior:contain}
+/* 繼續鈕：含影片時取消黏底，緊接影片下方，不重疊遮蔽 */
+#view-learn .sp-feedback.show:has(.video-embed) .sp-nextbar,
+body.learn-focus .sp-feedback.show:has(.video-embed) .sp-nextbar{
+  position:static;transform:none;width:auto;margin-top:12px;
+  padding-top:0;background:transparent}
+/* 閃卡／44音翻面：影片出現時卡片固定高度、不被擠扁，題目區捲動看影片＋按鈕 */
+#flashStage:has(#flashVideo:not([hidden]) .video-embed) .flash,
+#p44Body>.stage:has(#p44FlipVideo:not([hidden]) .video-embed) .p44-flip{
+  flex:0 0 auto;height:min(46dvh,460px)}
+/* 含影片時選項縮一階（列高下限＋字級），減少捲動量，文字仍放得下 */
+#quizStage:has(.feedback.show .video-embed) .opts-short,
+#splitStage:has(.feedback.show .video-embed) .opts-short,
+#wrongStage:has(.feedback.show .video-embed) .opts-short,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-short{
+  min-height:calc(2*42px + 8px);grid-auto-rows:minmax(42px,1fr)}
+#quizStage:has(.feedback.show .video-embed) .opts-long,
+#splitStage:has(.feedback.show .video-embed) .opts-long,
+#wrongStage:has(.feedback.show .video-embed) .opts-long,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-long{
+  min-height:calc(4*44px + 24px);grid-auto-rows:minmax(44px,1fr)}
+#quizStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+#splitStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+#wrongStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-long.opts-3{
+  min-height:calc(3*44px + 16px)}
+#quizStage:has(.feedback.show .video-embed) .opt,
+#splitStage:has(.feedback.show .video-embed) .opt,
+#wrongStage:has(.feedback.show .video-embed) .opts .opt,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts:not(.sym) .opt{
+  font-size:15.5px;padding-top:5px;padding-bottom:5px}
+#p44Body>.stage:has(.feedback.show .video-embed) .p44-opts,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.sym,
+#wrongStage:has(.feedback.show .video-embed) .p44-opts{
+  min-height:calc(2*56px + 10px);grid-auto-rows:minmax(56px,1fr)}
+#p44Body>.stage:has(.feedback.show .video-embed) .p44-opts .opt img,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.sym .opt img,
+#wrongStage:has(.feedback.show .video-embed) .p44-opts .opt img{
+  width:clamp(36px,7dvh,54px);max-width:88%;max-height:88%}
+#p44Body>.stage:has(.feedback.show .video-embed) .p44-opts .opt img.tall,
+#view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.sym .opt img.tall,
+#wrongStage:has(.feedback.show .video-embed) .p44-opts .opt img.tall{
+  width:auto;height:clamp(44px,8.5dvh,66px);max-width:88%;max-height:92%}
+@media(min-width:641px){
+  #quizStage:has(.feedback.show .video-embed) .opts-short,
+  #splitStage:has(.feedback.show .video-embed) .opts-short,
+  #wrongStage:has(.feedback.show .video-embed) .opts-short,
+  #view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-short{
+    min-height:calc(2*48px + 10px);grid-auto-rows:minmax(48px,1fr)}
+  #quizStage:has(.feedback.show .video-embed) .opts-long,
+  #splitStage:has(.feedback.show .video-embed) .opts-long,
+  #wrongStage:has(.feedback.show .video-embed) .opts-long,
+  #view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-long{
+    min-height:calc(4*46px + 30px);grid-auto-rows:minmax(46px,1fr)}
+  #quizStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+  #splitStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+  #wrongStage:has(.feedback.show .video-embed) .opts-long.opts-3,
+  #view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.opts-long.opts-3{
+    min-height:calc(3*46px + 20px)}
+  #quizStage:has(.feedback.show .video-embed) .opt,
+  #splitStage:has(.feedback.show .video-embed) .opt,
+  #wrongStage:has(.feedback.show .video-embed) .opts .opt,
+  #view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts:not(.sym) .opt{
+    font-size:clamp(16px,min(1.8vw,2.8dvh),22px)}
+  #p44Body>.stage:has(.feedback.show .video-embed) .p44-opts,
+  #view-learn .sp-card:has(.sp-feedback.show .video-embed) .sp-opts.sym,
+  #wrongStage:has(.feedback.show .video-embed) .p44-opts{
+    min-height:calc(2*64px + 12px);grid-auto-rows:minmax(64px,1fr)}
+}
+/* 全螢幕／滿版展開維持原樣：播放器吃滿剩餘高度，不受上方尺寸預算限制 */
+.video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
+  width:100%;height:100%;max-width:none}
+.video-embed:fullscreen .video-frame,.video-embed:-webkit-full-screen .video-frame,
+.video-embed.video-expanded .video-frame,
+.video-embed.vertical:fullscreen .video-frame,
+.video-embed.vertical:-webkit-full-screen .video-frame,
+.video-embed.vertical.video-expanded .video-frame{
+  flex:1 1 auto;width:100%;max-height:none;aspect-ratio:auto;min-height:0}
 </style>
 </head>
 <body>
@@ -4409,6 +4507,19 @@ function videoEmbedHtml(url){
     '<p class="video-fallback" hidden>嵌入播放不出來，<a href="'+esc(url)+
     '" target="_blank" rel="noopener">點這裡看原影片 ↗</a></p></div>';
 }
+/* 作答後把影片捲進可見範圍：題目區捲動，影片完整顯示、不被繼續鈕遮住。
+   無影片（或只有原連結列）時不捲，維持原本一屏。 */
+function scrollVideoIntoView(box){
+  if(!box||!box.querySelector)return;
+  var v=box.querySelector(".video-embed .video-frame");
+  if(!v)return;
+  var reduce=window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(function(){
+    if(document.body.contains(v))
+      v.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+  });
+}
 /* 嵌入逾時未載入完成 → 顯示原連結備援（跨網域無法讀播放器內容，
    載入完成只代表播放器頁有回應；原連結鈕本來就常駐在播放器上方） */
 document.addEventListener("load",function(e){
@@ -5205,7 +5316,7 @@ function renderSplit(){
         '<span class="en">'+esc(w[4])+"</span>（"+esc(w[5])+"）· <span class=\"fb-explain\">"+esc(w[6])+'</span> <b class="xp-gain">+'+gain+" XP</b>"+
         (ok?"":wrongNote())+
         '<div class="fb-actions"><button type="button" class="btn solid" data-speak="'+esc(w[0])+'">🔊 再聽一次</button></div>'+videoEmbedHtml(wordVideo(w[0]));
-      $("#splitNext").disabled=false;
+      $("#splitNext").disabled=false;scrollVideoIntoView(fb);
       speak(w[0]);
     });
   });
@@ -5360,7 +5471,7 @@ function renderQuiz(){
       fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了！":"❌ 答錯了")+
         '</b> <span class="fb-explain">'+esc(q.explain)+
         '</span> <b class="xp-gain">+'+gain+" XP</b>"+(ok?"":wrongNote())+videoEmbedHtml(q.video);
-      $("#quizNext").disabled=false;
+      $("#quizNext").disabled=false;scrollVideoIntoView(fb);
     });
   });
   $("#quizNext").addEventListener("click",function(){st.i++;renderQuiz()});
@@ -5710,7 +5821,7 @@ function renderP44Quiz(autoplay){
         '<div class="fb-actions"><button type="button" class="btn solid" data-p44sound="'+esc(x[0])+'">🔊 聽 /'+esc(x[0])+'/ 單音（'+(P44_AUDIO[x[0]]?"真人":"合成音")+'）</button> '+
         '<button type="button" class="btn" data-speak="'+esc(x[2])+'">🔊 再聽一次例字</button></div>'+
         '<span class="fb-hint">作答後也可以點上方任一符號，聽它的單音對照。</span> <b class="xp-gain">+'+gain+' XP</b>'+(ok?"":wrongNote())+videoEmbedHtml(SOR_CHANNEL);
-      $("#p44QuizNext").disabled=false;
+      $("#p44QuizNext").disabled=false;scrollVideoIntoView(fb);
     });
   });
   $("#p44QuizNext").addEventListener("click",function(){st.i++;renderP44Quiz(true)});
@@ -7667,7 +7778,8 @@ function finishAnswer(ok,xp,fbHtml){
     '<div class="sp-actions sp-nextbar"><button type="button" class="sp-btn primary" id="learnNext">'+(st.i+1>=st.qs.length?"看結算 →":"繼續 →")+"</button></div>"+
     '<p class="sp-tap">點擊任意位置，以繼續</p>';
   $("#learnNext").addEventListener("click",nextLearn);
-  if(window.innerWidth>640)fb.scrollIntoView({behavior:"auto",block:"center"});
+  if(fb.querySelector(".video-frame"))scrollVideoIntoView(fb);
+  else if(window.innerWidth>640)fb.scrollIntoView({behavior:"auto",block:"center"});
 }
 function finishLearn(){
   document.body.classList.add("learn-focus");
@@ -9259,7 +9371,7 @@ function wrongFinish(e,ok,fbHtml){
   fb.innerHTML='<b class="fb-verdict">'+(ok?"✅ 答對了，已標已掌握":"❌ 再想想，還留在待複習")+"</b> "+
     '<span class="fb-explain">'+fbHtml+'</span> <b class="xp-gain">+'+gain+" XP</b>"+
     videoEmbedHtml(wrongVideo(e));
-  $("#wrongNext").disabled=false;
+  $("#wrongNext").disabled=false;scrollVideoIntoView(fb);
 }
 /* 錯題本跟讀：與學習模式同一套逐字辨識核對，不再自己按「我唸對了」。
    辨識正確率達 80% 才標已掌握；未辨識到不標掌握、仍留待複習。 */
@@ -9327,7 +9439,7 @@ function setupWrongSpeak(e,box){
        "靠近麥克風、唸大聲一點，下次再試。")+"</span>"+
       '<div class="sp-actions"><button type="button" class="sp-btn" data-speak="'+
       esc(e.say||e.q)+'">🔊 聽範例練習</button></div>'+videoEmbedHtml(wrongVideo(e));
-    $("#wrongNext").disabled=false;
+    $("#wrongNext").disabled=false;scrollVideoIntoView(fb);
   });
   var micSession=null;
   function tryMic(){
