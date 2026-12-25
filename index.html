@@ -21,13 +21,13 @@
   --bg:#ffffff; --surface:#ffffff; --soft:#f4f4f0; --ink:#111111; --muted:#55554e;
   --line:#111111; --line-soft:#dddcd2; --yellow:#ffd60a; --yellow-soft:#fff3b0;
   --black:#111111; --on-black:#ffffff; --good:#137333; --good-bg:#e6f4ea;
-  --bad:#b3261e; --bad-bg:#fce8e6; --shadow:5px 5px 0 #111111;
+  --bad:#b3261e; --bad-bg:#fce8e6; --near:#8a5a00; --near-bg:#fff3b0; --shadow:5px 5px 0 #111111;
   --symbol-bg:#f6f6f1; --radius:16px;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#101010; --surface:#1a1a1a; --soft:#22221c; --ink:#f5f5f0; --muted:#b8b8ae;
     --line:#f5f5f0; --line-soft:#3a3a34; --yellow-soft:#3d3607; --shadow:5px 5px 0 #000000;
-    --good:#7bd88f; --good-bg:#14301c; --bad:#ff9d97; --bad-bg:#3d1714; --symbol-bg:#f2f2ec; }
+    --good:#7bd88f; --good-bg:#14301c; --bad:#ff9d97; --bad-bg:#3d1714; --near:#ffcf4d; --near-bg:#3d3607; --symbol-bg:#f2f2ec; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -496,6 +496,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .sp-key{background:var(--yellow-soft);color:var(--ink);border-radius:8px;padding:0 .18em}
 .sp-word-ok{color:var(--good);background:var(--good-bg);border-radius:8px;padding:0 .14em}
 .sp-word-bad{color:var(--bad);background:var(--bad-bg);border-radius:8px;padding:0 .14em;text-decoration:underline dotted var(--bad) 2px;text-underline-offset:4px}
+.sp-word-near{color:var(--near);background:var(--near-bg);border-radius:8px;padding:0 .14em;text-decoration:underline dotted var(--near) 2px;text-underline-offset:4px}
 .sp-accuracy{text-align:center;font-weight:900;font-size:18px;margin:4px 0;color:var(--ink)}
 .sp-wrongwords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .sp-wrongwords button{border:2.5px solid var(--bad);background:var(--surface);color:var(--bad);
@@ -7527,7 +7528,14 @@ function startRecMonitor(tick){
       只有使用者再點麥克風（我唸完了）、跳過／顯示答案／離開，
       或 not-allowed 等真的無法辨識的錯誤，才結束這一輪收音。
    4) interim 即時累積，句中停頓不截斷；已有辨識文字＋停頓夠久
-      才自動逐字比對。 */
+      才自動逐字比對。
+   5) 頭尾保護（2026-12-25 實測 ban 聽成 band、尾字 pan 被切）：
+      按麥克風先顯示「準備中」，辨識器真正開始收音（onaudiostart）
+      再等約 0.4 秒才顯示「🟢 請唸整句」，頭字不被啟動延遲切掉；
+      尾字未收到不急結算，延長等待並提示補唸尾字／開頭字，
+      自動續聽讓使用者補上；辨識的候選結果（alternatives）挑
+      與範例句最接近的一組（都是辨識器對實際聲音的候選聽法），
+      過程中最佳的一版文字保留下來，後續修訂丟字也不丟頭尾。 */
 var RECOG_ERROR_TEXT={
   "no-speech":"沒有辨識到英文聲音",
   "aborted":"辨識被中斷",
@@ -7583,6 +7591,8 @@ function startRecogSession(opts){
   var startedTs=Date.now(),segStartedTs=startedTs;
   var lastResultTs=0,lastVoiceTs=0,lastHintTs=0,heardVoice=false;
   var audioStarted=false,lastError=null,fatalError=null;
+  var ready=false,readyAt=0,promptKey="";
+  var bestText="",bestScore=-1;
   var networkRetries=0,audioCaptureRetries=0,startRetries=0,noSpeechRetries=0;
   var graceTimer=null,restartTimer=null;
   var levelValue=0.15;
@@ -7600,7 +7610,49 @@ function startRecogSession(opts){
     }
     return parts.join(" ");
   }
-  function currentText(){return joinText(baseText,segFinal,segInterim)}
+  /* 段落重啟時辨識器常把上一段尾巴再聽一次，開頭與前段結尾
+     重疊 2 字以上就去掉重疊，避免頭尾重複計字。 */
+  function normWords(t){
+    return (t||"").toLowerCase().replace(/[^a-z0-9' ]+/g," ")
+      .split(/\s+/).filter(function(w){return !!w});
+  }
+  function joinSmart(a,b){
+    a=(a||"").trim();b=(b||"").trim();
+    if(!a)return b;if(!b)return a;
+    var aw=normWords(a),bw=normWords(b);
+    var maxK=Math.min(aw.length,bw.length,6);
+    for(var k=maxK;k>=2;k--){
+      if(aw.slice(-k).join(" ")===bw.slice(0,k).join(" ")){
+        var rest=b.split(/\s+/).slice(k).join(" ");
+        return rest?a+" "+rest:a;
+      }
+    }
+    return a+" "+b;
+  }
+  function currentText(){return joinSmart(joinSmart(baseText,segFinal),segInterim)}
+  /* 辨識候選挑選：同一段聲音辨識器會給幾組候選聽法，
+     挑與範例句用字最接近的一組（ban／band 這種頭尾差異
+     常在候選裡就有正確聽法）；仍是實際聲音的候選，不造假。 */
+  var expectedCanon={};
+  if(opts.sentence)wordUnits(opts.sentence,false).forEach(function(u){
+    expectedCanon[u.canon]=(expectedCanon[u.canon]||0)+1;
+  });
+  function altScore(text){
+    var bag={},score=0;
+    wordUnits(text,true).forEach(function(u){
+      bag[u.canon]=(bag[u.canon]||0)+1;
+      score+=bag[u.canon]<=(expectedCanon[u.canon]||0)?2:-0.6;
+    });
+    return score;
+  }
+  function chooseAlt(result){
+    var best=result[0]?result[0].transcript:"",bestS=-Infinity;
+    for(var k=0;k<result.length;k++){
+      var t=result[k].transcript,sc=altScore(t)-k*0.15;
+      if(sc>bestS){bestS=sc;best=t}
+    }
+    return best;
+  }
   /* 狀態面板：只由辨識事件驅動，不開錄音串流、不搶麥克風。
      音量柱高度跟著階段與事件強度跳動，計時每秒走，讓使用者
      確定「正在收音、聲音有進去」。 */
@@ -7639,7 +7691,10 @@ function startRecogSession(opts){
     paintLevel();
   }
   function listeningHint(){
-    return "面板變黃顯示「🔊 有聲音輸入」就是有收到音。唸完停頓（或再點麥克風）自動逐字比對；沒辨識到會自動再聽、不結算。";
+    return "🟢 現在請唸整句，頭字慢慢唸。唸完停頓自動比對；尾字沒收到會等你補唸，不急著結算。";
+  }
+  function preparingHint(){
+    return "⏳ 準備中…等面板顯示「🟢 請唸整句」再開口，頭字才不會被切掉。";
   }
   function cleanup(){
     if(graceTimer){clearTimeout(graceTimer);graceTimer=null}
@@ -7654,6 +7709,11 @@ function startRecogSession(opts){
   function finalize(){
     if(done)return;done=true;
     transcript=currentText();
+    /* 辨識修訂有時把頭尾字丟掉：過程中最佳的一版比較好就用它 */
+    if(bestText&&opts.sentence){
+      var cur=judgeSentence(opts.sentence,transcript);
+      if(cur.ok+0.5*cur.nearCount<bestScore)transcript=bestText;
+    }
     var code=fatalError||lastError||"no-speech";
     if(transcript&&wordUnits(transcript,true).length)
       setStage(4,"✅ 已辨識完成",1,true);
@@ -7676,12 +7736,12 @@ function startRecogSession(opts){
     hintEl.textContent="⏳ 唸完了，逐字辨識比對中…";
     setStage(3,"⏳ 辨識中…",0.7,true);
     if(recogInst&&recogOn){try{recogInst.stop()}catch(e){}}
-    /* 等 final 結果送回；逾時就用已累積的 interim 結算，不截斷 */
-    graceTimer=setTimeout(finalize,2000);
+    /* 等 final 結果送回（尾字常最晚到）；逾時用已累積文字結算 */
+    graceTimer=setTimeout(finalize,2600);
     if(!recogInst||!recogOn)setTimeout(finalize,350);
   };
   function commitSegment(){
-    baseText=joinText(baseText,segFinal,segInterim);
+    baseText=currentText();
     segFinal="";segInterim="";
     transcript=baseText;
   }
@@ -7694,19 +7754,25 @@ function startRecogSession(opts){
     if(done||stopping)return;
     if(!SR){fatalError="start-failed";finalize();return}
     segFinal="";segInterim="";audioStarted=false;lastError=null;segEnded=false;
+    ready=false;readyAt=0;
     segStartedTs=Date.now();
     var r=new SR();
     recogInst=r;recog=r;
-    r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
     r.onstart=function(){
       if(done||stopping)return;
-      if(!transcript)
-        setStage(1,heardVoice?"🔴 收音中，再唸一次整句":"🔴 收音中，請唸整句",0.35,true);
-      if(!transcript)hintEl.textContent=listeningHint();
+      /* 辨識器剛啟動還沒真正收音：先「準備中」，等 onaudiostart
+         後再緩衝一下才提示開口，頭字才不會被啟動延遲切掉 */
+      if(!readyAt)readyAt=Date.now()+1000;
+      if(!transcript){
+        setStage(1,"⏳ 準備中，稍等一下…",0.3,true);
+        hintEl.textContent=preparingHint();
+      }
     };
     r.onaudiostart=function(){
       audioStarted=true;audioCaptureRetries=0;
-      setStage(1,"🔴 收音中，請唸整句",0.45);
+      readyAt=Date.now()+400;
+      if(!transcript)setStage(1,"⏳ 準備中，稍等一下…",0.4);
     };
     /* 有聲音輸入：面板立刻變黃大字顯示，這是「聲音有進去」的證據 */
     r.onsoundstart=function(){
@@ -7714,7 +7780,8 @@ function startRecogSession(opts){
       setStage(2,"🔊 有聲音輸入！",0.8);
     };
     r.onsoundend=function(){
-      if(!transcript)setStage(1,"🔴 收音中，請唸整句",0.4,true);
+      if(!transcript)
+        setStage(1,ready?"🟢 請唸整句":"⏳ 準備中，稍等一下…",0.4,true);
     };
     r.onspeechstart=function(){
       heardVoice=true;lastVoiceTs=Date.now();
@@ -7726,14 +7793,20 @@ function startRecogSession(opts){
       if(done)return;
       var fin="",inter="";
       for(var i=0;i<ev.results.length;i++){
-        var t=ev.results[i][0]?ev.results[i][0].transcript:"";
+        var t=chooseAlt(ev.results[i]);
         if(ev.results[i].isFinal)fin=joinText(fin,t);else inter=joinText(inter,t);
       }
       segFinal=fin;segInterim=inter;
       transcript=currentText();
+      if(opts.sentence&&transcript){
+        var jr=judgeSentence(opts.sentence,transcript);
+        var js=jr.ok+0.5*jr.nearCount;
+        if(js>bestScore){bestScore=js;bestText=transcript}
+      }
       lastResultTs=Date.now();lastVoiceTs=Date.now();heardVoice=true;audioStarted=true;
       networkRetries=0;noSpeechRetries=0;
       setStage(4,"✅ 已辨識到聲音",1,true);
+      if(!promptKey)hintEl.textContent="✅ 有收到聲音，繼續唸整句；唸完停頓自動比對，尾字沒收到會等你補唸。";
       if(opts.onLive)opts.onLive(transcript);
     };
     r.onerror=function(ev){
@@ -7743,7 +7816,7 @@ function startRecogSession(opts){
          lastError==="language-not-supported")fatalError=lastError;
       if(lastError==="no-speech"||lastError==="aborted"){
         /* 沒辨識到不結算：提示後等 onend 自動重啟續聽 */
-        if(!transcript)setStage(1,"🔴 收音中，再唸一次",0.3,true);
+        if(!transcript)setStage(1,"⏳ 準備中，自動再聽…",0.3,true);
         hintEl.textContent="🎤 剛才沒辨識到英文，自動再聽一次（不結算這題）。靠近麥克風，唸整句…";
       }
       /* onerror 後 onend 通常接著來，由 handleEnd 決定重啟或收尾；
@@ -7755,8 +7828,10 @@ function startRecogSession(opts){
     r.onend=function(){handleEnd(r)};
     recogOn=true;
     if(mic)mic.classList.add("listening");
-    hintEl.textContent=listeningHint();
-    if(!transcript)setStage(1,"🔴 收音中，請唸整句",0.35,true);
+    if(!transcript){
+      hintEl.textContent=preparingHint();
+      setStage(1,"⏳ 準備中，稍等一下…",0.35,true);
+    }
     try{r.start();startRetries=0}
     catch(e){
       recogOn=false;segEnded=true;
@@ -7790,7 +7865,8 @@ function startRecogSession(opts){
        段落太短就稍等再啟動，避免快速空轉。 */
     if(lastError==="no-speech")noSpeechRetries++;
     var segMs=Date.now()-segStartedTs;
-    scheduleRestart(segMs<600?650:300);
+    /* 已有文字（等補尾字）就快點重啟續聽，補唸不用等 */
+    scheduleRestart(transcript?250:(segMs<600?650:300));
   }
   function tick(){
     if(done||stopping)return;
@@ -7798,16 +7874,57 @@ function startRecogSession(opts){
     /* 音量柱衰減回等待脈動，讓「有聲音輸入」的跳動看得出來 */
     var floor=audioStarted?0.28+0.07*Math.sin(now/280):0.16+0.05*Math.sin(now/280);
     levelValue=Math.max(floor,levelValue*0.84);
+    /* 準備完成才提示開口：頭字不被辨識器啟動延遲切掉 */
+    if(!ready&&readyAt&&now>=readyAt){
+      ready=true;
+      if(!transcript&&stage<=1){
+        setStage(1,"🟢 請唸整句",0.45,true);
+        hintEl.textContent=listeningHint();
+      }
+    }
     /* 有聲音卻遲遲沒下文（部分瀏覽器不送 onsoundend）：退回收音中 */
     if(stage===2&&!transcript&&lastVoiceTs&&now-lastVoiceTs>2000)
-      setStage(1,"🔴 收音中，請唸整句",0.4,true);
+      setStage(1,ready?"🟢 請唸整句":"⏳ 準備中，稍等一下…",0.4,true);
     paintLevel();
     if(transcript){
-      var quietText=lastResultTs&&now-lastResultTs>3000;
-      var complete=opts.isComplete&&opts.isComplete(transcript);
-      if((complete&&lastResultTs&&now-lastResultTs>1300)||quietText){
-        session.stopAndJudge();return;
+      var quietMs=lastResultTs?now-lastResultTs:0;
+      var res=opts.sentence?judgeSentence(opts.sentence,transcript):null;
+      var covered=res&&(res.ok+res.nearCount===res.total);
+      if(covered){
+        if(quietMs>1200)session.stopAndJudge();
+        return;
       }
+      if(!res){
+        if(quietMs>4500)session.stopAndJudge();
+        return;
+      }
+      /* 還沒唸齊：不急結算。只差頭／尾字時等更久並提示補唸，
+         辨識器已自動續聽，直接補唸就會接上；點麥克風可立刻結算。 */
+      var idxs=[];
+      res.judged.forEach(function(v,i){if(v!==null)idxs.push(i)});
+      var headMiss=0,tailMiss=0,midMiss=0,seenCover=false;
+      idxs.forEach(function(i){
+        if(res.judged[i]===false){
+          if(!seenCover)headMiss++;else midMiss++;
+        }else seenCover=true;
+      });
+      for(var ti=idxs.length-1;ti>=0;ti--){
+        if(res.judged[idxs[ti]]===false)tailMiss++;else break;
+      }
+      if(tailMiss>0)midMiss-=tailMiss;
+      var onlyHeadTail=midMiss<=0&&(headMiss>0||tailMiss>0);
+      if(quietMs>1800&&(headMiss>0||tailMiss>0)){
+        var key=headMiss+"/"+tailMiss;
+        if(promptKey!==key){
+          promptKey=key;
+          hintEl.textContent=tailMiss>0&&headMiss===0?
+            "⏳ 還差最後 "+tailMiss+" 個字沒收到，繼續唸尾字就會接上（或點麥克風結算）。":
+            headMiss>0&&tailMiss===0?
+            "🎤 開頭 "+headMiss+" 個字沒收到，補唸開頭字或整句再唸一次（或點麥克風結算）。":
+            "🎤 開頭與尾字沒收到齊，補唸頭尾字或整句再唸一次（或點麥克風結算）。";
+        }
+      }
+      if(quietMs>(onlyHeadTail?7000:5000))session.stopAndJudge();
       return;
     }
     /* 尚無辨識文字：永不因逾時／no-speech 結算，只提示並續聽。
@@ -7817,7 +7934,7 @@ function startRecogSession(opts){
       hintEl.textContent=heardVoice?
         "🎤 有聽到聲音但還沒辨識出英文，正在自動續聽（不結算這題）。請靠近麥克風，再唸一次整句…":
         "🎤 還沒辨識到英文，正在自動續聽（不結算這題）。靠近麥克風唸整句，或點麥克風結束、跳過這題。";
-      setStage(1,"🔴 收音中，請唸整句",0.4);
+      setStage(1,ready?"🟢 請唸整句":"⏳ 準備中，稍等一下…",0.4);
     }
   }
   /* 辨識專用收音：不開 getUserMedia 串流，直接啟動辨識器 */
@@ -7833,8 +7950,8 @@ function startRecogSession(opts){
     setTimeout(finalize,0);
     return session;
   }
-  hintEl.textContent=listeningHint();
-  setStage(1,"🔴 收音中，請唸整句",0.35,true);
+  hintEl.textContent=preparingHint();
+  setStage(1,"⏳ 準備中，稍等一下…",0.35,true);
   startRecMonitor(tick);
   startSR();
   return session;
@@ -8029,6 +8146,37 @@ function wordUnits(text,isHeard){
   return units;
 }
 function unitsMatch(a,b){return a.canon===b.canon}
+/* 近音容錯（黃字、半分）：辨識器最常在頭尾多聽／少聽一個尾子音
+   （ban 聽成 band、can 聽成 cam、pan 聽成 pa），或頭字被切掉
+   只剩後半（ban 聽成 an）。這類只差頭尾音的先不判紅，標黃
+   提示再唸該字；母音唸錯、then/than 這類真錯誤不放寬。 */
+var NEAR_EXCLUDE={"then|than":1,"than|then":1,"loose|lose":1,"lose|loose":1,
+  "close|clothes":1,"clothes|close":1,"quiet|quite":1,"quite|quiet":1,
+  "advice|advise":1,"advise|advice":1,"breath|breathe":1,"breathe|breath":1};
+function unitsNear(a,b){
+  var x=a.w,y=b.w;
+  if(x===y||a.canon===b.canon)return false;
+  if(NEAR_EXCLUDE[x+"|"+y])return false;
+  if(x.length<2||y.length<2)return false;
+  var sh=x.length<y.length?x:y,lo=x.length<y.length?y:x;
+  /* 多／少一個尾子音：ban↔band、pan↔pa、cat↔cats */
+  if(lo.length-sh.length===1&&lo.indexOf(sh)===0&&
+     /[dtszgkbpvf]$/.test(lo))return true;
+  /* 字尾 -ed／-es 差異：want↔wanted、watch↔watches */
+  if(lo.length-sh.length===2&&lo.indexOf(sh)===0&&
+     /(ed|es)$/.test(lo))return true;
+  /* 頭字被切掉只剩後半：ban↔an、please↔lease 不算（差 1 且後半相同才算） */
+  if(lo.length-sh.length===1&&lo.slice(1)===sh)return true;
+  if(x.length===y.length&&x.slice(0,-1)===y.slice(0,-1)){
+    var cx=x.slice(-1),cy=y.slice(-1);
+    /* 字尾鼻音 m/n 互聽：can↔cam、pan↔pam */
+    if(/[mn]/.test(cx)&&/[mn]/.test(cy))return true;
+    /* 字尾清濁音互聽：bad↔bat、bag↔back 不算（長度不同） */
+    var pairs={d:"t",t:"d",g:"k",k:"g",b:"p",p:"b",v:"f",f:"v",z:"s",s:"z"};
+    if(pairs[cx]===cy)return true;
+  }
+  return false;
+}
 /* 逐字對齊判定：回傳每個畫面單字的對（true）／錯（false）／
    非單字（null），唸對數、錯字清單（附聽到的唸法）、多唸的字。 */
 function judgeSentence(sentence,transcript){
@@ -8045,8 +8193,10 @@ function judgeSentence(sentence,transcript){
     }
     if(i===n&&j===m){dp[i][j]=0;choice[i][j]=null;return 0}
     if(i<n&&j<m){
-      /* 同位置對齊：同音＝唸對（0），唸成別的字（2） */
-      tryMove((unitsMatch(T[i],H[j])?0:2)+solve(i+1,j+1),"pair");
+      /* 同位置對齊：同音＝唸對（0），只差頭尾音＝接近（0.4），
+         唸成別的字（2） */
+      tryMove((unitsMatch(T[i],H[j])?0:unitsNear(T[i],H[j])?0.4:2)+
+        solve(i+1,j+1),"pair");
       /* 一個字被拆成兩個音辨識：inject→in ject、cannot→can not */
       if(j+1<m&&(T[i].w===H[j].w+H[j+1].w||T[i].canon===H[j].canon+H[j+1].canon))
         tryMove(solve(i+1,j+2),"split");
@@ -8060,61 +8210,99 @@ function judgeSentence(sentence,transcript){
     return best;
   }
   solve(0,0);
-  var unitOk=[],unitHeard=[],extra=[];
+  var unitState=[],unitHeard=[],extra=[];
   i=0;j=0;
   while(i<n||j<m){
     var how=choice[i][j];
     if(how==="pair"){
-      unitOk[i]=unitsMatch(T[i],H[j]);
-      unitHeard[i]=unitOk[i]?null:H[j].w;
+      unitState[i]=unitsMatch(T[i],H[j])?"ok":
+        unitsNear(T[i],H[j])?"near":"bad";
+      unitHeard[i]=unitState[i]==="ok"?null:H[j].w;
       i++;j++;
     }else if(how==="split"){
-      unitOk[i]=true;unitHeard[i]=null;i++;j+=2;
+      unitState[i]="ok";unitHeard[i]=null;i++;j+=2;
     }else if(how==="merge"){
-      unitOk[i]=true;unitOk[i+1]=true;unitHeard[i]=null;unitHeard[i+1]=null;i+=2;j++;
+      unitState[i]="ok";unitState[i+1]="ok";
+      unitHeard[i]=null;unitHeard[i+1]=null;i+=2;j++;
     }else if(how==="miss"){
-      unitOk[i]=false;unitHeard[i]=null;i++;
+      unitState[i]="bad";unitHeard[i]=null;i++;
     }else if(how==="extra"){
       extra.push(H[j].w);j++;
     }else break;
   }
-  var judged=toks.map(function(){return null}),heardOf={},ok=0,total=0;
+  /* 開頭字被切掉、使用者在句尾補唸開頭字：多唸的字若正是
+     開頭字（或其近音），開頭字改判接近（黃、半分），不判紅 */
+  if(n>0&&unitState[0]==="bad"){
+    for(var ei=0;ei<extra.length;ei++){
+      var eu={w:extra[ei],canon:canonWord(extra[ei])};
+      if(unitsMatch(T[0],eu)||unitsNear(T[0],eu)){
+        unitState[0]="near";unitHeard[0]=extra[ei];
+        extra.splice(ei,1);break;
+      }
+    }
+  }
+  var judged=toks.map(function(){return null}),heardOf={},ok=0,nearCount=0,total=0;
   T.forEach(function(u,ui){
+    var st=unitState[ui]||"bad";
     if(judged[u.disp]===null)judged[u.disp]=true;
-    if(!unitOk[ui]){
+    if(st==="bad"){
       judged[u.disp]=false;
+      if(unitHeard[ui]&&!heardOf[u.disp])heardOf[u.disp]=unitHeard[ui];
+    }else if(st==="near"&&judged[u.disp]!==false){
+      judged[u.disp]="near";
       if(unitHeard[ui]&&!heardOf[u.disp])heardOf[u.disp]=unitHeard[ui];
     }
   });
-  var wrong=[];
+  var wrong=[],near=[];
   judged.forEach(function(v,di){
     if(v===null)return;
     total++;
-    if(v)ok++;
-    else wrong.push({tok:toks[di],word:normWord(toks[di]),heard:heardOf[di]||null});
+    if(v===true)ok++;
+    else if(v==="near"){
+      nearCount++;
+      near.push({tok:toks[di],word:normWord(toks[di]),heard:heardOf[di]||null});
+    }else wrong.push({tok:toks[di],word:normWord(toks[di]),heard:heardOf[di]||null});
   });
-  return {judged:judged,ok:ok,total:total,wrong:wrong,extra:extra,
-    score:total?ok/total:0,heardCount:m};
+  return {judged:judged,ok:ok,nearCount:nearCount,total:total,
+    wrong:wrong,near:near,extra:extra,
+    score:total?(ok+0.5*nearCount)/total:0,heardCount:m};
 }
 /* 即時判定（唸的當下）：已唸對的反綠；已經唸過去卻唸錯／漏掉的
    反紅；還沒唸到的維持原色（不先判錯）。 */
 function liveJudged(sentence,transcript){
   var res=judgeSentence(sentence,transcript);
-  var lastOk=-1;
-  res.judged.forEach(function(v,i){if(v===true)lastOk=i});
+  var lastCover=-1;
+  res.judged.forEach(function(v,i){
+    if(v===true||v==="near")lastCover=i;
+  });
   return res.judged.map(function(v,i){
     if(v===true)return true;
-    if(v===false&&i<lastOk)return false;
+    if(v==="near")return "near";
+    if(v===false&&i<lastCover)return false;
     return null;
   });
 }
 function accuracyText(res){
-  return "正確率 "+Math.round(res.score*100)+"%（唸對 "+res.ok+" / "+res.total+" 個字）";
+  return "正確率 "+Math.round(res.score*100)+"%（唸對 "+res.ok+" / "+res.total+" 個字"+
+    (res.nearCount?"，接近 "+res.nearCount+" 個算半分":"")+"）";
 }
 /* 錯字清單：每個錯字一顆按鈕，點了聽正確發音（data-speak），
    並標出辨識聽到的唸法或漏唸，讓使用者知道自己錯在哪。 */
 function wrongWordsHtml(res){
-  if(!res.wrong.length)return "";
+  var html="";
+  if(res.near&&res.near.length){
+    var nseen={},nchips=[];
+    res.near.forEach(function(w){
+      if(!w.word||nseen[w.word])return;
+      nseen[w.word]=1;
+      nchips.push('<button type="button" data-speak="'+esc(w.word)+'" title="點聽 '+esc(w.word)+
+        ' 的正確發音" aria-label="聽 '+esc(w.word)+' 的正確發音">🔊 '+esc(w.word)+
+        (w.heard?"（聽成 "+esc(w.heard)+"，只差尾音）":"")+"</button>");
+    });
+    if(nchips.length)html+='<p class="sp-sub" style="margin-top:10px"><b style="color:var(--near)">黃色是接近、只差頭尾音的字</b>，點了聽正確發音，再唸一次這個字：</p>'+
+      '<div class="sp-wrongwords">'+nchips.join("")+"</div>";
+  }
+  if(!res.wrong.length)return html;
   var seen={},chips=[];
   res.wrong.forEach(function(w){
     if(!w.word||seen[w.word])return;
@@ -8123,13 +8311,15 @@ function wrongWordsHtml(res){
       ' 的正確發音" aria-label="聽 '+esc(w.word)+' 的正確發音">🔊 '+esc(w.word)+
       (w.heard?"（你唸成 "+esc(w.heard)+"）":"（漏唸）")+"</button>");
   });
-  return '<p class="sp-sub" style="margin-top:10px"><b style="color:var(--bad)">紅色是唸錯或漏唸的字</b>，點錯字聽正確發音：</p>'+
+  return html+'<p class="sp-sub" style="margin-top:10px"><b style="color:var(--bad)">紅色是唸錯或漏唸的字</b>，點錯字聽正確發音：</p>'+
     '<div class="sp-wrongwords">'+chips.join("")+"</div>";
 }
 function sentenceHtml(sentence,keys,reveal,judged,shown){
   return sentence.split(/\s+/).map(function(tok,i){
     if(judged&&judged[i]===true)
       return '<span class="sp-word-ok" title="唸對">'+penWrap(tok)+"</span>";
+    if(judged&&judged[i]==="near")
+      return '<span class="sp-word-near" title="接近，只差頭尾音，點單字聽正確發音">'+penWrap(tok)+"</span>";
     if(judged&&judged[i]===false)
       return '<span class="sp-word-bad" title="唸錯或漏唸，點單字聽正確發音">'+penWrap(tok)+"</span>";
     if(keys.indexOf(i)>-1&&!reveal&&!(shown&&shown[i]))
@@ -8148,12 +8338,12 @@ function renderSpeakQ(q){
   learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
-    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
+    '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、接近黃、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
     '<div class="sp-controls">'+
     '<button type="button" class="sp-round" id="spPlayPause" aria-label="暫停範例">⏸</button>'+
     '<button type="button" class="sp-round main" id="spMic" aria-label="'+(micBlocked?"麥克風未被外層框架放行，無法辨識發音":micUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(micUsable?"":" disabled")+'>🎤</button></div>'+
     micStatusHtml("spLevel",micUsable)+
-    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風開始唸；面板變黃「🔊 有聲音輸入」就是有收到音，唸完停頓自動比對":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
+    '<p class="sp-sub" id="spMicHint">'+(micBlocked?MIC_BLOCKED_SHORT:micUsable?"點麥克風，等面板顯示「🟢 請唸整句」再開口；唸完停頓自動比對":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不計對）")+"</p>"+
     '<p class="sp-sub" id="spTranscript" aria-live="polite"></p>'+
     '<div class="sp-actions"><button type="button" class="sp-btn" id="spReveal">顯示答案</button>'+
     '<button type="button" class="sp-btn" id="spSkip"'+(micUsable?" hidden":"")+'>跳過（未辨識，不計對）</button></div>'+
@@ -8195,6 +8385,7 @@ function renderSpeakQ(q){
   }
   function lockButtons(){mic.disabled=true;revealBtn.disabled=true;skipBtn.hidden=true}
   function extraNote(res){
+    if(res.ok+res.nearCount===res.total)return "";
     return res.extra.length?'<p class="sp-sub">多唸了：'+esc(res.extra.join("、"))+"</p>":"";
   }
   /* 辨識結果結算：只有真的辨識到文字、逐字比對後才計對／給 XP。
@@ -8227,7 +8418,7 @@ function renderSpeakQ(q){
     fbEl.innerHTML='<p class="sp-accuracy">'+accuracyText(res)+"</p>"+
       '<p class="sp-sub">您說的：「'+esc(transcript)+'」</p>'+extraNote(res)+
       wrongWordsHtml(res)+
-      '<p class="sp-sub" style="margin-top:8px">聽完錯字，按「再唸一次」把整句唸對。</p>'+
+      '<p class="sp-sub" style="margin-top:8px">'+(res.wrong.length?"聽完錯字，按「再唸一次」把整句唸對。":"只差黃字的頭尾音，按「再唸一次」把黃字唸準，或以這次成績繼續。")+"</p>"+
       '<div class="sp-actions">'+
       '<button type="button" class="sp-btn primary" id="spRetry">🎤 再唸一次</button>'+
       ownPlayBtnHtml()+
@@ -8239,7 +8430,7 @@ function renderSpeakQ(q){
       shownBlanks={};q.transcript="";transEl.textContent="";
       renderLive(null);
       mic.disabled=false;revealBtn.disabled=false;skipBtn.hidden=false;
-      hintEl.textContent="按麥克風再唸整句，唸完再點一次（或停頓）自動逐字比對。";
+      hintEl.textContent="按麥克風，等「🟢 請唸整句」出現再唸整句，唸完停頓自動比對。";
       mic.focus();
     });
     $("#spSettle").addEventListener("click",function(){
@@ -8304,12 +8495,12 @@ function renderSpeakQ(q){
       sentence:l[3],mic:mic,hintEl:hintEl,levelEl:$("#spLevel"),
       isCurrent:function(){return !!(learnState&&learnState.qs[learnState.i]===q&&
         document.body.contains(sentEl)&&!learnState.answeredQ)},
-      isComplete:function(text){var r=judgeSentence(l[3],text);return r.ok===r.total},
+      isComplete:function(text){var r=judgeSentence(l[3],text);return r.ok+r.nearCount===r.total},
       onLive:function(text){
         q.transcript=text;
         if(!text){transEl.textContent="";renderLive(null);return}
         var res=judgeSentence(l[3],text);
-        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
+        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字"+(res.nearCount?"，接近 "+res.nearCount+" 個":"")+"）";
         renderLive(liveJudged(l[3],text));
       },
       onDone:function(text){
@@ -8873,6 +9064,7 @@ function setupWrongSpeak(e,box){
       bestRes=null,bestTranscript="";
   function reveal(judged){sentEl.innerHTML=sentenceHtml(e.q,[],true,judged)}
   function extraNote(res){
+    if(res.ok+res.nearCount===res.total)return "";
     return res.extra.length?'<p class="sp-sub">多唸了：'+esc(res.extra.join("、"))+"</p>":"";
   }
   function settle(){
@@ -8896,7 +9088,7 @@ function setupWrongSpeak(e,box){
     fb.innerHTML='<p class="sp-accuracy">'+accuracyText(res)+"</p>"+
       '<p class="sp-sub">您說的：「'+esc(text)+'」</p>'+extraNote(res)+
       wrongWordsHtml(res)+
-      '<p class="sp-sub" style="margin-top:8px">聽完錯字再唸一次；正確率達 80% 才標已掌握。</p>'+
+      '<p class="sp-sub" style="margin-top:8px">'+(res.wrong.length?"聽完錯字再唸一次；正確率達 80% 才標已掌握。":"只差黃字的頭尾音，再唸一次把黃字唸準；正確率達 80% 才標已掌握。")+"</p>"+
       '<div class="sp-actions">'+
       '<button type="button" class="sp-btn primary" id="wRetry">🎤 再唸一次</button>'+
       ownPlayBtnHtml()+
@@ -8907,7 +9099,7 @@ function setupWrongSpeak(e,box){
       fb.className="feedback";fb.innerHTML="";
       transcript="";transEl.textContent="";reveal(null);
       mic.disabled=false;skipBtn.hidden=false;
-      hintEl.textContent="按麥克風再唸整句，唸完再點一次（或停頓）自動逐字比對。";
+      hintEl.textContent="按麥克風，等「🟢 請唸整句」出現再唸整句，唸完停頓自動比對。";
       mic.focus();
     });
     box.querySelector("#wSettle").addEventListener("click",settle);
@@ -8936,12 +9128,12 @@ function setupWrongSpeak(e,box){
     micSession=startRecogSession({
       sentence:e.q,mic:mic,hintEl:hintEl,levelEl:box.querySelector("#wLevel"),
       isCurrent:function(){return wrongState===st&&!st.answered&&document.body.contains(sentEl)},
-      isComplete:function(text){var r=judgeSentence(e.q,text);return r.ok===r.total},
+      isComplete:function(text){var r=judgeSentence(e.q,text);return r.ok+r.nearCount===r.total},
       onLive:function(text){
         transcript=text;
         if(!text){transEl.textContent="";reveal(null);return}
         var res=judgeSentence(e.q,text);
-        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字）";
+        transEl.textContent="您說的："+text+"（目前唸對 "+res.ok+" / "+res.total+" 個字"+(res.nearCount?"，接近 "+res.nearCount+" 個":"")+"）";
         sentEl.innerHTML=sentenceHtml(e.q,[],true,liveJudged(e.q,text));
       },
       onDone:function(text){
@@ -8994,7 +9186,7 @@ function renderWrongQ(){
       '<button type="button" class="sp-round" data-speak="'+esc(e.say||e.q)+'" aria-label="聽範例">🔊</button>'+
       '<button type="button" class="sp-round main" id="wMic" aria-label="'+(wBlocked?"麥克風未被外層框架放行，無法辨識發音":wUsable?"按麥克風說英文，唸完再按一次麥克風逐字辨識比對":"此瀏覽器不支援語音辨識，無法核對發音")+'"'+(wUsable?"":" disabled")+'>🎤</button></div>'+
       micStatusHtml("wLevel",wUsable)+
-      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風開始唸；面板變黃「🔊 有聲音輸入」就是有收到音，唸完停頓自動比對；正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
+      '<p class="sp-sub" id="wMicHint">'+(wBlocked?MIC_BLOCKED_SHORT:wUsable?"點麥克風，等面板顯示「🟢 請唸整句」再開口；唸完停頓自動比對，正確率達 80% 才標已掌握":"此瀏覽器不支援語音辨識（建議 Chrome），無法核對發音；可聽範例練習，或跳過這題（未辨識，不標已掌握）")+"</p>"+
       '<p class="wrong-transcript" id="wTranscript" aria-live="polite"></p>'+
       '<div class="sp-actions"><button type="button" class="sp-btn" id="wSkip"'+(wUsable?" hidden":"")+'>跳過（未辨識，不標已掌握）</button></div>';
   }else{
