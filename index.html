@@ -2135,11 +2135,14 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 .qr-close-hint{margin:0;font-size:clamp(17px,4.5vw,22px);font-weight:900;line-height:1.4}
 .qr-copy{margin:0;font-size:14px;font-weight:700;color:#555;line-height:1.4}
 @media(max-width:640px){
-  /* 手機：房屋、QR、全螢幕三鈕同列排在導覽第二列右側（空位＋原工具欄寬），
-     導覽列不增高、不擠壓「14天計畫」；::after 保留原 30px 欄寬，nav-in 尺寸不變 */
-  .nav-bar{position:relative}
-  .nav-bar::after{content:"";flex:0 0 30px}
-  .nav-tools{position:absolute;right:6px;bottom:4px;flex-direction:row;gap:2px;align-items:center}
+  /* 手機：不保留右端空白欄。第一列 5 項均分佔滿整列寬；
+     第二列 4 項均分三鈕（房屋、QR、全螢幕）以外的剩餘寬，
+     三鈕同列靠右、不壓「14天計畫」，導覽列不增高、字不溢出 */
+  .nav-bar{flex-wrap:wrap;gap:3px}
+  .nav-in{display:contents}
+  .nav-in button{flex:1 1 calc(20% - 3px)}
+  .nav-in button:nth-child(n+6){flex:1 1 15%}
+  .nav-tools{position:static;flex:0 0 auto;flex-direction:row;gap:2px;align-items:center}
   .nav-tools .fs-btn{width:30px;height:32px;min-height:32px}
   .qr-btn{position:static}
   .qr-btn svg{width:18px;height:18px}
