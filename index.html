@@ -2149,23 +2149,32 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 .qr-overlay img{display:block;width:min(88vw,66dvh,640px);height:auto}
 .qr-close-hint{margin:0;font-size:clamp(17px,4.5vw,22px);font-weight:900;line-height:1.4}
 .qr-copy{margin:0;font-size:14px;font-weight:700;color:#555;line-height:1.4}
+.nav-ic{margin-right:.35em}
 @media(max-width:640px){
-  /* 手機：不保留右端空白欄。第一列 5 項均分佔滿整列寬；
-     第二列 4 項均分三鈕（房屋、QR、全螢幕）以外的剩餘寬，
-     三鈕同列靠右、不壓「14天計畫」，導覽列不增高、字不溢出 */
-  .nav-bar{flex-wrap:wrap;gap:3px}
-  .nav-in{display:contents}
-  .nav-in button{flex:1 1 calc(20% - 3px)}
-  .nav-in button:nth-child(n+6){flex:1 1 15%}
-  .nav-tools{position:static;flex:0 0 auto;flex-direction:row;gap:2px;align-items:center}
-  .nav-tools .fs-btn{width:30px;height:32px;min-height:32px}
-  .qr-btn{position:static}
-  .qr-btn svg{width:18px;height:18px}
-}
-@media(max-width:380px){
-  /* 窄螢幕三鈕略縮，仍不碰「14天計畫」 */
-  .nav-tools{gap:1px}
-  .nav-tools .fs-btn{width:27px}
+  /* 手機導覽列比照附件配置（兩列、凍結頂部、無空白欄、不溢出）：
+     第一列 文字前 5 項均分＋房子＋全螢幕圖示鈕；
+     第二列 文字後 4 項均分＋QR Code 寬鈕（寬＝上方兩圖示鈕合計＋間距）。
+     文字項目隱藏 emoji、粗體放大如附件；選中黃底圓角矩形 */
+  .nav-bar{--nav-ic:clamp(34px,11.5vw,44px);
+    display:flex;flex-wrap:wrap;gap:3px;padding:4px}
+  .nav-in,.nav-tools{display:contents}
+  .nav-ic{display:none}
+  .nav-in button{order:1;flex:1 1 calc((100% - var(--nav-ic)*2 - 19px)/5);
+    min-width:0;min-height:36px;padding:2px 0;border:0;border-radius:12px;
+    font-size:clamp(10.5px,3.4vw,15px);font-weight:900;letter-spacing:-.02em;
+    line-height:1.25;white-space:nowrap}
+  .nav-in button:nth-child(n+6){order:4;
+    flex:1 1 calc((100% - var(--nav-ic)*2 - 16px)/4)}
+  .nav-tools .fs-btn{flex:0 0 var(--nav-ic);width:var(--nav-ic);
+    height:36px;min-height:36px;padding:0;background:#262626;
+    border:0;border-radius:12px}
+  .nav-tools .home-btn{order:2}
+  .nav-tools #fsBtn{order:3}
+  .nav-tools .qr-btn{order:5;flex:0 0 calc(var(--nav-ic)*2 + 3px);
+    width:calc(var(--nav-ic)*2 + 3px)}
+  .nav-tools .fs-btn svg{width:20px;height:20px}
+  .nav-tools .home-btn svg{width:21px;height:21px}
+  .nav-tools .qr-btn svg{width:20px;height:20px}
 }
 </style>
 </head>
@@ -2225,7 +2234,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：115/12/26/12時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/26/13時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -5102,7 +5111,9 @@ window.addEventListener("popstate",function(){
   }catch(e){try{go("home")}catch(e2){}}
   histFromPop=false;
 });
-$("#nav").innerHTML=NAV.map(function(n){return '<button type="button" data-go="'+n[0]+'">'+n[1]+"</button>"}).join("");
+/* 圖示與文字分開包 span：手機版隱藏圖示、只留粗體文字（比照附件配置），桌面版照常顯示 */
+$("#nav").innerHTML=NAV.map(function(n){var p=n[1].split(" ");
+  return '<button type="button" data-go="'+n[0]+'"><span class="nav-ic" aria-hidden="true">'+p[0]+'</span><span class="nav-lb">'+p.slice(1).join(" ")+"</span></button>"}).join("");
 /* 全螢幕鈕（導覽列右側四角框，點了進全螢幕、再點退出） */
 var FS_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 var FS_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
