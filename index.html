@@ -1697,10 +1697,12 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   .quiz-counts button{font-size:17px;border-radius:13px}
   .quiz-src span{font-size:12.5px;padding:1px 9px}
 }
-/* 頁尾左下角觸擊人次小標：靜態放頁尾，不浮動固定 */
-.ft-bottom{display:flex;justify-content:space-between;align-items:center;
-  gap:8px 14px;flex-wrap:wrap;margin-top:18px}
-.ft-bottom .ft-copy{margin:0 0 0 auto}
+/* 頁尾三小標同一水平列：左觸擊人次、中網頁更新、右版權（中標置中） */
+.ft-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:6px;margin-top:18px}
+.ft-bottom .visit-badge{justify-self:start}
+.ft-bottom .ft-updated{justify-self:center}
+.ft-bottom .ft-copy{margin:0;justify-self:end}
 /* 與右下版權宣告同款：灰色小條、同字級、同圓角 */
 .visit-badge{display:inline-block;background:var(--soft);color:var(--muted);
   border:1px solid var(--line-soft);border-radius:999px;padding:3px 11px;
@@ -1708,8 +1710,14 @@ footer .ft-title{font-size:clamp(15px,1.45vw,18px)}
   white-space:nowrap}
 .visit-badge b{color:inherit;font-size:inherit;font-weight:700}
 .visit-badge span{opacity:.8;font-size:inherit;font-weight:500;margin-left:2px}
-/* 頁尾底部置中更新小標：與觸擊人次計數器同款灰底小條 */
-.ft-updated{text-align:center;margin-top:10px}
+/* 頁尾更新小標：與觸擊人次計數器同款灰底小條 */
+.ft-updated{white-space:nowrap}
+@media(max-width:640px){
+  /* 手機窄螢幕：三標仍同一列不換行，縮字與內距塞滿整列 */
+  .ft-bottom{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:3px}
+  .ft-bottom .visit-badge,.ft-bottom .ft-copy{flex:0 1 auto;min-width:0;
+    white-space:nowrap;font-size:clamp(8px,2.25vw,11px);letter-spacing:0;padding:3px 5px}
+}
 
 /* ===== 首頁框內文字不斷行（2026-12-23）：按鈕標題／數字分兩行排好，
    等級距離只在詞組之間換行，統計標籤與數字各自完整 ===== */
@@ -2216,10 +2224,10 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     </ul>
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
+      <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
+      <span class="visit-badge ft-updated">網頁更新：115/12/26/12時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
-    <!-- 網頁更新時間：每次更新網站，同步改為當次的民國年/月/日/時 -->
-    <div class="ft-updated"><span class="visit-badge">網頁更新：115/12/26/12</span></div>
   </footer>
 </section>
 
