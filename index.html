@@ -2150,28 +2150,35 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 .qr-close-hint{margin:0;font-size:clamp(17px,4.5vw,22px);font-weight:900;line-height:1.4}
 .qr-copy{margin:0;font-size:14px;font-weight:700;color:#555;line-height:1.4}
 .nav-ic{margin-right:.35em}
+.nav-lb-s{display:none}
 @media(max-width:640px){
-  /* 手機導覽列比照附件配置（兩列、凍結頂部、無空白欄、不溢出）：
-     第一列 文字前 5 項均分＋房子＋全螢幕圖示鈕；
-     第二列 文字後 4 項均分＋QR Code 寬鈕（寬＝上方兩圖示鈕合計＋間距）。
-     文字項目隱藏 emoji、粗體放大如附件；選中黃底圓角矩形 */
-  .nav-bar{--nav-ic:clamp(34px,11.5vw,44px);
-    display:flex;flex-wrap:wrap;gap:3px;padding:4px}
+  /* 手機導覽：共12格、兩排每排6格、等寬上下對齊、凍結頂部、不溢出。
+     第一排：學習、首頁、收藏、拆字、44音、房子鈕；
+     第二排：閃卡、測驗、錯題、14天、QR鈕、全螢幕鈕。
+     文字都兩字（隱藏 emoji 與全名，只留短名）；選中黃底圓角矩形 */
+  .nav-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:3px;padding:4px}
   .nav-in,.nav-tools{display:contents}
-  .nav-ic{display:none}
-  .nav-in button{order:1;flex:1 1 calc((100% - var(--nav-ic)*2 - 19px)/5);
-    min-width:0;min-height:36px;padding:2px 0;border:0;border-radius:12px;
-    font-size:clamp(10.5px,3.4vw,15px);font-weight:900;letter-spacing:-.02em;
+  .nav-ic,.nav-lb{display:none}
+  .nav-lb-s{display:inline}
+  .nav-in button{min-width:0;width:100%;height:36px;min-height:36px;
+    padding:2px 0;border:0;border-radius:12px;
+    font-size:clamp(14px,4.2vw,17px);font-weight:900;letter-spacing:.04em;
     line-height:1.25;white-space:nowrap}
-  .nav-in button:nth-child(n+6){order:4;
-    flex:1 1 calc((100% - var(--nav-ic)*2 - 16px)/4)}
-  .nav-tools .fs-btn{flex:0 0 var(--nav-ic);width:var(--nav-ic);
-    height:36px;min-height:36px;padding:0;background:#262626;
-    border:0;border-radius:12px}
-  .nav-tools .home-btn{order:2}
-  .nav-tools #fsBtn{order:3}
-  .nav-tools .qr-btn{order:5;flex:0 0 calc(var(--nav-ic)*2 + 3px);
-    width:calc(var(--nav-ic)*2 + 3px)}
+  .nav-in button:nth-child(1){order:1}
+  .nav-in button:nth-child(2){order:2}
+  .nav-in button:nth-child(3){order:3}
+  .nav-in button:nth-child(4){order:4}
+  .nav-in button:nth-child(5){order:5}
+  .nav-tools .home-btn{order:6}
+  .nav-in button:nth-child(6){order:7}
+  .nav-in button:nth-child(7){order:8}
+  .nav-in button:nth-child(8){order:9}
+  .nav-in button:nth-child(9){order:10}
+  .nav-tools .qr-btn{order:11}
+  .nav-tools #fsBtn{order:12}
+  .nav-tools .fs-btn{width:100%;height:36px;min-height:36px;padding:0;
+    background:#262626;border:0;border-radius:12px}
   .nav-tools .fs-btn svg{width:20px;height:20px}
   .nav-tools .home-btn svg{width:21px;height:21px}
   .nav-tools .qr-btn svg{width:20px;height:20px}
@@ -5060,7 +5067,7 @@ function speak(text,rate){
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 
 /* ============ 導覽 ============ */
-var NAV=[["learn","⚡ 學習模式"],["home","🏠 首頁"],["saved","🔖 收藏句"],["split","✂️ 拆字練習"],["cards44","🎴 44音牌卡"],["flash","🃏 閃卡"],["quiz","📝 測驗"],["wrong","📕 錯題本"],["plan","📅 14天計畫"]];
+var NAV=[["learn","⚡ 學習模式","學習"],["home","🏠 首頁","首頁"],["saved","🔖 收藏句","收藏"],["split","✂️ 拆字練習","拆字"],["cards44","🎴 44音牌卡","44音"],["flash","🃏 閃卡","閃卡"],["quiz","📝 測驗","測驗"],["wrong","📕 錯題本","錯題"],["plan","📅 14天計畫","14天"]];
 var curView="home";
 /* 手機返回鈕：離開首頁時推入一筆 history（之後在各頁間切換只換掉這一筆），
    按返回（popstate）一律回首頁，不直接離開網站；在首頁按返回則照常離開。 */
@@ -5111,9 +5118,9 @@ window.addEventListener("popstate",function(){
   }catch(e){try{go("home")}catch(e2){}}
   histFromPop=false;
 });
-/* 圖示與文字分開包 span：手機版隱藏圖示、只留粗體文字（比照附件配置），桌面版照常顯示 */
+/* 圖示、全名、手機兩字短名分開包 span：手機版只留短名，桌面版照常顯示全名 */
 $("#nav").innerHTML=NAV.map(function(n){var p=n[1].split(" ");
-  return '<button type="button" data-go="'+n[0]+'"><span class="nav-ic" aria-hidden="true">'+p[0]+'</span><span class="nav-lb">'+p.slice(1).join(" ")+"</span></button>"}).join("");
+  return '<button type="button" data-go="'+n[0]+'" aria-label="'+p.slice(1).join(" ")+'"><span class="nav-ic" aria-hidden="true">'+p[0]+'</span><span class="nav-lb">'+p.slice(1).join(" ")+'</span><span class="nav-lb-s" aria-hidden="true">'+n[2]+"</span></button>"}).join("");
 /* 全螢幕鈕（導覽列右側四角框，點了進全螢幕、再點退出） */
 var FS_ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 var FS_ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
