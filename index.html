@@ -482,7 +482,7 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
    未放大時維持比例完整顯示、不裁切：寬度同時受容器寬與高度預算限制，
    高度由 aspect-ratio 推導（直式 9:16、橫式 16:9），不用 max-height 硬切；
    全螢幕鈕放大／縮小切換，嵌入失敗留原連結備援 */
-.video-embed{width:min(100%,560px,calc(min(48dvh,460px)*16/9));
+.video-embed{width:min(100%,560px,calc(min(48dvh,460px)*1.7778));
   margin:10px auto 4px;text-align:left;min-width:0;flex:0 0 auto}
 .video-embed.vertical{width:min(100%,360px)}
 /* 標題列壓扁成單列：左「▶ 原影片」，右上僅留 ⛶／↗ 圖示鈕，高度讓給影片 */
@@ -501,8 +501,10 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;
   border:2.5px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
 .video-embed.vertical .video-frame{aspect-ratio:9/16;
-  width:min(100%,calc(min(56dvh,560px)*9/16));margin:0 auto}
-.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  width:min(100%,calc(min(56dvh,560px)*0.5625));margin:0 auto}
+.video-frame iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:auto;aspect-ratio:16/9;border:0;display:block}
+.video-embed.vertical .video-frame iframe{aspect-ratio:9/16}
 /* 離開題目／切頁／頁籤隱藏時 iframe 被移除停播，留下重播鈕，回來點一下重新載入 */
 .video-replay{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;
   background:#000;color:var(--yellow);font:inherit;font-size:19px;font-weight:900;
@@ -513,9 +515,9 @@ footer .ft-copy{width:fit-content;max-width:100%;margin:18px 0 0 auto;
 .video-fallback a{color:inherit;font-weight:900}
 .video-embed.noembed .video-bar{border-radius:14px}
 @media(max-width:640px){
-  .video-embed{width:min(100%,560px,calc(min(44dvh,420px)*16/9))}
+  .video-embed{width:min(100%,560px,calc(min(44dvh,420px)*1.7778))}
   .video-embed.vertical .video-frame{
-    width:min(100%,calc(min(52dvh,520px)*9/16))}}
+    width:min(100%,calc(min(52dvh,520px)*0.5625))}}
 .video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
   width:100%;height:100%;max-width:none;margin:0;background:#000;display:flex;flex-direction:column;
   box-sizing:border-box;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -2138,8 +2140,8 @@ body.learn-focus .sp-feedback.show:has(.video-embed) .sp-nextbar{
    橫式同理放寬到解說框寬（上限 760px、70dvh 高換算）。
    標題列與影片同寬對齊；外框左右 padding 同步收窄把寬度讓給影片；
    高度放不下時由題目卡／題目區捲動，繼續鈕仍在影片下方不遮蔽。 */
-.video-embed{width:min(100%,760px,calc(min(70dvh,760px)*16/9));margin-top:8px}
-.video-embed.vertical{width:min(100%,480px,calc(80dvh*9/16))}
+.video-embed{width:min(100%,760px,calc(min(70dvh,760px)*1.7778));margin-top:8px}
+.video-embed.vertical{width:min(100%,480px,calc(80dvh*0.5625))}
 .video-embed.vertical .video-frame{width:100%;margin:0}
 .feedback.show:has(.video-embed){padding-left:8px;padding-right:8px}
 .sp-feedback.show:has(.video-embed){padding:10px 8px 12px}
@@ -2151,19 +2153,19 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 #quizStage:has(.video-embed),#splitStage:has(.video-embed),
 #flashStage:has(.video-embed),#p44Body>.stage:has(.video-embed),
 #wrongStage:has(.video-embed){padding-left:10px;padding-right:10px}
-/* 影片容器不超視窗（2026-12-27 修手機橫式全螢幕溢出）：
-   容器上限 100vw×100dvh；全螢幕／滿版展開改用 vw/dvh 尺寸（旋轉後即時跟著
-   視窗變，不沿用直式時的百分比尺寸），四邊 safe-area 內縮、overflow hidden；
-   影片框依比例 contain：寬同時受容器寬與「視窗高扣標題列＋內縮」換算寬限制，
-   橫式手機不再以滿寬推高溢出底部、不裁切；iframe 寬高不超影片框。
-   直式與未放大時的尺寸維持原樣。 */
+/* 影片全螢幕維持原比例（2026-12-27）：不論螢幕直式或橫式，
+   直式 9:16／橫式 16:9 一律 contain 適配——以可用寬與「可用高×比例」
+   取小者定寬、高依比例推導，置中、兩側（或上下）黑邊，不拉伸不裁切。
+   flex:0 0 auto 禁止 flex 壓縮影片框（壓縮會破壞長寬比、畫面變形）；
+   calc 用小數倍率不用除法，避免部分手機瀏覽器整條寬度宣告失效。
+   進全螢幕／旋轉時另由 JS 依 visualViewport 實際寬高換算 px 尺寸
+   寫入影片框、標題列與 iframe（fitVideoBox），不靠 dvh 猜測。 */
 .video-embed{max-width:100vw}
-.video-embed:not(.vertical){max-height:100dvh}
 .video-frame iframe{max-width:100%;max-height:100%}
 .video-embed:fullscreen,.video-embed:-webkit-full-screen,.video-embed.video-expanded{
   width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;
   margin:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-start;
+  align-items:center;justify-content:center;background:#000;
   padding:max(12px,env(safe-area-inset-top,0px))
     max(12px,env(safe-area-inset-right,0px))
     calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
@@ -2171,21 +2173,22 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 .video-embed.video-expanded{position:fixed;left:0;top:0;right:auto;bottom:auto;z-index:999}
 .video-embed:fullscreen .video-bar,.video-embed:-webkit-full-screen .video-bar,
 .video-embed.video-expanded .video-bar{
-  flex:0 0 auto;width:min(100%,calc((100dvh - 76px)*16/9))}
+  flex:0 0 auto;width:min(100%,calc((100dvh - 92px)*1.7778))}
 .video-embed.vertical:fullscreen .video-bar,.video-embed.vertical:-webkit-full-screen .video-bar,
 .video-embed.vertical.video-expanded .video-bar{
-  width:min(100%,calc((100dvh - 76px)*9/16))}
+  width:min(100%,calc((100dvh - 92px)*0.5625))}
 .video-embed:fullscreen .video-title,.video-embed:-webkit-full-screen .video-title,
 .video-embed.video-expanded .video-title{
   min-width:0;overflow:hidden;text-overflow:ellipsis}
 .video-embed:fullscreen .video-frame,.video-embed:-webkit-full-screen .video-frame,
 .video-embed.video-expanded .video-frame{
-  flex:0 1 auto;min-height:0;min-width:0;max-width:100%;max-height:100%;
-  width:min(100%,calc((100dvh - 76px)*16/9));aspect-ratio:16/9}
+  flex:0 0 auto;min-height:0;min-width:0;max-width:100%;max-height:100%;
+  height:auto;margin:0 auto;
+  width:min(100%,calc((100dvh - 92px)*1.7778));aspect-ratio:16/9}
 .video-embed.vertical:fullscreen .video-frame,
 .video-embed.vertical:-webkit-full-screen .video-frame,
 .video-embed.vertical.video-expanded .video-frame{
-  width:min(100%,calc((100dvh - 76px)*9/16));aspect-ratio:9/16}
+  width:min(100%,calc((100dvh - 92px)*0.5625));aspect-ratio:9/16}
 
 /* QR Code 鈕與全螢幕覆蓋（仿台語自學頁：右上角圖示鈕，點開白底大 QR，點任意處關閉） */
 .qr-btn{cursor:pointer}
@@ -4960,7 +4963,8 @@ function stopVideoEmbeds(root){
     }
   });
   document.querySelectorAll(".video-embed.video-expanded").forEach(function(box){
-    box.classList.remove("video-expanded")});
+    box.classList.remove("video-expanded");
+    if(typeof clearVideoFit==="function")clearVideoFit(box)});
   var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
   if(fsEl&&fsEl.classList&&fsEl.classList.contains("video-embed")){
     var exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -5044,7 +5048,67 @@ new MutationObserver(function(muts){
     });
   });
 }).observe(document.body,{childList:true,subtree:true});
-/* 全螢幕鈕：requestFullscreen 放大／再按縮小；環境不放行時改固定滿版展開，一樣可縮小 */
+/* 全螢幕鈕：requestFullscreen 放大／再按縮小；環境不放行時改固定滿版展開，一樣可縮小。
+   尺寸一律 contain 維持原比例：依 visualViewport 實際寬高換算——
+   直式 9:16 在橫式螢幕以高度定寬、置中、兩側黑邊；橫式 16:9 同理；
+   絕不以 100% 寬高硬撐拉伸。旋轉／視窗變化時重新換算，退出時清掉。 */
+function videoBoxActive(box){
+  var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  return fsEl===box||box.classList.contains("video-expanded");
+}
+function fitVideoBox(box){
+  if(!box||!videoBoxActive(box))return;
+  var frame=box.querySelector(".video-frame");if(!frame)return;
+  var bar=box.querySelector(".video-bar");
+  var vv=window.visualViewport;
+  var vw=Math.round((vv&&vv.width)||window.innerWidth||
+    document.documentElement.clientWidth||0);
+  var vh=Math.round((vv&&vv.height)||window.innerHeight||
+    document.documentElement.clientHeight||0);
+  if(!vw||!vh)return;
+  var cs=window.getComputedStyle(box);
+  var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  var padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  var barH=bar?bar.offsetHeight:0;
+  var availW=Math.max(120,vw-padX),availH=Math.max(120,vh-padY-barH);
+  var ratio=box.classList.contains("vertical")?9/16:16/9;
+  var w=Math.min(availW,availH*ratio),h=w/ratio;
+  if(h>availH){h=availH;w=h*ratio}
+  w=Math.max(80,Math.floor(w));h=Math.max(80,Math.floor(h));
+  frame.style.flex="0 0 auto";
+  frame.style.width=w+"px";frame.style.height=h+"px";
+  if(bar)bar.style.width=w+"px";
+  var f=frame.querySelector("iframe");
+  if(f){
+    var iw=Math.max(60,w-5),ih=Math.floor(iw/ratio);
+    if(ih>h-3){ih=Math.max(60,h-3);iw=Math.floor(ih*ratio)}
+    f.style.width=iw+"px";f.style.height=ih+"px";
+  }
+}
+function clearVideoFit(box){
+  if(!box)return;
+  var frame=box.querySelector(".video-frame"),bar=box.querySelector(".video-bar");
+  if(frame){frame.style.width="";frame.style.height="";frame.style.flex=""}
+  if(bar)bar.style.width="";
+  var f=frame?frame.querySelector("iframe"):null;
+  if(f){f.style.width="";f.style.height=""}
+}
+function refitActiveVideo(){
+  document.querySelectorAll(".video-embed").forEach(function(box){
+    if(videoBoxActive(box))fitVideoBox(box)});
+}
+var videoFitRaf=0;
+function scheduleVideoFit(){
+  if(videoFitRaf)cancelAnimationFrame(videoFitRaf);
+  videoFitRaf=requestAnimationFrame(function(){
+    videoFitRaf=0;refitActiveVideo()});
+  /* 旋轉動畫／全螢幕切換完成後再補算一次，尺寸才跟得上新方向 */
+  setTimeout(refitActiveVideo,350);
+}
+window.addEventListener("resize",scheduleVideoFit);
+window.addEventListener("orientationchange",scheduleVideoFit);
+if(window.visualViewport)
+  window.visualViewport.addEventListener("resize",scheduleVideoFit);
 function syncVideoFsBtns(){
   var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
   document.querySelectorAll("[data-video-fs]").forEach(function(b){
@@ -5067,22 +5131,31 @@ document.addEventListener("click",function(e){
     return;
   }
   if(box.classList.contains("video-expanded")){
-    box.classList.remove("video-expanded");syncVideoFsBtns();return;
+    box.classList.remove("video-expanded");clearVideoFit(box);
+    syncVideoFsBtns();return;
   }
   var req=box.requestFullscreen||box.webkitRequestFullscreen;
-  function expand(){box.classList.add("video-expanded");syncVideoFsBtns()}
+  function expand(){box.classList.add("video-expanded");syncVideoFsBtns();
+    fitVideoBox(box);scheduleVideoFit()}
   if(!req){expand();return}
   try{
     var p=req.call(box);
+    if(p&&p.then)p.then(function(){fitVideoBox(box);scheduleVideoFit()});
     if(p&&p.catch)p.catch(expand);
   }catch(err){expand()}
 });
-document.addEventListener("fullscreenchange",syncVideoFsBtns);
-document.addEventListener("webkitfullscreenchange",syncVideoFsBtns);
+function onVideoFsChange(){
+  syncVideoFsBtns();
+  document.querySelectorAll(".video-embed").forEach(function(box){
+    if(videoBoxActive(box))fitVideoBox(box);else clearVideoFit(box)});
+  scheduleVideoFit();
+}
+document.addEventListener("fullscreenchange",onVideoFsChange);
+document.addEventListener("webkitfullscreenchange",onVideoFsChange);
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   document.querySelectorAll(".video-embed.video-expanded").forEach(function(box){
-    box.classList.remove("video-expanded")});
+    box.classList.remove("video-expanded");clearVideoFit(box)});
   syncVideoFsBtns();
 });
 /* 選項配置（2026-12-22）：字少（4 選項、每項都短）排 2×2，字多維持 1×4 直列；
