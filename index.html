@@ -325,6 +325,27 @@ img.p44-fb-sym{width:52px;height:52px;object-fit:contain;vertical-align:middle}
 .combo-word .chunk-en{color:var(--ink);font-family:"Archivo","Noto Sans TC",sans-serif;font-size:17px;font-weight:800;overflow-wrap:anywhere}
 .combo-word .chunk-say{background:none;border:0;font:inherit;cursor:pointer;padding:0 2px}
 .combo-state{font-size:12.5px;font-weight:900;color:var(--muted)}
+/* 文法時態卡（系列六） */
+.tense-name{font-size:clamp(24px,6vw,30px);font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.tense-en{font-family:"Archivo","Noto Sans TC",sans-serif;font-weight:900;background:var(--yellow-soft);
+  border-radius:8px;padding:3px 10px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.tense-axis{position:relative;margin:14px 6px 2px;border-top:3px solid var(--line)}
+.tense-axis .dot{position:absolute;top:-8px;width:13px;height:13px;border-radius:50%;
+  background:var(--yellow);border:3px solid var(--line);transform:translateX(-50%)}
+.tense-axis .now{position:absolute;top:-7px;left:50%;width:3px;height:11px;background:var(--line)}
+.tense-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:var(--muted);line-height:1.5}
+.tense-where{text-align:center;font-weight:900;font-size:14px;line-height:1.5;overflow-wrap:break-word}
+.tense-formula{font-family:"Archivo","Noto Sans TC",sans-serif;font-weight:900;background:var(--black);color:var(--yellow);
+  border-radius:10px;padding:8px 12px;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+.tense-signal{color:var(--muted);font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:break-word}
+.tense-ex{display:flex;flex-direction:column;gap:8px}
+.tense-row{background:var(--yellow-soft);border-radius:12px;padding:9px 12px;min-width:0}
+.tense-row .en{font-weight:800;font-size:16.5px;line-height:1.55;overflow-wrap:break-word;display:block}
+.tense-row .zh{color:var(--muted);font-size:14.5px;line-height:1.55;display:block}
+.tense-row .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tense-row .tools button{flex:1 1 auto;min-width:0;border:2px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:5px 10px;font-weight:800;font-size:13.5px;min-height:44px;line-height:1.35}
+.tense-row .tools button.saved{background:var(--black);color:var(--yellow)}
 /* 點讀筆 */
 .pen-word{background:none;border:0;border-bottom:2px dotted currentColor;color:inherit;font:inherit;
   font-weight:inherit;padding:0 1px;margin:0;min-height:0;border-radius:4px;cursor:pointer;line-height:inherit}
@@ -2213,7 +2234,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 <!-- 首頁 -->
 <section class="view on" id="view-home">
   <div class="hero">
-    <div class="kicker">五個系列 · 一個練習場</div>
+    <div class="kicker">六個系列 · 一個練習場</div>
     <h1>拆解發音，<span class="y">學英文</span></h1>
     <p>核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
     <div id="homeLearn"></div>
@@ -2254,6 +2275,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
       <li><b>系列三「星想事成的英語學姐」</b>（Facebook）：318 支全處理，教學 169 支逐支觀看整理，約 196 標題不重複；附原影片連結，例句為補充。<br><a href="https://www.facebook.com/share/1DfBhR7pMS/" target="_blank" rel="noopener">https://www.facebook.com/share/1DfBhR7pMS/</a></li>
       <li><b>系列四「Lisa Moon」</b>（Facebook）：27 支逐支觀看整理，每卡附原影片連結。<br><a href="https://www.facebook.com/Lisa.moon.dance" target="_blank" rel="noopener">https://www.facebook.com/Lisa.moon.dance</a></li>
       <li><b>系列五「Alexsa Medusa」</b>（Facebook）：English Through Word Chunks 54 支整理成字塊卡，句型例句為補充練習。<br><a href="https://facebook.com/Alexamedusa.19" target="_blank" rel="noopener">https://facebook.com/Alexamedusa.19</a></li>
+      <li><b>系列六「文法」</b>（YouTube）：先從時態開始，八大核心時態文法卡；三大簡單式原影片為 Teresa 的英文俱樂部，例句為補充練習。<br><a href="https://www.youtube.com/watch?v=xjD2WugIZEc" target="_blank" rel="noopener">https://www.youtube.com/watch?v=xjD2WugIZEc</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字與點讀筆字卡</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
@@ -2261,7 +2283,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：115/12/26/14時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/27/09時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2376,6 +2398,7 @@ var CATEGORIES = [
   {id:"family", icon:"🌳", name:"單詞家族", desc:"系列三：詞根、字尾、短語、主題家族，一次記一串。169 支逐支觀看整理，附原影片連結。"},
   {id:"roots", icon:"🌱", name:"字根詞塊", desc:"系列四「Lisa Moon」27 支：這裡收字根卡，一支一字根＋一串衍生字；主題卡在發音拼讀／詞彙辨析／句型文法／日常口語／單詞家族。點字開點讀筆。"},
   {id:"chunks", icon:"🧱", name:"字塊家族", desc:"系列五「Alexsa Medusa」English Through Word Chunks 54 支：一支一字塊＋一串範例。點字開點讀筆。"},
+  {id:"tense", icon:"⏰", name:"文法時態", desc:"系列六「文法」：先從時態開始——八大核心時態，規則一句話＋公式＋時間軸＋例句。點字開點讀筆，例句可收藏跟讀。"},
   {id:"phonics", icon:"🔤", name:"發音拼讀", desc:"系列二第一章＋補充篇發音進階：字母、音標、不發音字母、字母組合、連讀與重音技巧。"},
   {id:"grammar", icon:"🧩", name:"句型文法", desc:"be 動詞、I like eating、to/for、go home、either/neither 等最容易錯的句型地基。"},
   {id:"speaking", icon:"💬", name:"日常口語", desc:"每天用得到的短語與回應：我都行、沒聽懂、Thank you 怎麼回、我知道了不用 I know。"},
@@ -2944,6 +2967,60 @@ var CHUNKS = [
 ["low","-low","/loʊ/","-low 唸 /loʊ/，ow 在這串是長音 o。",[["low","低的"],["slow","慢的"],["blow","吹"],["glow","發光"],["flow","流動"],["yellow","黃色的"]]]
 ];
 var CHUNK_SRC_NOTE = "來源：Alexsa Medusa「English Through Word Chunks」（Facebook，54 支整理成 "+CHUNKS.length+" 張字塊卡；句型例句為補充練習）。頻道：";
+/* 文法時態（系列六「文法」，2026-12-27 先從時態開始）：
+   八大核心時態文法卡。三大簡單式原影片：Teresa 的英文俱樂部
+   https://www.youtube.com/watch?v=xjD2WugIZEc
+   （現在簡單式 01:09＝69 秒、過去簡單式 07:10＝430 秒、
+   未來簡單式 11:12＝672 秒）；其餘時態無原影片來源，不附。
+   [鍵, 中文名, 英文名, 規則一句話, 公式, 常見時間字, 時間軸位置%(50=現在),
+    時間軸說明, 原影片秒數(0=無), 例句]
+   例句 [英文, 中文, 挖空句, 正解, [三個錯誤選項]]；錯誤選項皆為
+   主詞動詞不一致或動詞形式錯誤，不會有第二個正確答案。 */
+var TENSE_VIDEO="https://www.youtube.com/watch?v=xjD2WugIZEc";
+var TENSES=[
+["present-simple","現在簡單式","Present Simple","習慣、事實、固定行程；he／she／it 後面動詞加 -s／-es。","主詞＋原形動詞（he／she／it＋動詞-s）","always／usually／every day",50,"現在 · 反覆發生",69,[
+["She gets up at six every day.","她每天六點起床。","She ___ up at six every day.","gets",["get","got","is get"]],
+["The sun rises in the east.","太陽從東方升起。","The sun ___ in the east.","rises",["rise","rose","is rise"]],
+["They play basketball every Sunday.","他們每個星期天打籃球。","They ___ basketball every Sunday.","play",["plays","are play","playing"]],
+["Water boils at 100 degrees.","水在攝氏一百度沸騰。","Water ___ at 100 degrees.","boils",["boil","boiling","is boil"]]]],
+["past-simple","過去簡單式","Past Simple","過去某個時間已經完成的事，動詞用過去式。","主詞＋過去式動詞","yesterday／last night／ago",18,"過去 · 已結束",430,[
+["I visited my grandma yesterday.","我昨天去看奶奶。","I ___ my grandma yesterday.","visited",["visit","visits","will visit"]],
+["She bought a new bike last week.","她上星期買了一台新腳踏車。","She ___ a new bike last week.","bought",["buy","buys","will buy"]],
+["They watched a movie last night.","他們昨晚看了一部電影。","They ___ a movie last night.","watched",["watch","watches","will watch"]],
+["He lost his keys two days ago.","他兩天前弄丟了鑰匙。","He ___ his keys two days ago.","lost",["lose","loses","will lose"]]]],
+["future-simple","未來簡單式","Future Simple","未來的事：will 是臨時決定或預測，be going to 是已經計畫好。","主詞＋will＋原形／be going to＋原形","tomorrow／next week／soon",82,"未來",672,[
+["I will help you tomorrow.","我明天會幫你。","I ___ you tomorrow.","will help",["helped","helps","am help"]],
+["Watch out! You are going to fall.","小心！你快要跌倒了。","Watch out! You ___!","are going to fall",["is going to fall","are go to fall","are going to falls"]],
+["We are going to travel to Japan next month.","我們下個月要去日本旅行（已計畫）。","We ___ to Japan next month.","are going to travel",["traveled","is going to travel","are go to travel"]],
+["It will rain tomorrow, I think.","我想明天會下雨。","It ___ tomorrow, I think.","will rain",["rained","will rains","is rain"]]]],
+["present-continuous","現在進行式","Present Continuous","現在正在進行的事，或已經安排好的近期計畫。","主詞＋am／is／are＋動詞-ing","now／look／listen",50,"現在 · 正在進行",0,[
+["Look! The baby is sleeping now.","看！寶寶現在正在睡覺。","Look! The baby ___ now.","is sleeping",["sleep","slept","is sleep"]],
+["I am reading a book right now.","我現在正在看一本書。","I ___ a book right now.","am reading",["reads","is reading","am read"]],
+["They are playing soccer at the moment.","他們此刻正在踢足球。","They ___ soccer at the moment.","are playing",["plays","is playing","are play"]],
+["Be quiet. The teacher is talking.","安靜，老師正在講話。","Be quiet. The teacher ___.","is talking",["talk","are talking","is talk"]]]],
+["past-continuous","過去進行式","Past Continuous","過去某個時間正在進行的事，常被另一件事打斷。","主詞＋was／were＋動詞-ing","at seven last night／when／while",25,"過去 · 當時正在",0,[
+["I was cooking at seven last night.","昨晚七點我正在煮飯。","I ___ at seven last night.","was cooking",["cook","were cooking","was cook"]],
+["They were playing when it started to rain.","開始下雨時，他們正在玩。","They ___ when it started to rain.","were playing",["was playing","are play","were play"]],
+["She was reading while I was writing.","我寫字時，她正在看書。","She ___ while I was writing.","was reading",["is read","were reading","was read"]],
+["What were you doing at nine last night?","昨晚九點你正在做什麼？","What ___ at nine last night?","were you doing",["was you doing","are you do","were you do"]]]],
+["present-perfect","現在完成式","Present Perfect","過去發生、和現在有關：經驗、已經完成、或持續到現在。","主詞＋have／has＋過去分詞","already／ever／never／since／for",50,"過去 → 現在 · 有關聯",0,[
+["I have finished my homework already.","我已經寫完功課了。","I ___ my homework already.","have finished",["has finished","have finish","am finished"]],
+["She has lived here since 2020.","她從 2020 年住在這裡到現在。","She ___ here since 2020.","has lived",["live","have lived","has live"]],
+["Have you ever visited Japan?","你去過日本嗎？","___ Japan?","Have you ever visited",["Has you ever visited","Have you ever visit","Are you ever visited"]],
+["They have known each other for ten years.","他們認識彼此十年了。","They ___ each other for ten years.","have known",["knows","has known","have know"]]]],
+["past-perfect","過去完成式","Past Perfect","過去某個時間之前就已經完成，是「過去的過去」。","主詞＋had＋過去分詞","before／by the time／already",10,"更早的過去",0,[
+["The train had left before we arrived.","我們到之前，火車就已經開走了。","The train ___ before we arrived.","had left",["leave","has leave","had leave"]],
+["She had finished dinner by eight last night.","昨晚八點前她就吃完晚餐了。","She ___ dinner by eight last night.","had finished",["has finished","had finish","finishes"]],
+["I had never seen snow before I went to Japan.","去日本之前，我從沒看過雪。","I ___ snow before I went to Japan.","had never seen",["have never see","had never see","never sees"]],
+["He was hungry because he had not eaten lunch.","他肚子餓，因為他還沒吃午餐。","He was hungry because he ___ lunch.","had not eaten",["has not eat","had not eat","is not eaten"]]]],
+["future-continuous","未來進行式","Future Continuous","未來某個時間正在進行的事。","主詞＋will be＋動詞-ing","at this time tomorrow／then",85,"未來 · 屆時正在",0,[
+["I will be flying to Tokyo at this time tomorrow.","明天這個時候，我正在飛往東京。","I ___ to Tokyo at this time tomorrow.","will be flying",["will be fly","is be flying","will flying"]],
+["She will be working at nine tomorrow morning.","明天早上九點，她正在上班。","She ___ at nine tomorrow morning.","will be working",["will be work","is be working","will working"]],
+["They will be having dinner at seven tonight.","今晚七點，他們正在吃晚餐。","They ___ dinner at seven tonight.","will be having",["will be have","are be having","will having"]],
+["Do not call me at ten. I will be sleeping then.","十點不要打給我，那時我正在睡覺。","Do not call me at ten. I ___ then.","will be sleeping",["will be sleep","am be sleeping","will sleeping"]]]]
+];
+var TENSE_SRC_NOTE="來源：系列六「文法」先從時態開始；三大簡單式原影片為 Teresa 的英文俱樂部（現在 01:09、過去 07:10、未來 11:12 起），其餘時態例句為補充練習。原影片：";
+
 
 
 
@@ -3471,6 +3548,74 @@ function quizPool(){
           opts:qOpts(x[0],["Totally!","No way!","Whatever.","See you!"].filter(function(t){return t!==x[0]})),
           explain:"標準 vs 口語："+x[2]+" 口語說 "+x[0]+"（"+x[1]+"）。",
           video:V_SLANG,src:"主題詞彙 · 標準 vs 口語"};
+      });
+    });
+  })();
+  /* 文法時態（系列六）：每例句挖空選時態／改錯／中選英／英選中／
+     辨識時態，每卡規則／公式／時間字選時態，全部進測驗與學習模式
+     共用不重複佇列，答錯自動進錯題本。原影片只附三大簡單式
+     （Teresa 的英文俱樂部，跳對應秒數），無來源不附。 */
+  (function(){
+    var flat=[];
+    TENSES.forEach(function(t){t[9].forEach(function(ex,i){
+      flat.push({t:t,ex:ex,i:i})})});
+    function explainOf(t){return t[1]+"（"+t[2]+"）："+t[3]+"公式："+t[4]+"。"}
+    function videoOf(t){return t[8]?TENSE_VIDEO+"&t="+t[8]+"s":""}
+    function otherTenseNames(t){
+      return qDistract(TENSES,3,function(x){return x[1]},
+        function(x){return x!==t}).map(function(x){return x[1]});
+    }
+    TENSES.forEach(function(t){
+      var explain=explainOf(t),video=videoOf(t),cardKey="tense:"+t[0]+":card";
+      add("文法時態",cardKey,function(){
+        return {q:"「"+t[3]+"」是哪一個時態？",
+          opts:qOpts(t[1],otherTenseNames(t)),
+          explain:explain,video:video,src:"文法時態 · "+t[1]};
+      });
+      add("文法時態",cardKey,function(){
+        return {q:"公式「"+t[4]+"」是哪一個時態？",
+          opts:qOpts(t[1],otherTenseNames(t)),
+          explain:explain,video:video,src:"文法時態 · "+t[1]};
+      });
+      add("文法時態",cardKey,function(){
+        return {q:"看到時間字「"+t[5]+"」，最常用哪一個時態？",
+          opts:qOpts(t[1],otherTenseNames(t)),
+          explain:explain,video:video,src:"文法時態 · "+t[1]};
+      });
+      t[9].forEach(function(ex,i){
+        var key="tense:"+t[0]+":"+i;
+        var full=explain+"例句："+ex[0]+"（"+ex[1]+"）";
+        add("文法時態",key,function(){
+          return {q:"填入正確的時態："+ex[2],
+            opts:qOpts(ex[3],ex[4]),
+            explain:full,video:video,src:"文法時態 · "+t[1]};
+        });
+        add("文法時態",key,function(){
+          var wrong=ex[0].replace(ex[3],ex[4][0]);
+          var variants=ex[4].map(function(w){return ex[0].replace(ex[3],w)});
+          return {q:"改錯：哪一句是正確的？（原句："+wrong+"）",
+            opts:qOpts(ex[0],variants),
+            explain:full,video:video,src:"文法時態 · "+t[1]};
+        });
+        add("文法時態",key,function(){
+          var ds=qDistract(flat,3,function(x){return x.ex[0]},
+            function(x){return x.ex!==ex&&!qZhOverlap(x.ex[1],ex[1])});
+          return {q:"「"+ex[1]+"」的英文是哪一句？",
+            opts:qOpts(ex[0],ds.map(function(x){return x.ex[0]})),
+            explain:full,video:video,src:"文法時態 · "+t[1]};
+        });
+        add("文法時態",key,function(){
+          var ds=qDistract(flat,3,function(x){return x.ex[1]},
+            function(x){return x.ex!==ex&&!qZhOverlap(x.ex[1],ex[1])});
+          return {q:"「"+ex[0]+"」是什麼意思？",
+            opts:qOpts(ex[1],ds.map(function(x){return x.ex[1]})),
+            explain:full,video:video,src:"文法時態 · "+t[1]};
+        });
+        add("文法時態",key,function(){
+          return {q:"「"+ex[0]+"」用的是哪一個時態？",
+            opts:qOpts(t[1],otherTenseNames(t)),
+            explain:full,video:video,src:"文法時態 · "+t[1]};
+        });
       });
     });
   })();
@@ -4625,11 +4770,14 @@ function lessonVideo(l){
 function comboVideo(c){return c?(c[4]||c[5]||""):""}
 function rootVideo(r){return r?(r[5]||""):""}
 function chunkVideo(c){return c?(CHUNK_LINKS[c[0]]||""):""}
+function tenseByKey(k){return TENSES.filter(function(t){return t[0]===k})[0]}
+function tenseVideo(t){return t&&t[8]?TENSE_VIDEO+"&t="+t[8]+"s":""}
 function speakVideo(idx){
   idx=String(idx);
   if(idx.indexOf("c:")===0)return comboVideo(comboByKey(idx.slice(2)));
   if(idx.indexOf("r:")===0)return rootVideo(rootByKey(idx.slice(2)));
   if(idx.indexOf("chunk:")===0)return chunkVideo(chunkByKey(idx.slice(6)));
+  if(idx.indexOf("tense:")===0)return tenseVideo(tenseByKey(idx.split(":")[1]));
   return lessonVideo(LESSONS[Number(idx)]);
 }
 var wordVideoCache=null;
@@ -4934,27 +5082,28 @@ function queueMarkDone(name,key){
 }
 
 /* ============ 等級系統（2026-12-23 按題庫比例全盤檢討；
-   2026-12-24 系列五、2026-12-25 每週更新加入後按新題庫
-   同比例調整後段門檻，Lv.2～5 不變、既有 XP 不歸零） ============
-   題庫 8,162 題（跟讀370／組合833／字根＋字塊729／拆字1,494／
-   44音156／選擇4,580）。全站 XP 計分一致：
+   2026-12-24 系列五、2026-12-25 每週更新、2026-12-27 系列六
+   文法時態加入後按新題庫同比例調整後段門檻，
+   Lv.2～5 不變、既有 XP 不歸零） ============
+   題庫 8,378 題（跟讀402／組合833／字根＋字塊729／拆字1,494／
+   44音156／選擇4,764）。全站 XP 計分一致：
    · 選擇題（學習／測驗／拆字／44音聽音）答對 +10、答錯 +2
    · 跟讀（學習／收藏句）全對 +15、達標 +10、未達標 +3、
      顯示答案 +2、未辨識 +0（不假裝通過）
    · 錯題本複習答對 +12（含標已掌握獎勵 +2）、答錯 +2；
      跟讀錯題正確率達 80% 才算答對
-   · 標記（閃卡／44音翻面與牌卡／字母組合／字根／字塊）
+   · 標記（閃卡／44音翻面與牌卡／字母組合／字根／字塊／文法）
      記住了 +5、還不熟 +2（同一項同一狀態只計一次，防反覆切換刷分）
    · 點讀練習（點讀筆開字卡、聽例句／單字、44音點聽單音、
      手掌點讀、收藏加入）+1～2（同一項只計一次）
    · 查新單字 +3（同一字只計一次、每日上限 30 XP）
    · 14天計畫完成一天 +20、EP 標記練完 +10（各只計一次）
-   一輪全池估算：答對率 80% 約 69,500 XP、90% 約 76,000 XP、
-   全對約 82,500 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
-   82,400 XP——練完整個題庫約達最高級附近，錯題訂正與複習
+   一輪全池估算：答對率 80% 約 71,300 XP、90% 約 78,000 XP、
+   全對約 84,700 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
+   84,600 XP——練完整個題庫約達最高級附近，錯題訂正與複習
    補上最後一段。門檻前段（Lv.2～5）與舊制相同，既有 XP
    數字不歸零、不縮水（例：677 XP 仍是 Lv.4），只把後段
-   按 8,162 題同比例拉開；Lv.20 為最高級，之後 XP 繼續累計。
+   按 8,378 題同比例拉開；Lv.20 為最高級，之後 XP 繼續累計。
    XP 存 eng-learn-v1（學習模式結算時入帳，其餘即時入帳），
    「只計一次」的帳本存 eng-xp-ledger-v1。 */
 var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","子音獵人",
@@ -4964,10 +5113,10 @@ var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","�
 var LEVEL_ICONS=["🌱","🌱","🌿","🌿","🔎","🎯","✂️","🧩","🔡","⚡",
   "🗣️","🏅","👂","📚","🎤","🎓","🛠️","🌊","👑","🏆"];
 /* 累計 XP 門檻（Lv.1～20）：每級所需逐級增加
-   100／200／300／400／800／1,100／1,600／1,800／2,300／2,800／
-   3,500／4,200／5,200／6,300／7,500／8,800／10,300／11,800／13,400 */
-var LEVEL_THRESHOLDS=[0,100,300,600,1000,1800,2900,4500,6300,8600,
-  11400,14900,19100,24300,30600,38100,46900,57200,69000,82400];
+   100／200／300／400／800／1,200／1,600／1,900／2,300／2,900／
+   3,600／4,300／5,300／6,500／7,700／9,000／10,600／12,100／13,800 */
+var LEVEL_THRESHOLDS=[0,100,300,600,1000,1800,3000,4600,6500,8800,
+  11700,15300,19600,24900,31400,39100,48100,58700,70800,84600];
 var XP_CHOICE_OK=10,XP_CHOICE_NO=2,XP_SPEAK_PERFECT=15,XP_SPEAK_OK=10,
   XP_SPEAK_NO=3,XP_WRONG_OK=12,XP_MARK_KNOWN=5,XP_MARK_HARD=2;
 function fmtXP(n){return Math.max(0,Math.floor(n||0)).toLocaleString("zh-TW")}
@@ -5220,7 +5369,7 @@ function renderPalm(){
 }
 
 /* ============ 首頁 ============ */
-function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:id==="chunks"?CHUNKS.length:LESSONS.filter(function(l){return l[0]===id}).length}
+function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:id==="chunks"?CHUNKS.length:id==="tense"?TENSES.length:LESSONS.filter(function(l){return l[0]===id}).length}
 var PRAC_GROUPS=[
   ["發音與拆字",[
     ["cards44","🎴","SoR 44音發音牌卡","點符號聽真人示範單音，翻面練習、聽音選卡。",PHONEMES.length+" 張牌卡"],
@@ -5230,9 +5379,12 @@ var PRAC_GROUPS=[
     ["cat:roots","🌱","字根詞塊","一字根帶一串衍生字，點字開點讀筆。",ROOTS.length+" 個字根"],
     ["cat:chunks","🧱","字塊家族","一字塊帶一串範例，點字開點讀筆。",CHUNKS.length+" 張字塊卡"]
   ]],
+  ["文法",[
+    ["cat:tense","⏰","文法時態","系列六：八大核心時態，規則＋公式＋時間軸，例句可收藏跟讀。",TENSES.length+" 張文法卡"]
+  ]],
   ["複習與測驗",[
     ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
-    ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",LESSONS.length+" 張學習卡"],
+    ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",(LESSONS.length+TENSES.length*4)+" 張學習卡"],
     ["quiz","📝","選擇題測驗","全站材料生成大題庫，可選題數，即時解說賺 XP 升級。",quizPool().length+" 題"],
     ["wrong","📕","錯題本","答錯自動收入，只練錯題，答對標已掌握。","待複習 0 題"],
     ["plan","📅","每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾。","14 天"]
@@ -5250,7 +5402,7 @@ function renderPracGrid(){
 }
 renderPracGrid();
 $("#catGrid").innerHTML=CATEGORIES.filter(function(c){
-  return ["cards44","combo","family","roots","chunks"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
+  return ["cards44","combo","family","roots","chunks","tense"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
 }).map(function(c){
   return '<button type="button" class="cat'+(c.core?" core":"")+'" data-cat="'+c.id+'">'+
     '<span class="ic">'+c.icon+"</span><b>"+esc(c.name)+(c.core?' <span class="tag">核心</span>':"")+"</b>"+
@@ -5277,6 +5429,7 @@ function openCat(id){
   if(id==="combo"){renderCombo()}
   else if(id==="roots"){renderRoots()}
   else if(id==="chunks"){renderChunks()}
+  else if(id==="tense"){renderTenses()}
   else if(id==="ep"){renderEP()}
   else{
     var list=LESSONS.filter(function(l){return l[0]===id});
@@ -5463,6 +5616,83 @@ document.addEventListener("click",function(e){
   }
   window.scrollTo(0,y);
 });
+/* ============ 文法時態（系列六：文法） ============ */
+var tenseFilter="all";
+function tenseProg(){return store("eng-tense-v1")||{}}
+function tenseCard(t){
+  var prog=tenseProg(),st=prog[t[0]];
+  return '<article class="combo-card'+(st==="hard"?" hard":"")+'">'+
+    '<div class="combo-head"><span class="tense-name">'+esc(t[1])+'</span>'+
+    '<span class="tense-en">'+esc(t[2])+'</span></div>'+
+    '<div><div class="tense-axis" aria-hidden="true"><span class="now"></span>'+
+    '<span class="dot" style="left:'+t[6]+'%"></span></div>'+
+    '<div class="tense-labels"><span>過去</span><span>現在</span><span>未來</span></div>'+
+    '<div class="tense-where">'+esc(t[7])+'</div></div>'+
+    '<p class="combo-note">'+esc(t[3])+
+    (st==="known"?' <span class="combo-state">· ✓ 記住了</span>':
+     st==="hard"?' <span class="combo-state">· ★ 還不熟</span>':"")+"</p>"+
+    '<div class="tense-formula">'+esc(t[4])+"</div>"+
+    '<p class="tense-signal">常見時間字：'+esc(t[5])+"</p>"+
+    '<div class="tense-ex">'+t[9].map(function(ex,i){
+      var saveKey="tense:"+t[0]+":"+i,saved=!!savedMap()[saveKey];
+      return '<div class="tense-row"><span class="en">'+penWrap(ex[0])+"</span>"+
+        '<span class="zh">'+esc(ex[1])+"</span>"+
+        '<span class="tools"><button type="button" data-speak="'+esc(ex[0])+
+        '">🔊 聽例句</button>'+
+        '<button type="button" data-save="'+saveKey+'" class="'+
+        (saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+
+        "</button></span></div>";
+    }).join("")+"</div>"+
+    '<div class="combo-actions">'+
+    '<button type="button" data-tense-mark="hard" data-tense="'+esc(t[0])+
+    '" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
+    '<button type="button" data-tense-mark="known" data-tense="'+esc(t[0])+
+    '" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
+    (tenseVideo(t)?'<a href="'+esc(ytTimedUrl(tenseVideo(t)))+
+      '" target="_blank" rel="noopener">▶ 原影片</a>':"")+
+    "</div></article>";
+}
+function renderTenses(){
+  var prog=tenseProg();
+  var known=TENSES.filter(function(t){return prog[t[0]]==="known"}).length;
+  var hard=TENSES.filter(function(t){return prog[t[0]]==="hard"}).length;
+  var pool=TENSES.filter(function(t){
+    if(tenseFilter==="hard")return prog[t[0]]==="hard";
+    if(tenseFilter==="known")return prog[t[0]]==="known";
+    return true;
+  });
+  var h=levelHtml(null,true)+'<div class="p44-filter">'+
+    [["all","全部 "+TENSES.length],["hard","★ 只看還不熟"],
+     ["known","✓ 只看記住了"]].map(function(f){
+      return '<button type="button" data-tensefilter="'+f[0]+'" class="'+
+        (tenseFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
+    '<div class="meta"><span>顯示 '+pool.length+" / "+TENSES.length+
+    ' 張文法卡</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
+    '<p class="p44-hint">🖊️ 點例句單字開點讀筆，🔊 聽例句，「☆ 收藏」收進收藏句跟讀。標記記住了 +5 XP、還不熟 +2 XP。</p>';
+  h+=pool.length?'<div class="combo-grid">'+pool.map(tenseCard).join("")+"</div>"
+    :'<div class="empty">這個分類目前沒有文法卡。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
+  h+='<div class="notebox">'+TENSE_SRC_NOTE+
+    '<a href="'+TENSE_VIDEO+'" target="_blank" rel="noopener">youtube.com/watch?v=xjD2WugIZEc</a></div>';
+  $("#catBody").innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var f=e.target.closest("[data-tensefilter]");
+  if(f){tenseFilter=f.dataset.tensefilter;renderTenses();return}
+  var m=e.target.closest("[data-tense-mark]");if(!m)return;
+  var prog=tenseProg(),k=m.dataset.tense;
+  if(prog[k]===m.dataset.tenseMark)delete prog[k];
+  else{prog[k]=m.dataset.tenseMark;
+    awardPractice(markGain(m.dataset.tenseMark),"mark:tense:"+k+":"+m.dataset.tenseMark)}
+  store("eng-tense-v1",prog);
+  var y=window.scrollY;
+  if(curView==="cat"&&$("#catTitle").textContent.indexOf("文法時態")>-1)renderTenses();
+  else if($("#results").contains(m)){
+    var card=m.closest(".combo-card"),t=tenseByKey(k);
+    if(card&&t){var d=document.createElement("div");d.innerHTML=tenseCard(t);
+      card.replaceWith(d.firstChild)}
+  }
+  window.scrollTo(0,y);
+});
 /* EP 清單（可收合＋完成標記） */
 function renderEP(){
   var done=store("eng-ep-v1")||{};
@@ -5503,14 +5733,16 @@ function doSearch(){
   var comboHits=COMBOS.filter(function(c){return (c[0]+" -"+c[0]+" "+c[1]+" "+c[2]+" "+c[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q.replace(/^-/,""))>-1});
   var rootHits=ROOTS.filter(function(r){return (r[0]+" "+r[1]+" "+r[2]+" "+r[3].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var chunkHits=CHUNKS.filter(function(c){return (c[1]+" "+c[2]+" "+c[3]+" "+c[4].map(function(w){return w[0]+" "+w[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
+  var tenseHits=TENSES.filter(function(t){return (t[1]+" "+t[2]+" "+t[3]+" "+t[4]+" "+t[5]+" 時態 文法 "+t[9].map(function(ex){return ex[0]+" "+ex[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var epHits=/^ep\d*/.test(q)?EP_LIST.filter(function(ep){return ep[0].toLowerCase().indexOf(q)>-1}):[];
-  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length+chunkHits.length;
+  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length+chunkHits.length+tenseHits.length;
   if(!sor.html&&!hitN){box.innerHTML='<div class="empty">找不到「'+esc(qRaw)+'」，換個關鍵字試試（例如：development、-less、mit、重音、餐廳、go home）。</div>';return}
   var h=sor.html;
   if(hitN)h+='<h2 class="sec">'+(sor.html?"學習卡搜尋結果":"搜尋結果")+"（"+hitN+"）</h2>";
   if(comboHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+comboHits.map(comboCard).join("")+"</div>";
   if(rootHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+rootHits.map(rootCard).join("")+"</div>";
   if(chunkHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+chunkHits.map(chunkCard).join("")+"</div>";
+  if(tenseHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+tenseHits.map(tenseCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ytTimedUrl(ep[3]))+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
@@ -5594,6 +5826,12 @@ function startFlash(){
   var cat=$("#flashCat").value;
   var prog=store("eng-flash-v1")||{};
   var pool=LESSONS.map(function(l,i){return {l:l,id:i}}).filter(function(x){return cat==="all"||x.l[0]===cat});
+  if(cat==="all"||cat==="tense")TENSES.forEach(function(t){
+    t[9].forEach(function(ex,i){
+      pool.push({l:["tense",t[1]+"（"+t[2]+"）",t[3]+"公式："+t[4]+"。",ex[0],ex[1],
+        t[8]?TENSE_VIDEO+"&t="+t[8]+"s":""],id:"tense:"+t[0]+":"+i});
+    });
+  });
   /* 還不熟優先，其次沒標記，最後記住了；同組內洗牌 */
   function rank(x){var s=prog[x.id];return s==="hard"?0:s==="known"?2:1}
   pool=shuffle(pool).sort(function(a,b){return rank(a)-rank(b)});
@@ -5657,7 +5895,7 @@ function quizCountChoice(){
 function renderQuizStart(){
   quizState=null;
   var pool=quizPool(),counts=quizPoolCounts(),choice=quizCountChoice();
-  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","字塊家族","主題詞彙","44音","拆字","易錯點","14天計畫"];
+  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","字塊家族","文法時態","主題詞彙","44音","拆字","易錯點","14天計畫"];
   $("#quizStage").innerHTML='<div class="quiz-start">'+
     '<div class="bigword">📝 選擇題測驗</div>'+
     '<p class="prompt">題庫共 <b>'+pool.length+'</b> 題，由全站材料生成，每題即時解說；答對 <b>+10 XP</b>、答錯 <b>+2 XP</b>，累積升級。</p>'+
@@ -7651,6 +7889,7 @@ function vocabCounts(){
   COMBOS.forEach(function(c){if(cp[c[0]]==="known")fk++;else if(cp[c[0]]==="hard")hard++});
   var rp=rootProg();ROOTS.forEach(function(r){if(rp[r[0]]==="known")fk++;else if(rp[r[0]]==="hard")hard++});
   var kp=chunkProg();CHUNKS.forEach(function(c){if(kp[c[0]]==="known")fk++;else if(kp[c[0]]==="hard")hard++});
+  var tp=tenseProg();TENSES.forEach(function(t){if(tp[t[0]]==="known")fk++;else if(tp[t[0]]==="hard")hard++});
   return {hard:hard,flashKnown:fk,p44Known:pk};
 }
 function renderHomeLearn(){
@@ -7670,7 +7909,7 @@ function renderHomeLearn(){
     '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+fmtXP(st.xp)+' XP</div></div>'+
     '<div class="sp-stat"><div class="t">🔤 詞彙和表達方式</div><div class="sp-vocab">'+
       '<div><div class="n">'+v.hard+'</div><div class="t">新學的<span>還不熟</span></div></div>'+
-      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根／字塊記住</span></div></div>'+
+      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根／字塊／文法記住</span></div></div>'+
       '<div><div class="n">'+v.p44Known+'</div><div class="t">精熟的<span>44音記住</span></div></div>'+
     '</div></div></div>';
 }
@@ -7690,6 +7929,10 @@ function savedItem(key){
   if(key.indexOf("c:")===0){var c=comboByKey(key.slice(2));return c?comboItem(c):null}
   if(key.indexOf("r:")===0){var r=rootByKey(key.slice(2));return r?rootItem(r):null}
   if(key.indexOf("chunk:")===0){var c=chunkByKey(key.slice(6));return c?chunkItem(c):null}
+  if(key.indexOf("tense:")===0){var tp=key.split(":"),tt=tenseByKey(tp[1]);
+    if(!tt||!tt[9][Number(tp[2])])return null;
+    var tex=tt[9][Number(tp[2])];
+    return {en:tex[0],zh:tex[1],title:"文法時態 · "+tt[1]}}
   var l=LESSONS[Number(key)];return l?{en:l[3],zh:l[4],title:l[1]}:null;
 }
 function speakLesson(key){
@@ -7697,6 +7940,10 @@ function speakLesson(key){
   if(key.indexOf("c:")===0){var c=comboByKey(key.slice(2));if(!c)return null;var it=comboItem(c);return ["combo",it.title,"",it.en,it.zh]}
   if(key.indexOf("r:")===0){var r=rootByKey(key.slice(2));if(!r)return null;var ri=rootItem(r);return ["roots",ri.title,"",ri.en,ri.zh]}
   if(key.indexOf("chunk:")===0){var c=chunkByKey(key.slice(6));if(!c)return null;var ci=chunkItem(c);return ["chunks",ci.title,"",ci.en,ci.zh]}
+  if(key.indexOf("tense:")===0){var tp=key.split(":"),tt=tenseByKey(tp[1]);
+    if(!tt||!tt[9][Number(tp[2])])return null;
+    var tex=tt[9][Number(tp[2])];
+    return ["tense","文法時態 · "+tt[1],"",tex[0],tex[1]]}
   return LESSONS[Number(key)];
 }
 /* 跟讀句池：學習卡例句（完整句、短句、單字皆可跟讀挖空；
@@ -7764,6 +8011,8 @@ function learnPools(){
   COMBOS.forEach(function(c){speak.push("c:"+c[0])});
   ROOTS.forEach(function(r){speak.push("r:"+r[0])});
   CHUNKS.forEach(function(c){speak.push("chunk:"+c[0])});
+  TENSES.forEach(function(t){t[9].forEach(function(ex,i){
+    speak.push("tense:"+t[0]+":"+i)})});
   var combo=[],root=[],split=[],p44=[];
   COMBOS.forEach(function(c){
     combo.push({key:c[0],mode:"ipa",c:c});
@@ -8988,7 +9237,7 @@ function renderSpeakQ(q){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var micBlocked=micPolicyAllowed()===false;
   var micUsable=!!SR&&!micBlocked;
-  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":"🗣️ 跟讀句子",
+  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":l[0]==="tense"?"⏰ 文法時態跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
     '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、接近黃、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
