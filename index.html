@@ -2264,7 +2264,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 <!-- 首頁 -->
 <section class="view on" id="view-home">
   <div class="hero">
-    <div class="kicker">七個系列 · 一個練習場</div>
+    <div class="kicker">八個系列 · 一個練習場</div>
     <h1>拆解發音，<span class="y">學英文</span></h1>
     <p>核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
     <div id="homeLearn"></div>
@@ -2307,6 +2307,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
       <li><b>系列五「Alexsa Medusa」</b>（Facebook）：English Through Word Chunks 54 支整理成字塊卡，句型例句為補充練習。<br><a href="https://facebook.com/Alexamedusa.19" target="_blank" rel="noopener">https://facebook.com/Alexamedusa.19</a></li>
       <li><b>系列六「Teresa 的英文俱樂部」</b>（YouTube）：149 支全納入，教學 137 卡，12 支只索引。<br><a href="https://www.youtube.com/channel/UCQexNwejVhh_eUbgaY-X3DQ" target="_blank" rel="noopener">https://www.youtube.com/channel/UCQexNwejVhh_eUbgaY-X3DQ</a></li>
       <li><b>系列七「Learnchinesewithnina」</b>（Facebook）：學英文130支日常句型＋音標歌1支。<br><a href="https://facebook.com/profile.php?id=61560019649153" target="_blank" rel="noopener">https://facebook.com/profile.php?id=61560019649153</a></li>
+      <li><b>系列八「勵志沙沙快樂英語」</b>（Facebook）：學英文261支，教學主題做卡、推廣只索引。<br><a href="https://facebook.com/profile.php?id=100094937010648" target="_blank" rel="noopener">https://facebook.com/profile.php?id=100094937010648</a></li>
       <li><b>SoR 符號與音檔</b>：符號引自「<a href="https://formosa-life.vercel.app/tools/human-body-dictionary.html" target="_blank" rel="noopener">人體音典</a>」「<a href="https://formosa-life.vercel.app/tools/sci-life-dictionary.html" target="_blank" rel="noopener">生命科學音典</a>」，經蕭文乾博士同意非營利使用；44 音剪輯自「英語44音線上課程」。<a href="https://www.youtube.com/@MiOrg" target="_blank" rel="noopener">youtube.com/@MiOrg</a></li>
       <li><b>查新單字與點讀筆字卡</b>：音標、詞性、釋義引自維基詞典 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>；查不到用 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">dictionaryapi.dev</a> 備援；中文為本站字典或 Google 翻譯（已標明）。查詢只送單字與釋義。</li>
       <li><b>進度與隱私</b>：進度只存本機瀏覽器。不登入、不存錄音；跟讀辨識由瀏覽器提供。</li>
@@ -2314,7 +2315,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：115/12/27/18時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/28/19時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -2432,6 +2433,7 @@ var CATEGORIES = [
   {id:"tense", icon:"⏰", name:"文法時態", desc:"系列六「文法」：先從時態開始——八大核心時態，規則一句話＋公式＋時間軸＋例句。點字開點讀筆，例句可收藏跟讀。"},
   {id:"teresa", icon:"🎓", name:"Teresa 英文俱樂部", desc:"系列六全頻道 149 支：教學 137 支逐支做卡（文法／自然發音／音標／數字日期時間／閱讀故事／單字／學習方法），規則一句話＋例句，附原影片；課程介紹／見證／促銷 12 支只列索引。點字開點讀筆，例句可收藏跟讀。"},
   {id:"nina", icon:"🗨️", name:"Nina 日常句型", desc:"系列七「Learnchinesewithnina」：學英文 130 支日常句型＋音標歌 1 支。點字開點讀筆，句子可收藏跟讀。"},
+  {id:"shasha", icon:"🌞", name:"沙沙快樂英語", desc:"系列八「勵志沙沙快樂英語」：學英文 261 支，教學主題去重做卡，推廣只索引。點字開點讀筆，例句可收藏跟讀。"},
   {id:"phonics", icon:"🔤", name:"發音拼讀", desc:"系列二第一章＋補充篇發音進階：字母、音標、不發音字母、字母組合、連讀與重音技巧。"},
   {id:"grammar", icon:"🧩", name:"句型文法", desc:"be 動詞、I like eating、to/for、go home、either/neither 等最容易錯的句型地基。"},
   {id:"speaking", icon:"💬", name:"日常口語", desc:"每天用得到的短語與回應：我都行、沒聽懂、Thank you 怎麼回、我知道了不用 I know。"},
@@ -3091,6 +3093,21 @@ function ninaKeyWord(en){
 }
 function teresaById(id){return TERESA.filter(function(t){return t[0]===id})[0]}
 function teresaVideo(t){return t?"https://www.youtube.com/watch?v="+t[0]:""}
+/* 勵志沙沙快樂英語（系列八，2026-12-28）：帳號共 306 支，
+   學英文 261 支、非學英文 45 支不納入。教學主題去重做卡
+   （自然拼讀／字母 a、c、h、y 發音／48 音標／介詞／冠詞／
+   代詞／疑問詞／句型／連讀／月份天氣／日常口語／兒歌繪本／
+   背單詞／考試技巧），每卡規則一句話＋2 例句（附中文、挖空
+   正解與錯誤選項），例句為補充練習；課程推廣／直播／方法
+   口號只列索引（SHASHA_INDEX）不出題，兒歌繪本做跟讀卡。
+   逐支連結僅已知輔音發音歌 1 支附原影片嵌入，其餘只附帳號
+   連結，不編造。
+   [鍵, 類別, 卡名, 規則, [[英文,中文,正解,[錯誤選項]]], 原影片] */
+var SHASHA_ACCOUNT="https://facebook.com/profile.php?id=100094937010648";
+var SHASHA=[["consonant-song","自然拼讀","輔音發音歌","一首歌記輔音：先聽每個子音的音，再拼進單字裡唸。",[["B says /b/ in bat.","字母 b 在 bat 裡唸 /b/。","bat",["pat","mat","cat"]],["M says /m/ in map.","字母 m 在 map 裡唸 /m/。","map",["nap","tap","cap"]]],"https://facebook.com/reel/1808601906950179/"],["short-vowels","自然拼讀","短母音 a e i o u","母音被子音關住唸短音：cat、bed、sit、hot、cup。",[["The cat is on the bed.","貓在床上。","cat",["cut","cot","kit"]],["Sit on the hot cup? No!","坐在熱杯子上？不行！","hot",["hat","hit","hut"]]],""],["magic-e","自然拼讀","字尾 e 讓母音唸長音","字尾不發音的 e，會讓前面的母音唸自己的名字：cap→cape。",[["I can make a cake.","我會做蛋糕。","cake",["cak","cack","cakee"]],["Ride a bike to school.","騎腳踏車去學校。","bike",["bik","bick","bikee"]]],""],["ai-ay","自然拼讀","ai／ay 唸 /eɪ/","ai 多在字中、ay 多在字尾，都唸長音 A。",[["Wait for the train today.","今天等火車。","train",["tran","trin","tron"]],["We play games every day.","我們每天玩遊戲。","play",["plai","plee","ploy"]]],""],["ee-ea","自然拼讀","ee／ea 唸 /i/","ee 與 ea 常唸長音 E：see、read；少數 ea 例外要另外記。",[["I see a green tree.","我看見一棵綠樹。","green",["gran","grun","gron"]],["Please read this book.","請讀這本書。","read",["red","rad","rod"]]],""],["oa-ow","自然拼讀","oa／ow 唸 /oʊ/","oa 在字中、ow 在字尾常唸長音 O：boat、snow。",[["The boat is on the sea.","船在海上。","boat",["bot","bat","boot"]],["Snow falls in winter.","冬天會下雪。","Snow",["Snaw","Snew","Snoy"]]],""],["oo","自然拼讀","oo 的兩種音","oo 常唸 /u/（moon），有時唸 /ʊ/（book），看單字記。",[["The moon is bright tonight.","今晚月亮很亮。","moon",["mon","man","men"]],["Open your book, please.","請打開你的書。","book",["bok","back","bake"]]],""],["ou-ow","自然拼讀","ou／ow 唸 /aʊ/","ou 與 ow 可以唸 /aʊ/：house、cow，嘴巴從大開到收小。",[["My house is near the school.","我家在學校附近。","house",["hose","has","hice"]],["The cow eats grass.","牛吃草。","cow",["coo","caw","coy"]]],""],["oi-oy","自然拼讀","oi／oy 唸 /ɔɪ/","oi 在字中、oy 在字尾，都唸 /ɔɪ/：coin、boy。",[["I found a coin.","我找到一枚硬幣。","coin",["con","can","keen"]],["The boy has a toy.","男孩有一個玩具。","toy",["tay","tee","tow"]]],""],["ar","自然拼讀","ar 唸 /ɑr/","a 加 r 唸 /ɑr/：car、park，嘴巴張大再捲舌。",[["Park the car here.","把車停在這裡。","car",["care","core","cur"]],["We play in the park.","我們在公園玩。","park",["pork","perk","pick"]]],""],["or","自然拼讀","or 唸 /ɔr/","o 加 r 唸 /ɔr/：fork、horse，嘴唇先收圓。",[["Use a fork to eat.","用叉子吃東西。","fork",["fark","firk","fack"]],["The horse can run fast.","馬跑得很快。","horse",["harse","herse","house"]]],""],["er-ir-ur","自然拼讀","er／ir／ur 唸 /ɝ/","er、ir、ur 都唸捲舌 /ɝ/：her、bird、nurse。",[["The bird is in the tree.","鳥在樹上。","bird",["bard","bord","bed"]],["The nurse helps people.","護理師幫助人們。","nurse",["narse","norse","nice"]]],""],["blends","自然拼讀","子音連綴 bl／cl／st","兩個子音黏在一起唸，中間不加母音：blue、stop。",[["The sky is blue today.","今天天空是藍色的。","blue",["balue","baloo","boo"]],["Stop at the red light.","紅燈時停下來。","Stop",["Sotop","Top","Sop"]]],""],["sh-ch","自然拼讀","sh 與 ch","sh 唸 /ʃ/（ship），ch 常唸 /tʃ/（chair），不要混。",[["The ship is big.","這艘船很大。","ship",["chip","sip","shop"]],["Sit on the chair.","坐在椅子上。","chair",["shair","sair","care"]]],""],["th-wh","自然拼讀","th 與 wh","th 有清濁兩音（think／this），wh 常唸 /w/（what）。",[["I think this is good.","我覺得這個很好。","think",["tink","sink","thin"]],["What is your name?","你叫什麼名字？","What",["Wat","Hat","That"]]],""],["ck-ng","自然拼讀","ck 與 ng 字尾","ck 在字尾唸 /k/（duck），ng 唸 /ŋ/（sing）不加 g 的爆破。",[["The duck can swim.","鴨子會游泳。","duck",["duk","dug","dunk"]],["We sing a happy song.","我們唱一首快樂的歌。","sing",["sin","sang","sink"]]],""],["ed-endings","自然拼讀","-ed 的三種唸法","-ed 在清音後唸 /t/、濁音後唸 /d/、t／d 後唸 /ɪd/。",[["I watched a movie last night.","我昨晚看了一部電影。","watched",["watch","watches","watching"]],["We wanted to play outside.","我們想去外面玩。","wanted",["want","wants","wanting"]]],""],["s-endings","自然拼讀","-s 的唸法","-s 在清音後唸 /s/（cats），濁音後唸 /z/（dogs）。",[["Two cats are sleeping.","兩隻貓正在睡覺。","cats",["cat","cates","catting"]],["Three dogs are running.","三隻狗正在跑。","dogs",["dog","doges","dogging"]]],""],["letter-a","字母發音","字母 a 的多種音","a 可以唸短音（cat）、長音（cake）、/ɑ/（father），看拼法判斷。",[["The cat wants a cake.","貓想要一個蛋糕。","cake",["cak","cack","kick"]],["My father is a teacher.","我爸爸是老師。","father",["fater","fether","fother"]]],""],["letter-c","字母發音","字母 c 的兩種音","c 在 a／o／u 前唸 /k/（cat），在 e／i／y 前常唸 /s/（city）。",[["The cat is in the city.","貓在城市裡。","city",["kity","citty","sity"]],["I like cake and coffee.","我喜歡蛋糕和咖啡。","coffee",["soffee","coffy","cuffee"]]],""],["letter-h","字母發音","字母 h 的唸法","h 多唸 /h/（hat），少數單字不發音（hour）。",[["Put on your hat.","戴上你的帽子。","hat",["at","hot","hit"]],["We wait for one hour.","我們等一個小時。","hour",["our","hore","hoor"]]],""],["letter-y","字母發音","字母 y 的唸法","y 在字首唸 /j/（yes），在字尾可唸 /i/（happy）或 /aɪ/（my）。",[["Yes, I am happy today.","是的，我今天很開心。","happy",["happi","happying","happ"]],["This is my book.","這是我的書。","my",["mi","me","may"]]],""],["letter-g","字母發音","字母 g 的兩種音","g 在 a／o／u 前唸 /ɡ/（go），在 e／i 前有時唸 /dʒ/（giant）。",[["Go to school by bus.","搭公車去學校。","Go",["Jo","Goo","Goe"]],["The giant is very tall.","巨人非常高。","giant",["gianting","gient","jiant"]]],""],["silent-letters","字母發音","不發音字母","有些字母只寫不唸：knight 的 k、write 的 w，要整字記。",[["I write my name here.","我把名字寫在這裡。","write",["rite","wite","writ"]],["The knight has a sword.","騎士有一把劍。","knight",["night","knite","kight"]]],""],["ipa-48","音標","48 個國際音標","48 個音標＝母音 20＋子音 28，先分清母音與子音。",[["There are forty-eight phonetic symbols.","共有 48 個國際音標。","forty-eight",["twenty-six","forty-four","twenty"]],["Vowels and consonants make words.","母音和子音組成單字。","Vowels",["Letters","Numbers","Songs"]]],""],["ipa-vowels","音標","母音長短要分清","長短母音意思不同：sheep（羊）與 ship（船）別唸混。",[["The sheep is white.","羊是白色的。","sheep",["ship","shop","shape"]],["The ship is on the sea.","船在海上。","ship",["sheep","shop","shape"]]],""],["ipa-voiced","音標","清音與濁音成對","子音成對出現：/p/ 對 /b/、/t/ 對 /d/，差在聲帶振不振動。",[["Pat the bat gently.","輕輕拍球棒。","bat",["pat","mat","cat"]],["Ten pens are on the desk.","桌上有十支筆。","pens",["pen","pans","pins"]]],""],["ipa-stress","音標","重音放對位置","多音節字有重音：TEA-cher 重音在前，唸錯重音會聽不懂。",[["My teacher is very kind.","我的老師非常親切。","teacher",["teachers","teach","teaching"]],["I drink water every day.","我每天喝水。","water",["waiter","watter","woter"]]],""],["prep-time","文法句型","介詞 in／on／at（時間）","at 用時刻、on 用日期星期、in 用月份年份。",[["School starts at eight.","學校八點開始。","at",["in","on","to"]],["My birthday is in May.","我的生日在五月。","in",["at","on","by"]]],""],["prep-place","文法句型","介詞 in／on／at（地點）","in 在裡面、on 在表面上、at 在某個點（at school）。",[["The book is on the desk.","書在桌子上。","on",["in","at","under desk"]],["She is at school now.","她現在在學校。","at",["in school desk","on","to"]]],""],["prep-position","文法句型","under／behind／between","under 在下面、behind 在後面、between 在兩者之間。",[["The cat is under the chair.","貓在椅子下面。","under",["on","behind chair","between"]],["The bank is between the school and the park.","銀行在學校和公園之間。","between",["under","behind","in front"]]],""],["articles","文法句型","冠詞 a／an／the","第一次提到用 a／an，雙方都知道的那個用 the；an 看聲音不看字母。",[["I ate an apple this morning.","我今天早上吃了一顆蘋果。","an",["a","the apple","some apple"]],["Please close the door.","請關上那扇門。","the",["a door please","an","some"]]],""],["articles-zero","文法句型","不用冠詞的情況","球類、餐點、學科前通常不加 the：play soccer、eat lunch。",[["We play soccer after school.","我們放學後踢足球。","soccer",["the soccer ball game","a soccer","soccering"]],["I eat lunch at twelve.","我十二點吃午餐。","lunch",["the lunch time","a lunching","lunches"]]],""],["pronouns-subject","文法句型","主詞代詞","I／you／he／she／it／we／they 放在動詞前面當主詞。",[["She is my best friend.","她是我最好的朋友。","She",["Her","Hers","She is is"]],["They play basketball together.","他們一起打籃球。","They",["Them","Their","They is"]]],""],["pronouns-object","文法句型","受詞與所有格代詞","動詞後用 me／him／her／them；my／your／his 表示「誰的」。",[["Please help me with my homework.","請幫我做我的功課。","me",["I","my","mine is"]],["This is her bag, not mine.","這是她的包包，不是我的。","her",["she","hers bag","her is"]]],""],["question-words","文法句型","疑問詞 what／where／when","what 問什麼、where 問哪裡、when 問什麼時候。",[["Where do you live?","你住在哪裡？","Where",["What","When","Who is"]],["When is your birthday?","你的生日是什麼時候？","When",["Where","What","How old is"]]],""],["question-how","文法句型","how 的問法","how many 問可數數量、how much 問價格或不可數、how old 問年齡。",[["How many books do you have?","你有幾本書？","many",["much","old","often is"]],["How much is this bag?","這個包包多少錢？","much",["many","old","long is"]]],""],["there-is","文法句型","There is／are 句型","There is 接單數、There are 接複數，表示「有」。",[["There is a park near my house.","我家附近有一個公園。","is",["are","am","be"]],["There are three apples on the table.","桌上有三顆蘋果。","are",["is","am","be"]]],""],["can-want","文法句型","can 與 want to","can 後接原形動詞；want to 後也接原形，表示想要做。",[["I can swim very well.","我游泳游得很好。","swim",["swims","swimming to","to swiming"]],["I want to learn English.","我想學英文。","learn",["learns","learning to","to learns"]]],""],["like-ing","文法句型","like＋動詞-ing","like 後接動詞-ing 表示喜歡做某事：I like reading。",[["I like reading storybooks.","我喜歡讀故事書。","reading",["read to","reads","to reading"]],["She likes singing songs.","她喜歡唱歌。","singing",["sing to","sings","to singing"]]],""],["linking","連讀口語","連讀：子音接母音","前字子音尾接後字母音頭，連起來唸：an apple 唸成一串。",[["I ate an apple.","我吃了一顆蘋果。","apple",["apples is","apply","ample"]],["Pick it up, please.","請把它撿起來。","up",["upping","upper","ups"]]],""],["weak-forms","連讀口語","弱讀與縮略","口語常縮略：I am→I'm、do not→don't，聽力要認得。",[["I'm ready to go.","我準備好要走了。","ready",["readily is","reading to","read"]],["Don't worry about it.","別擔心這件事。","worry",["worries","worrying to","worried is"]]],""],["sentence-stress","連讀口語","句子重音","實詞（名詞、動詞、形容詞）唸重，虛詞輕輕帶過。",[["I really love English songs.","我真的很喜歡英文歌。","really",["real is","reals","reallying"]],["She reads books every night.","她每晚讀書。","every",["everys","everying","ever"]]],""],["intonation","連讀口語","疑問句語調","Yes／No 問句尾音上揚，Wh- 問句尾音下降。",[["Are you ready?","你準備好了嗎？","ready",["readily","reading","reads"]],["What time is it now?","現在幾點？","time",["times is","timing","timer"]]],""],["months","生活主題","月份怎麼說","十二個月：January 到 December，前面用介詞 in。",[["My birthday is in December.","我的生日在十二月。","December",["Decembers","Decembering","Dec"]],["School starts in September.","學校九月開學。","September",["Septembers","Septembering","Sep"]]],""],["weather","生活主題","天氣怎麼說","天氣用 It's 開頭：It's sunny／rainy／cold today。",[["It is sunny and warm today.","今天陽光明媚又溫暖。","sunny",["sun","sunning","sunnying"]],["It is rainy, take an umbrella.","下雨了，帶把傘。","rainy",["rain","raining to","rainying"]]],""],["days-seasons","生活主題","星期與季節","星期前用 on，季節前用 in：on Monday、in summer。",[["We have English on Monday.","我們星期一有英文課。","Monday",["Mondays is","Mondaying","Mon"]],["I swim a lot in summer.","我夏天常游泳。","summer",["summers is","summering","sum"]]],""],["daily-greetings","生活主題","日常打招呼","打招呼不只 Hello：How are you? 回 I'm fine, thank you。",[["Hello, how are you today?","你好，你今天好嗎？","today",["todays","todaying","to day is"]],["Nice to meet you, too.","我也很高興認識你。","meet",["meets","meeting to","met is"]]],""],["daily-help","生活主題","請求與感謝","請求用 please，感謝用 Thank you，回應說 You're welcome。",[["Can you help me, please?","你可以幫我嗎？","help",["helps","helping to","helped is"]],["Thank you very much.","非常謝謝你。","Thank",["Thanks is","Thanking","Thanked"]]],""],["song-rhythm","兒歌繪本","兒歌跟唱抓節奏","兒歌先跟節奏拍手，再跟唱；重複的句子最容易記住。",[["Sing a song with me.","跟我一起唱一首歌。","Sing",["Sings","Singing to","Sang is"]],["Clap your hands and sing.","拍拍手，一起唱。","Clap",["Claps","Clapping to","Clapped is"]]],""],["picture-book","兒歌繪本","繪本指字跟讀","繪本跟讀：手指著字，眼睛跟著走，唸出聲。",[["Look at the picture and read.","看著圖片唸出來。","picture",["pictures is","picturing","pictured"]],["Point to the word and say it.","指著單字唸出來。","word",["words is","wording","worded"]]],""],["song-repeat","兒歌繪本","重複句型記整句","兒歌裡重複的整句整段記，不要逐字翻譯。",[["I can see a rainbow.","我看見一道彩虹。","rainbow",["rainbows is","rainbowing","rain"]],["Twinkle, twinkle, little star.","一閃一閃小星星。","star",["stars is","starring","started"]]],""],["story-retell","兒歌繪本","故事跟讀後複述","聽完故事，用自己的話說一句：The cat runs home.",[["The little cat runs home.","小貓跑回家。","runs",["run to","running is","ran is"]],["The bear sleeps in winter.","熊在冬天睡覺。","sleeps",["sleep to","sleeping is","slept is"]]],""],["word-family","背單詞與考試","單詞家族一起記","同家族一起記：cat、hat、mat 換頭音就換意思。",[["The cat wears a hat.","貓戴著帽子。","hat",["cat is","mat is","hats is"]],["Sit on the mat, please.","請坐在墊子上。","mat",["cat","hat is","mats is"]]],""],["word-chunk","背單詞與考試","拆音節背單詞","長單字拆音節背：ba-na-na、com-pu-ter，一節一節唸。",[["I eat a banana every day.","我每天吃一根香蕉。","banana",["bananas is","bananaing","ban"]],["My computer is on the desk.","我的電腦在桌子上。","computer",["computers is","computering","comp"]]],""],["exam-listening","背單詞與考試","考試聽力抓關鍵字","聽力先看選項抓關鍵字，聽到數字、時間、地點就圈起來。",[["Listen carefully and choose the answer.","仔細聽，選出答案。","carefully",["careful is","cares","carefullying"]],["The answer is number three.","答案是三號。","answer",["answers is","answering to","answered"]]],""],["exam-reading","背單詞與考試","考試閱讀先看題目","閱讀先看題目再找答案，關鍵字在文章裡定位。",[["Read the question first.","先讀題目。","question",["questions is","questioning","quest"]],["Find the answer in the story.","在故事裡找答案。","story",["stories is","storying","store"]]],""]];
+var SHASHA_INDEX=["課程推廣（只列索引，不出題）","直播預告（只列索引，不出題）","學習方法口號（只列索引，不出題）"];
+function shashaByKey(k){return SHASHA.filter(function(t){return t[0]===k})[0]}
+function shashaVideo(t){return t?(t[5]||""):""}
 
 
 
@@ -3790,6 +3807,58 @@ function quizPool(){
         opts:qOpts("20 個",["28 個","12 個","8 個"]),
         explain:"48 個國際音標：母音 20（單母音 12＋雙母音 8）＋子音 28（系列七音標歌）。",
         video:NINA_SONG_URL,src:"日常句型 · 音標歌"};
+    });
+  })();
+  /* 勵志沙沙快樂英語（系列八）：每卡規則辨識主題，每例句挖空／
+     改錯／中選英／英選中，全部進測驗與學習模式共用不重複佇列，
+     答錯自動進錯題本；原影片僅輔音發音歌 1 支附嵌入，其餘不附。
+     課程推廣／直播／方法口號只列索引，不出題。 */
+  (function(){
+    var flat=[];
+    SHASHA.forEach(function(t){t[4].forEach(function(ex,i){
+      flat.push({t:t,ex:ex,i:i})})});
+    SHASHA.forEach(function(t){
+      var video=shashaVideo(t);
+      var explain="「"+t[2]+"」："+t[3];
+      add("快樂英語","shasha:"+t[0]+":card",function(){
+        var same=SHASHA.filter(function(x){return x[1]===t[1]&&x!==t});
+        var ds=qDistract(same.length>=3?same:SHASHA,3,
+          function(x){return x[2]},
+          function(x){return x!==t});
+        return {q:"「"+t[3]+"」是哪一個主題？",
+          opts:qOpts(t[2],ds.map(function(x){return x[2]})),
+          explain:explain,video:video,src:"快樂英語 · "+t[2]};
+      });
+      t[4].forEach(function(ex,i){
+        var key="shasha:"+t[0]+":"+i;
+        var full=explain+"例句："+ex[0]+"（"+ex[1]+"）";
+        add("快樂英語",key,function(){
+          return {q:"填入正確的字："+ex[0].replace(ex[2],"___"),
+            opts:qOpts(ex[2],ex[3]),
+            explain:full,video:video,src:"快樂英語 · "+t[2]};
+        });
+        add("快樂英語",key,function(){
+          var wrong=ex[0].replace(ex[2],ex[3][0]);
+          var variants=ex[3].map(function(w){return ex[0].replace(ex[2],w)});
+          return {q:"改錯：哪一句是正確的？（原句："+wrong+"）",
+            opts:qOpts(ex[0],variants),
+            explain:full,video:video,src:"快樂英語 · "+t[2]};
+        });
+        add("快樂英語",key,function(){
+          var ds=qDistract(flat,3,function(x){return x.ex[0]},
+            function(x){return x.ex!==ex&&!qZhOverlap(x.ex[1],ex[1])});
+          return {q:"「"+ex[1]+"」的英文是哪一句？",
+            opts:qOpts(ex[0],ds.map(function(x){return x.ex[0]})),
+            explain:full,video:video,src:"快樂英語 · "+t[2]};
+        });
+        add("快樂英語",key,function(){
+          var ds=qDistract(flat,3,function(x){return x.ex[1]},
+            function(x){return x.ex!==ex&&!qZhOverlap(x.ex[1],ex[1])});
+          return {q:"「"+ex[0]+"」是什麼意思？",
+            opts:qOpts(ex[1],ds.map(function(x){return x.ex[1]})),
+            explain:full,video:video,src:"快樂英語 · "+t[2]};
+        });
+      });
     });
   })();
   quizPoolCache=pool;
@@ -4953,6 +5022,7 @@ function speakVideo(idx){
   if(idx.indexOf("tense:")===0)return tenseVideo(tenseByKey(idx.split(":")[1]));
   if(idx.indexOf("teresa:")===0)return teresaVideo(teresaById(idx.split(":")[1]));
   if(idx==="nina:song")return NINA_SONG_URL;
+  if(idx.indexOf("shasha:")===0)return shashaVideo(shashaByKey(idx.split(":")[1]));
   if(idx.indexOf("nina:")===0)return "";
   return lessonVideo(LESSONS[Number(idx)]);
 }
@@ -5329,10 +5399,10 @@ function queueMarkDone(name,key){
 
 /* ============ 等級系統（2026-12-23 按題庫比例全盤檢討；
    2026-12-24 系列五、2026-12-25 每週更新、2026-12-27 系列六、
-   系列七加入後按新題庫同比例調整後段門檻，
+   系列七、系列八加入後按新題庫同比例調整後段門檻，
    Lv.2～5 不變、既有 XP 不歸零） ============
-   題庫 10,380 題（跟讀800／組合833／字根＋字塊729／拆字1,494／
-   44音156／選擇6,368）。全站 XP 計分一致：
+   題庫 11,007 題（跟讀914／組合833／字根＋字塊729／拆字1,494／
+   44音156／選擇6,881）。全站 XP 計分一致：
    · 選擇題（學習／測驗／拆字／44音聽音）答對 +10、答錯 +2
    · 跟讀（學習／收藏句）全對 +15、達標 +10、未達標 +3、
      顯示答案 +2、未辨識 +0（不假裝通過）
@@ -5344,12 +5414,11 @@ function queueMarkDone(name,key){
      手掌點讀、收藏加入）+1～2（同一項只計一次）
    · 查新單字 +3（同一字只計一次、每日上限 30 XP）
    · 14天計畫完成一天 +20、EP 標記練完 +10（各只計一次）
-   一輪全池估算：答對率 80% 約 88,300 XP、90% 約 96,800 XP、
-   全對約 105,000 XP，再加標記／點讀／錯題複習，故 Lv.20 門檻
-   104,800 XP——練完整個題庫約達最高級附近，錯題訂正與複習
+   一輪全池估算按新題庫同比例放大，再加標記／點讀／錯題複習，
+   故 Lv.20 門檻 111,100 XP——練完整個題庫約達最高級附近，錯題訂正與複習
    補上最後一段。門檻前段（Lv.2～5）與舊制相同，既有 XP
    數字不歸零、不縮水（例：677 XP 仍是 Lv.4），只把後段
-   按 10,380 題同比例拉開；Lv.20 為最高級，之後 XP 繼續累計。
+   按 11,007 題同比例拉開；Lv.20 為最高級，之後 XP 繼續累計。
    XP 存 eng-learn-v1（學習模式結算時入帳，其餘即時入帳），
    「只計一次」的帳本存 eng-xp-ledger-v1。 */
 var LEVEL_TITLES=["發音新手","音節學徒","拆字入門","母音偵探","子音獵人",
@@ -5361,8 +5430,8 @@ var LEVEL_ICONS=["🌱","🌱","🌿","🌿","🔎","🎯","✂️","🧩","🔡
 /* 累計 XP 門檻（Lv.1～20）：每級所需逐級增加
    100／200／300／400／800／1,200／1,600／1,900／2,300／2,900／
    3,600／4,300／5,300／6,500／7,700／9,000／10,600／12,100／13,800 */
-var LEVEL_THRESHOLDS=[0,100,300,600,1000,2200,3700,5700,8100,10900,
-  14500,19000,24300,30900,39000,48400,59700,72800,87800,104800];
+var LEVEL_THRESHOLDS=[0,100,300,600,1000,2300,3900,6000,8600,11600,
+  15400,20100,25800,32800,41400,51300,63300,77200,93100,111100];
 var XP_CHOICE_OK=10,XP_CHOICE_NO=2,XP_SPEAK_PERFECT=15,XP_SPEAK_OK=10,
   XP_SPEAK_NO=3,XP_WRONG_OK=12,XP_MARK_KNOWN=5,XP_MARK_HARD=2;
 function fmtXP(n){return Math.max(0,Math.floor(n||0)).toLocaleString("zh-TW")}
@@ -5615,7 +5684,7 @@ function renderPalm(){
 }
 
 /* ============ 首頁 ============ */
-function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:id==="chunks"?CHUNKS.length:id==="tense"?TENSES.length:id==="teresa"?TERESA.length:id==="nina"?NINA.length+1:LESSONS.filter(function(l){return l[0]===id}).length}
+function catCount(id){return id==="ep"?EP_LIST.length:id==="cards44"?PHONEMES.length:id==="combo"?COMBOS.length:id==="roots"?ROOTS.length:id==="chunks"?CHUNKS.length:id==="tense"?TENSES.length:id==="teresa"?TERESA.length:id==="nina"?NINA.length+1:id==="shasha"?SHASHA.length:LESSONS.filter(function(l){return l[0]===id}).length}
 var PRAC_GROUPS=[
   ["發音與拆字",[
     ["cards44","🎴","SoR 44音發音牌卡","點符號聽真人示範單音，翻面練習、聽音選卡。",PHONEMES.length+" 張牌卡"],
@@ -5628,11 +5697,12 @@ var PRAC_GROUPS=[
   ["文法與句型",[
     ["cat:tense","⏰","文法時態","系列六：八大核心時態，規則＋公式＋時間軸，例句可收藏跟讀。",TENSES.length+" 張文法卡"],
     ["cat:teresa","🎓","Teresa 英文俱樂部","系列六全頻道 149 支：教學逐支做卡進題庫，宣傳類只列索引。",TERESA.length+" 張教學卡"],
-    ["cat:nina","🗨️","Nina 日常句型","系列七：130 支日常句型逐句做卡進題庫，另音標歌 1 支。",(NINA.length+1)+" 張卡"]
+    ["cat:nina","🗨️","Nina 日常句型","系列七：130 支日常句型逐句做卡進題庫，另音標歌 1 支。",(NINA.length+1)+" 張卡"],
+    ["cat:shasha","🌞","沙沙快樂英語","系列八：學英文 261 支，教學主題去重做卡進題庫，推廣只索引。",SHASHA.length+" 張主題卡"]
   ]],
   ["複習與測驗",[
     ["cat:family","🌳","單詞家族","詞根、字尾、短語一次記一串，例句可收藏跟讀。",catCount("family")+" 張學習卡"],
-    ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",(LESSONS.length+TENSES.length*4+TERESA.length*2+NINA_UNIQ.length+1)+" 張學習卡"],
+    ["flash","🃏","閃卡複習","翻卡對答案，標「還不熟」的優先重複。",(LESSONS.length+TENSES.length*4+TERESA.length*2+NINA_UNIQ.length+1+SHASHA.length*2)+" 張學習卡"],
     ["quiz","📝","選擇題測驗","全站材料生成大題庫，可選題數，即時解說賺 XP 升級。",quizPool().length+" 題"],
     ["wrong","📕","錯題本","答錯自動收入，只練錯題，答對標已掌握。","待複習 0 題"],
     ["plan","📅","每日陪練 14 天","一天一個拆字規則，點單字聽發音，完成打勾。","14 天"]
@@ -5650,7 +5720,7 @@ function renderPracGrid(){
 }
 renderPracGrid();
 $("#catGrid").innerHTML=CATEGORIES.filter(function(c){
-  return ["cards44","combo","family","roots","chunks","tense","teresa","nina"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
+  return ["cards44","combo","family","roots","chunks","tense","teresa","nina","shasha"].indexOf(c.id)<0; /* 已在上方練習入口，不重複 */
 }).map(function(c){
   return '<button type="button" class="cat'+(c.core?" core":"")+'" data-cat="'+c.id+'">'+
     '<span class="ic">'+c.icon+"</span><b>"+esc(c.name)+(c.core?' <span class="tag">核心</span>':"")+"</b>"+
@@ -5680,6 +5750,7 @@ function openCat(id){
   else if(id==="tense"){renderTenses()}
   else if(id==="teresa"){renderTeresa()}
   else if(id==="nina"){go("cat");renderNina();return} /* 先切頁停播，再渲染，音標歌嵌入不被換成重播鈕 */
+  else if(id==="shasha"){go("cat");renderShasha();return} /* 先切頁停播，再渲染，原影片嵌入不被換成重播鈕 */
   else if(id==="ep"){renderEP()}
   else{
     var list=LESSONS.filter(function(l){return l[0]===id});
@@ -6135,6 +6206,90 @@ document.addEventListener("click",function(e){
   }
   window.scrollTo(0,y);
 });
+/* ============ 沙沙快樂英語（系列八） ============ */
+var shashaFilter="all";
+function shashaProg(){return store("eng-shasha-v1")||{}}
+function shashaCard(t){
+  var prog=shashaProg(),st=prog[t[0]];
+  return '<article class="combo-card'+(st==="hard"?" hard":"")+'">'+
+    '<div class="combo-head"><span class="tense-name">'+esc(t[2])+'</span>'+
+    '<span class="tag">'+esc(t[1])+'</span></div>'+
+    '<p class="combo-note">'+esc(t[3])+
+    (st==="known"?' <span class="combo-state">· ✓ 記住了</span>':
+     st==="hard"?' <span class="combo-state">· ★ 還不熟</span>':"")+"</p>"+
+    '<div class="tense-ex">'+t[4].map(function(ex,i){
+      var saveKey="shasha:"+t[0]+":"+i,saved=!!savedMap()[saveKey];
+      return '<div class="tense-row"><span class="en">'+penWrap(ex[0])+"</span>"+
+        '<span class="zh">'+esc(ex[1])+"</span>"+
+        '<span class="tools"><button type="button" data-speak="'+esc(ex[0])+
+        '">🔊 聽例句</button>'+
+        '<button type="button" data-save="'+saveKey+'" class="'+
+        (saved?"saved":"")+'">'+(saved?"★ 已收藏":"☆ 收藏")+
+        "</button></span></div>";
+    }).join("")+"</div>"+
+    (t[5]?videoEmbedHtml(t[5]):"")+
+    '<div class="combo-actions">'+
+    '<button type="button" data-shasha-mark="hard" data-shasha="'+esc(t[0])+
+    '" class="'+(st==="hard"?"marked":"")+'">★ 還不熟</button>'+
+    '<button type="button" data-shasha-mark="known" data-shasha="'+esc(t[0])+
+    '" class="'+(st==="known"?"marked":"")+'">✓ 記住了</button>'+
+    (t[5]?'<a href="'+esc(t[5])+'" target="_blank" rel="noopener">▶ 原影片</a>':"")+
+    "</div></article>";
+}
+function renderShasha(){
+  var prog=shashaProg();
+  var known=SHASHA.filter(function(t){return prog[t[0]]==="known"}).length;
+  var hard=SHASHA.filter(function(t){return prog[t[0]]==="hard"}).length;
+  var types=["自然拼讀","字母發音","音標","文法句型","連讀口語","生活主題","兒歌繪本","背單詞與考試"];
+  var pool=SHASHA.filter(function(t){
+    if(shashaFilter==="hard")return prog[t[0]]==="hard";
+    if(shashaFilter==="known")return prog[t[0]]==="known";
+    if(shashaFilter!=="all")return t[1]===shashaFilter;
+    return true;
+  });
+  var filters=[["all","全部 "+SHASHA.length]].concat(types.map(function(x){
+      return [x,x+" "+SHASHA.filter(function(t){return t[1]===x}).length]}))
+    .concat([["hard","★ 只看還不熟"],["known","✓ 只看記住了"]]);
+  var h=levelHtml(null,true)+'<div class="p44-filter">'+
+    filters.map(function(f){
+      return '<button type="button" data-shashafilter="'+f[0]+'" class="'+
+        (shashaFilter===f[0]?"on":"")+'">'+f[1]+"</button>"}).join("")+"</div>"+
+    '<div class="meta"><span>顯示 '+pool.length+" / "+SHASHA.length+
+    ' 張主題卡（學英文 261 支去重）</span><span>✓ 記住了 '+known+" · ★ 還不熟 "+hard+"</span></div>"+
+    '<p class="p44-hint">🖊️ 點例句單字開點讀筆，🔊 聽例句，「☆ 收藏」收進收藏句跟讀；每卡都進學習模式與測驗題庫。標記記住了 +5 XP、還不熟 +2 XP。</p>';
+  h+=pool.length?'<div class="combo-grid">'+pool.map(shashaCard).join("")+"</div>"
+    :'<div class="empty">這個分類目前沒有主題卡。先瀏覽全部，看到不熟的按「★ 還不熟」標記。</div>';
+  if(shashaFilter==="all"){
+    h+='<h3 class="group-label">課程推廣／直播／方法口號索引（只列索引不出題）</h3>'+
+      SHASHA_INDEX.map(function(v){
+        return '<div class="ep"><span class="pg">'+esc(v)+'</span><span class="sp"></span>'+
+          '<a class="btn" href="'+SHASHA_ACCOUNT+
+          '" target="_blank" rel="noopener">▶ 看帳號</a></div>';
+      }).join("");
+  }
+  h+='<div class="notebox">來源：勵志沙沙快樂英語（Facebook）：學英文261支，教學主題做卡、推廣只索引。帳號：<a href="'+
+    SHASHA_ACCOUNT+'" target="_blank" rel="noopener">facebook.com/profile.php?id=100094937010648</a></div>';
+  $("#catBody").innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var f=e.target.closest("[data-shashafilter]");
+  if(f){shashaFilter=f.dataset.shashafilter;renderShasha();return}
+  var m=e.target.closest("[data-shasha-mark]");if(!m)return;
+  var prog=shashaProg(),k=m.dataset.shasha;
+  if(prog[k]===m.dataset.shashaMark)delete prog[k];
+  else{prog[k]=m.dataset.shashaMark;
+    awardPractice(markGain(m.dataset.shashaMark),"mark:shasha:"+k+":"+m.dataset.shashaMark)}
+  store("eng-shasha-v1",prog);
+  var y=window.scrollY;
+  if(curView==="cat"&&$("#catTitle").textContent.indexOf("沙沙")>-1)renderShasha();
+  else if($("#results").contains(m)){
+    var card=m.closest(".combo-card"),t=shashaByKey(k);
+    if(card&&t){var d=document.createElement("div");d.innerHTML=shashaCard(t);
+      card.replaceWith(d.firstChild)}
+  }
+  window.scrollTo(0,y);
+});
+
 /* EP 清單（可收合＋完成標記） */
 function renderEP(){
   var done=store("eng-ep-v1")||{};
@@ -6179,8 +6334,9 @@ function doSearch(){
   var teresaHits=TERESA.filter(function(t){return (t[1]+" "+t[2]+" "+t[3]+" "+t[4]+" Teresa 英文俱樂部 "+t[5].map(function(ex){return ex[0]+" "+ex[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var ninaHits=NINA.filter(function(n){return (n[1]+" "+n[2]+" "+n[3]+" Nina 日常句型 系列七 Learnchinesewithnina").toLowerCase().indexOf(q)>-1});
   var ninaSongHit=("48 個國際音標歌 音標 nina 系列七").toLowerCase().indexOf(q)>-1;
+  var shashaHits=SHASHA.filter(function(t){return (t[1]+" "+t[2]+" "+t[3]+" 沙沙快樂英語 勵志沙沙 系列八 "+t[4].map(function(ex){return ex[0]+" "+ex[1]}).join(" ")).toLowerCase().indexOf(q)>-1});
   var epHits=/^ep\d*/.test(q)?EP_LIST.filter(function(ep){return ep[0].toLowerCase().indexOf(q)>-1}):[];
-  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length+chunkHits.length+tenseHits.length+teresaHits.length+ninaHits.length+(ninaSongHit?1:0);
+  var hitN=hits.length+epHits.length+comboHits.length+rootHits.length+chunkHits.length+tenseHits.length+teresaHits.length+ninaHits.length+(ninaSongHit?1:0)+shashaHits.length;
   if(!sor.html&&!hitN){box.innerHTML='<div class="empty">找不到「'+esc(qRaw)+'」，換個關鍵字試試（例如：development、-less、mit、重音、餐廳、go home）。</div>';return}
   var h=sor.html;
   if(hitN)h+='<h2 class="sec">'+(sor.html?"學習卡搜尋結果":"搜尋結果")+"（"+hitN+"）</h2>";
@@ -6190,6 +6346,7 @@ function doSearch(){
   if(tenseHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+tenseHits.map(tenseCard).join("")+"</div>";
   if(teresaHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+teresaHits.map(teresaCard).join("")+"</div>";
   if(ninaHits.length||ninaSongHit)h+='<div class="combo-grid" style="margin-bottom:14px">'+(ninaSongHit?ninaCard("song"):"")+ninaHits.map(ninaCard).join("")+"</div>";
+  if(shashaHits.length)h+='<div class="combo-grid" style="margin-bottom:14px">'+shashaHits.map(shashaCard).join("")+"</div>";
   if(hits.length)h+='<div class="lessons">'+hits.map(lessonCard).join("")+"</div>";
   if(epHits.length)h+=epHits.map(function(ep){return '<div class="ep" style="border:2.5px solid var(--line);border-radius:14px;margin:8px 0"><b>'+esc(ep[0])+'</b><span class="pg">字典 '+esc(ep[1])+" · "+esc(ep[2])+'</span><span class="sp"></span><a class="btn" href="'+esc(ytTimedUrl(ep[3]))+'" target="_blank" rel="noopener">▶ 看影片</a></div>'}).join("");
   box.innerHTML=h;
@@ -6294,6 +6451,12 @@ function startFlash(){
       "Forty-eight phonetic symbols.","48 個國際音標",NINA_SONG_URL],
       id:"nina:song"});
   }
+  if(cat==="all"||cat==="shasha")SHASHA.forEach(function(t){
+    t[4].forEach(function(ex,i){
+      pool.push({l:["shasha",t[2],t[3],ex[0],ex[1],shashaVideo(t)],
+        id:"shasha:"+t[0]+":"+i});
+    });
+  });
   /* 還不熟優先，其次沒標記，最後記住了；同組內洗牌 */
   function rank(x){var s=prog[x.id];return s==="hard"?0:s==="known"?2:1}
   pool=shuffle(pool).sort(function(a,b){return rank(a)-rank(b)});
@@ -6357,7 +6520,7 @@ function quizCountChoice(){
 function renderQuizStart(){
   quizState=null;
   var pool=quizPool(),counts=quizPoolCounts(),choice=quizCountChoice();
-  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","字塊家族","文法時態","Teresa俱樂部","日常句型","主題詞彙","44音","拆字","易錯點","14天計畫"];
+  var srcOrder=["學習卡例句","單詞","字母組合","字根詞塊","字塊家族","文法時態","Teresa俱樂部","日常句型","快樂英語","主題詞彙","44音","拆字","易錯點","14天計畫"];
   $("#quizStage").innerHTML='<div class="quiz-start">'+
     '<div class="bigword">📝 選擇題測驗</div>'+
     '<p class="prompt">題庫共 <b>'+pool.length+'</b> 題，由全站材料生成，每題即時解說；答對 <b>+10 XP</b>、答錯 <b>+2 XP</b>，累積升級。</p>'+
@@ -8355,6 +8518,7 @@ function vocabCounts(){
   var tep=teresaProg();TERESA.forEach(function(t){if(tep[t[0]]==="known")fk++;else if(tep[t[0]]==="hard")hard++});
   var np=ninaProg();NINA.forEach(function(n){if(np[n[0]]==="known")fk++;else if(np[n[0]]==="hard")hard++});
   if(np.song==="known")fk++;else if(np.song==="hard")hard++;
+  var shp=shashaProg();SHASHA.forEach(function(t){if(shp[t[0]]==="known")fk++;else if(shp[t[0]]==="hard")hard++});
   return {hard:hard,flashKnown:fk,p44Known:pk};
 }
 function renderHomeLearn(){
@@ -8374,7 +8538,7 @@ function renderHomeLearn(){
     '<div class="sp-stat"><div class="n">🔥 '+streakOf(st)+' 天</div><div class="t">連續學習 · Lv.'+levelOf(st.xp).level+' '+esc(levelOf(st.xp).title)+' · 累計 '+fmtXP(st.xp)+' XP</div></div>'+
     '<div class="sp-stat"><div class="t">🔤 詞彙和表達方式</div><div class="sp-vocab">'+
       '<div><div class="n">'+v.hard+'</div><div class="t">新學的<span>還不熟</span></div></div>'+
-      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根／字塊／文法／Teresa／Nina記住</span></div></div>'+
+      '<div><div class="n">'+v.flashKnown+'</div><div class="t">較熟的<span>閃卡／組合／字根／字塊／文法／Teresa／Nina／沙沙記住</span></div></div>'+
       '<div><div class="n">'+v.p44Known+'</div><div class="t">精熟的<span>44音記住</span></div></div>'+
     '</div></div></div>';
 }
@@ -8407,6 +8571,10 @@ function savedItem(key){
       zh:"48 個國際音標",title:"日常句型 · 音標歌"};
     var nn=ninaByPos(key.slice(5));
     return nn?{en:nn[2],zh:nn[1],title:"日常句型 · "+nn[3]}:null}
+  if(key.indexOf("shasha:")===0){var sp=key.split(":"),st2=shashaByKey(sp[1]);
+    if(!st2||!st2[4][Number(sp[2])])return null;
+    var sex=st2[4][Number(sp[2])];
+    return {en:sex[0],zh:sex[1],title:"快樂英語 · "+st2[2]}}
   var l=LESSONS[Number(key)];return l?{en:l[3],zh:l[4],title:l[1]}:null;
 }
 function speakLesson(key){
@@ -8427,6 +8595,10 @@ function speakLesson(key){
       "Forty-eight phonetic symbols.","48 個國際音標"];
     var nn2=ninaByPos(key.slice(5));
     return nn2?["nina","日常句型 · "+nn2[3],"",nn2[2],nn2[1]]:null}
+  if(key.indexOf("shasha:")===0){var sp2=key.split(":"),st3=shashaByKey(sp2[1]);
+    if(!st3||!st3[4][Number(sp2[2])])return null;
+    var sex2=st3[4][Number(sp2[2])];
+    return ["shasha","快樂英語 · "+st3[2],"",sex2[0],sex2[1]]}
   return LESSONS[Number(key)];
 }
 /* 跟讀句池：學習卡例句（完整句、短句、單字皆可跟讀挖空；
@@ -8500,6 +8672,8 @@ function learnPools(){
     speak.push("teresa:"+t[0]+":"+i)})});
   NINA_UNIQ.forEach(function(n){speak.push("nina:"+n[0])});
   speak.push("nina:song");
+  SHASHA.forEach(function(t){t[4].forEach(function(ex,i){
+    speak.push("shasha:"+t[0]+":"+i)})});
   var combo=[],root=[],split=[],p44=[];
   COMBOS.forEach(function(c){
     combo.push({key:c[0],mode:"ipa",c:c});
@@ -9724,7 +9898,7 @@ function renderSpeakQ(q){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var micBlocked=micPolicyAllowed()===false;
   var micUsable=!!SR&&!micBlocked;
-  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":l[0]==="tense"?"⏰ 文法時態跟讀":l[0]==="teresa"?"🎓 Teresa俱樂部跟讀":l[0]==="nina"?"🗨️ 日常句型跟讀":"🗣️ 跟讀句子",
+  learnShell(l[0]==="family"?"🌳 單詞家族跟讀":l[0]==="combo"?"🔡 字母組合跟讀":l[0]==="roots"?"🌱 字根詞塊跟讀":l[0]==="chunks"?"🧱 字塊家族跟讀":l[0]==="tense"?"⏰ 文法時態跟讀":l[0]==="teresa"?"🎓 Teresa俱樂部跟讀":l[0]==="nina"?"🗨️ 日常句型跟讀":l[0]==="shasha"?"🌞 快樂英語跟讀":"🗣️ 跟讀句子",
     '<p class="sp-sent" id="spSent">'+sentenceHtml(l[3],keys,false,null)+"</p>"+
     '<p class="sp-zh">'+esc(l[4])+"</p>"+
     '<p class="sp-sub">'+esc(l[1])+(micUsable?' · 先聽範例，再按麥克風唸整句，唸對綠、接近黃、唸錯紅（灰色挖空點它看答案）':' · 先聽範例（灰色挖空，點它看答案）')+"</p>"+
