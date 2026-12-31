@@ -10,8 +10,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23111111%27%2F%3E%3Cpath%20fill-rule%3D%27evenodd%27%20fill%3D%27%23ffffff%27%20d%3D%27M8%2048L20%2016h6L38%2048h-7l-2.5-8h-11L15%2048H8zm15-24l3%2010h-6l3-10z%27%2F%3E%3Cpath%20d%3D%27M44%2025q4.5%207%200%2014M49.5%2020q7%2012%200%2024M55%2015q9%2017%200%2034%27%20stroke%3D%27%23ffd60a%27%20stroke-width%3D%274%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23111111%27%2F%3E%3Cpath%20fill-rule%3D%27evenodd%27%20fill%3D%27%23ffffff%27%20d%3D%27M8%2048L20%2016h6L38%2048h-7l-2.5-8h-11L15%2048H8zm15-24l3%2010h-6l3-10z%27%2F%3E%3Cpath%20d%3D%27M44%2025q4.5%207%200%2014M49.5%2020q7%2012%200%2024M55%2015q9%2017%200%2034%27%20stroke%3D%27%23ffd60a%27%20stroke-width%3D%274%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icon48.png">
+<link rel="icon" type="image/png" sizes="180x180" href="img/icon180.png">
+<link rel="apple-touch-icon" href="img/icon180.png">
 <title>拆解發音學英文</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2254,6 +2255,46 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
   .nav-tools .home-btn svg{width:22px;height:22px}
   .nav-tools .qr-btn svg{width:21px;height:21px}
 }
+/* 石虎吉祥物 開始 */
+.lv-cat{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#fff3b0}
+.lv-card{cursor:pointer}
+.lv-card:hover{border-color:var(--yellow)}
+.lv-card .lv-badge,.lv-card.compact .lv-badge,.quiz-start .lv-card .lv-badge{height:auto;border-radius:14px;overflow:hidden;justify-content:flex-start}
+.lv-card .lv-badge{width:96px}
+.quiz-start .lv-card .lv-badge{width:clamp(46px,8dvh,64px);border-radius:12px}
+.quiz-start .lv-card .lv-badge b{font-size:14px;line-height:1.3}
+.quiz-start .lv-card .lv-more{display:none}
+.lv-toast em{font-style:normal;display:inline-block}
+.lv-card.compact .lv-badge{width:64px;border-radius:12px}
+.lv-card .lv-badge .lv-icon,.lv-card.compact .lv-icon{display:block;width:100%;font-size:0;line-height:0}
+.lv-card .lv-badge b{line-height:1.45}
+.lv-card.dark .lv-badge{border-color:var(--yellow);box-shadow:none}
+.lv-sub .lv-more{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.lv-card.dark .lv-sub .lv-more{color:var(--yellow)}
+.lv-toast .lv-toast-icon{width:clamp(76px,20vw,104px);border-radius:12px;overflow:hidden;font-size:0;line-height:0}
+.lv-cat-in{display:inline-block;width:110px;border:3px solid var(--line);border-radius:16px;overflow:hidden}
+@media(max-width:640px){.lv-card .lv-badge{width:80px}.quiz-start .lv-card .lv-badge{width:46px}.lv-card.compact .lv-badge{width:58px}}
+@media(max-height:460px){.quiz-start .lv-card .lv-badge{width:46px}.lv-toast .lv-toast-icon{width:52px}}
+.lvall{position:fixed;inset:0;z-index:310;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 clamp(12px,3vw,28px) calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.lvall-top{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  max-width:1180px;margin:0 auto;padding:10px 0}
+.lvall-top h2{margin:0;font-size:clamp(20px,5vw,28px);font-weight:900;line-height:1.3;white-space:nowrap}
+.lvall-top button{flex:none;background:var(--yellow);color:#111;border:3px solid var(--line);border-radius:999px;padding:4px 20px;font-weight:900;white-space:nowrap}
+.lvall-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,14px)}
+.lvall-grid>div{container-type:inline-size;background:var(--surface);border:3px solid var(--line);border-radius:16px;overflow:hidden;
+  text-align:center;line-height:1.35;padding-bottom:8px}
+.lvall-grid .lv-cat{border-bottom:3px solid var(--line);margin-bottom:5px}
+.lvall-grid b,.lvall-grid span,.lvall-grid small{display:block;white-space:nowrap}
+.lvall-grid b{font-weight:900;font-size:clamp(16px,11cqw,22px)}
+.lvall-grid span{font-weight:800;font-size:clamp(12px,11.5cqw,20px)}
+.lvall-grid small{font-weight:700;color:var(--muted);font-size:clamp(12px,8cqw,15px)}
+.lvall-grid .now{background:var(--yellow);color:#111;box-shadow:var(--shadow)}
+.lvall-grid .now small{color:#3d3d33}
+.lvall-grid .yet>*{opacity:.55}
+@media(max-width:900px){.lvall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.lvall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 石虎吉祥物 結束 */
 </style>
 </head>
 <body>
@@ -2315,7 +2356,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：115/12/28/19時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/31/21時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -5443,11 +5484,33 @@ function levelOf(xp){
   var next=maxed?cur:LEVEL_THRESHOLDS[lv];
   function titleOf(l){return LEVEL_TITLES[Math.min(l,LEVEL_TITLES.length)-1]}
   function iconOf(l){return LEVEL_ICONS[Math.min(l,LEVEL_ICONS.length)-1]}
-  return {level:lv,title:titleOf(lv),icon:iconOf(lv),maxed:maxed,
+  return {level:lv,title:titleOf(lv),icon:lvCat(lv),maxed:maxed,
     nextTitle:maxed?titleOf(lv):titleOf(lv+1),into:xp-cur,
     need:maxed?0:next-cur,
     pct:maxed?100:Math.min(100,Math.floor((xp-cur)/(next-cur)*100))};
 }
+/* 石虎吉祥物 開始：代表動物＝臺灣石虎，20 級各一個造型（圖 img/leopardcat/1～20.webp） */
+function lvCat(l,lazy){return '<img class="lv-cat"'+(lazy?' loading="lazy"':'')+' alt="" width="320" height="320" onerror="imgFallback(this)" src="'+
+  (/\.github\.io$/i.test(location.hostname)?"img/":"assets/img/")+'leopardcat/'+l+'.webp">'}
+function openLvAll(){
+  if(document.querySelector(".lvall"))return;
+  var from=document.activeElement,me=levelOf(xpTotal()).level,ov=document.createElement("div"),prev=document.body.style.overflow;
+  ov.className="lvall";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","石虎成長 20 級");
+  ov.innerHTML='<div class="lvall-top"><h2>石虎成長 20 級</h2><button type="button">關閉</button></div><div class="lvall-grid">'+
+    LEVEL_TITLES.map(function(t,i){var l=i+1;return '<div class="'+(l===me?"now":l<me?"ok":"yet")+'"'+(l===me?' aria-current="true"':'')+'>'+
+      lvCat(l)+'<b>Lv.'+l+'</b><span>'+esc(t)+'</span><small>'+fmtXP(LEVEL_THRESHOLDS[i])+' XP</small></div>'}).join("")+'</div>';
+  function close(){ov.remove();document.body.style.overflow=prev;document.removeEventListener("keydown",key,true);
+    var c=from&&document.contains(from)?from:null;if(c)try{c.focus({preventScroll:true})}catch(e){}}
+  function key(e){if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){e.preventDefault();ov.querySelector("button").focus()}}
+  document.body.appendChild(ov);document.body.style.overflow="hidden";
+  document.addEventListener("keydown",key,true);
+  var b=ov.querySelector("button");b.addEventListener("click",close);b.focus({preventScroll:true});
+  var n=ov.querySelector(".now");if(n&&n.offsetTop+n.offsetHeight>ov.clientHeight)n.scrollIntoView({block:"center"});
+}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".lv-card"))openLvAll()});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("lv-card")){e.preventDefault();openLvAll()}});
+/* 石虎吉祥物 結束 */
 function xpTotal(){return learnStats().xp||0}
 function levelHtml(theme,compact){
   var xp=xpTotal(),lv=levelOf(xp);
@@ -5456,8 +5519,9 @@ function levelHtml(theme,compact){
     :'<span>距離 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」</span><span>還差 '+
       fmtXP(lv.need-lv.into)+' XP</span><span>（本級 '+fmtXP(lv.into)+
       ' / '+fmtXP(lv.need)+'）</span>';
+  if(!compact)sub+='<span class="lv-more">看石虎 20 級</span>';
   return '<div class="lv-card'+(theme==="dark"?" dark":"")+
-    (compact?" compact":"")+'" role="img" aria-label="等級 '+
+    (compact?" compact":"")+'" role="button" tabindex="0" aria-label="看石虎 20 級。等級 '+
     lv.level+' '+esc(lv.title)+'，累計 '+fmtXP(xp)+' XP'+
     (lv.maxed?'，已達最高級':'，距離下一級還差 '+fmtXP(lv.need-lv.into)+' XP')+'">'+
     '<div class="lv-badge"><span class="lv-icon" aria-hidden="true">'+lv.icon+'</span><b>Lv.'+lv.level+'</b></div>'+
@@ -5473,8 +5537,8 @@ function showLevelUp(lv){
   t.innerHTML='<span class="lv-toast-icon" aria-hidden="true">'+lv.icon+'</span><div>'+
     '<b>升級了！Lv.'+lv.level+'「'+esc(lv.title)+'」</b>'+
     '<span>'+(lv.maxed?"已達最高級，繼續複習累計 XP":
-      '繼續練習，往 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」前進')+
-    '（點一下關閉）</span></div>';
+      '<em>繼續練習，</em><em>往 Lv.'+(lv.level+1)+'「'+esc(lv.nextTitle)+'」前進</em>')+
+    '<em>（點一下關閉）</em></span></div>';
   document.body.appendChild(t);
   t.addEventListener("click",function(){t.remove()});
   setTimeout(function(){if(t.parentNode)t.remove()},4200);
@@ -9034,7 +9098,7 @@ function finishLearn(){
     '<div class="sp-mastery"><i style="width:'+pct+'%"></i></div>'+
     '<div style="font-size:30px;font-weight:900">'+pct+'% 已掌握</div>'+
     '<div class="sp-xp" style="margin-top:14px">+ '+st.xp+' XP</div>'+
-    (r.leveled?'<p class="sp-sub" style="font-size:18px;color:var(--ink)"><b>'+r.leveled.icon+' 升級了！Lv.'+r.leveled.level+'「'+esc(r.leveled.title)+'」</b></p>':"")+
+    (r.leveled?'<p class="sp-sub" style="font-size:18px;color:var(--ink)"><span class="lv-cat-in">'+r.leveled.icon+'</span><br><b>升級了！Lv.'+r.leveled.level+'「'+esc(r.leveled.title)+'」</b></p>':"")+
     levelHtml()+
     '<div class="sp-chips" style="justify-content:center;margin-top:14px">'+
     '<span class="sp-chip" style="background:var(--soft);color:var(--ink);border-color:var(--line-soft)">🔥 連續學習 '+streakOf(r.stats)+' 天</span>'+
