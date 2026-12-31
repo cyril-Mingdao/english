@@ -2295,6 +2295,36 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 @media(max-width:900px){.lvall-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.lvall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* 石虎吉祥物 結束 */
+/* 首頁左右配置 開始 */
+.hero .hero-t{min-width:0;container-type:inline-size}
+.hero .kicker{font-size:clamp(15px,1.5vw,22px)}
+.hero h1{font-size:clamp(30px,11.6cqw,92px);line-height:1.2;white-space:nowrap;margin:6px 0 10px}
+.hero p{font-size:clamp(15.5px,1.45vw,22px);font-weight:700;text-wrap:pretty}
+.hero .hk{white-space:nowrap}
+#homeLearn .sp-chips{gap:clamp(6px,.8vw,12px)}
+#homeLearn .sp-chip{background:#2a2a2a;border:0;border-radius:16px;padding:clamp(7px,.8vw,12px) 2px;line-height:1.3;
+  flex-direction:column-reverse;font-weight:700;font-size:clamp(12px,1.15vw,17px);color:#e8e8e0}
+#homeLearn .sp-chip b{font-size:clamp(23px,2.3vw,36px);font-weight:900;line-height:1.2}
+#homeLearn .sp-chips{margin-top:12px}
+@media(min-width:760px){
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(18px,3vw,56px);
+    padding:clamp(18px,3vw,48px)}
+  #homeLearn .lv-card{margin-top:0;padding:clamp(10px,1.3vw,20px)}
+  #homeLearn .sp-cta{margin-top:12px;gap:clamp(6px,.8vw,12px)}
+}
+@media(min-width:1100px){
+  #homeLearn .lv-badge{width:clamp(100px,7.6vw,132px)}
+  #homeLearn .lv-badge b{font-size:clamp(17px,1.4vw,22px)}
+  #homeLearn .lv-top b{font-size:clamp(20px,1.8vw,30px)}
+  #homeLearn .lv-top span{font-size:clamp(15px,1.2vw,19px)}
+  #homeLearn .lv-sub{font-size:clamp(14px,1.1vw,18px)}
+}
+@media(min-width:760px) and (max-width:1099px){
+  #homeLearn .lv-badge{width:80px}
+  #homeLearn .sp-cta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #homeLearn .sp-start{grid-column:1/-1}
+}
+/* 首頁左右配置 結束 */
 </style>
 </head>
 <body>
@@ -2305,9 +2335,9 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 <!-- 首頁 -->
 <section class="view on" id="view-home">
   <div class="hero">
-    <div class="kicker">八個系列 · 一個練習場</div>
+    <div class="hero-t"><div class="kicker">八個系列 · 一個練習場</div>
     <h1>拆解發音，<span class="y">學英文</span></h1>
-    <p>核心目標只有一個：看到沒學過的單字，能自己拆音節、判母音、找重音。</p>
+    <p>核心目標只有一個：看到沒學過的單字，能自己<span class="hk">拆音節、</span><span class="hk">判母音、</span><span class="hk">找重音。</span></p></div>
     <div id="homeLearn"></div>
   </div>
 
@@ -2356,7 +2386,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：115/12/31/21時</span>
+      <span class="visit-badge ft-updated">網頁更新：115/12/31/22時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -8591,9 +8621,9 @@ function renderHomeLearn(){
   $("#homeLearn").innerHTML=levelHtml("dark")+'<div class="sp-cta"><button type="button" class="sp-start" id="homeStartLearn" aria-label="開始今日學習，一輪 10 題"><span class="cta-title">⚡ 開始今日學習</span><span class="cta-sub">一輪 10 題</span></button>'+
     '<button type="button" class="sp-saved-btn" data-go="saved" aria-label="收藏句，共 '+savedN+' 句"><span class="cta-title">🔖 收藏句</span><span class="cta-sub">'+savedN+' 句</span></button>'+
     '<button type="button" class="sp-saved-btn" data-go="wrong" aria-label="錯題本，待複習 '+wrongPendingCount()+' 題"><span class="cta-title">📕 錯題本</span><span class="cta-sub">待複習 '+wrongPendingCount()+' 題</span></button></div>'+
-    '<div class="sp-chips" style="margin-top:12px"><span class="sp-chip">🔥 連續<b>'+streakOf(st)+' 天</b></span>'+
-    '<span class="sp-chip">今日<b>'+(today.xp||0)+' XP</b></span><span class="sp-chip">今日已說<b>'+today.spoken+' 句</b></span>'+
-    '<span class="sp-chip">今日學習<b>'+Math.round(today.sec/60)+' 分鐘</b></span></div>';
+    '<div class="sp-chips"><span class="sp-chip">連續天數<b>'+streakOf(st)+'</b></span>'+
+    '<span class="sp-chip">今日 XP<b>'+(today.xp||0)+'</b></span><span class="sp-chip">今日說句<b>'+today.spoken+'</b></span>'+
+    '<span class="sp-chip">今日分鐘<b>'+Math.round(today.sec/60)+'</b></span></div>';
   $("#homeStartLearn").addEventListener("click",function(){go("learn");startLearn("daily")});
   $("#homeStats").innerHTML='<h2 class="sec">學習統計</h2><p class="sub">累計成績存在這台裝置的瀏覽器。</p>'+
     '<div class="sp-statgrid">'+
