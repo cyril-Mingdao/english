@@ -3158,6 +3158,12 @@ var NINA=[[1,"這是一個蘋果","This is an apple.","日常句型"],[2,"這是
 var NINA_UNIQ=(function(){var seen={},out=[];
   NINA.forEach(function(n){var k=n[1]+"|"+n[2];
     if(!seen[k]){seen[k]=1;out.push(n)}});return out})();
+/* 卡片編號→影片編號：132 號起一支影片有多張卡（水果 132、數字 133、故事 134）。
+   以後新增一支多卡的影片，在這裡加一段 [起, 迄, 影片編號]。 */
+var NINA_CLIPS=[[132,140,132],[141,147,133],[148,150,134],[151,151,133]];
+function ninaClip(pos){var c=NINA_CLIPS.filter(function(x){return pos>=x[0]&&pos<=x[1]})[0];return c?c[2]:pos}
+/* 單字卡（不是句子）：出題時只跟同一支影片的單字比 */
+function ninaIsWord(n){return n[0]>=132&&/^[A-Za-z-]+\.$/.test(n[2])}
 function ninaByPos(pos){return NINA.filter(function(n){return String(n[0])===String(pos)})[0]}
 var NINA_STOP={the:1,a:1,an:1,is:1,are:1,am:1,i:1,you:1,he:1,she:1,it:1,
   we:1,they:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,my:1,your:1,
@@ -3849,16 +3855,31 @@ function quizPool(){
       var key="nina:"+n[0];
       var explain="「"+n[1]+"」英文是 "+n[2]+"（系列七日常句型）";
       var src="日常句型 · "+n[3];
+      if(ninaIsWord(n)){
+        var word=function(x){return x[2].replace(/\.$/,"")};
+        var mates=NINA_UNIQ.filter(function(x){return x!==n&&ninaIsWord(x)&&ninaClip(x[0])===ninaClip(n[0])});
+        var wex="「"+n[1]+"」英文是 "+word(n)+"（系列七日常句型）";
+        add("日常句型",key,function(){
+          return {q:"「"+n[1]+"」的英文是哪一個？",
+            opts:qOpts(word(n),qDistract(mates,3,word).map(word)),explain:wex,src:src};
+        });
+        add("日常句型",key,function(){
+          var zh=function(x){return x[1]};
+          return {q:"「"+word(n)+"」是什麼意思？",
+            opts:qOpts(n[1],qDistract(mates,3,zh).map(zh)),explain:wex,src:src};
+        });
+        return;
+      }
       add("日常句型",key,function(){
         var ds=qDistract(NINA_UNIQ,3,function(x){return x[2]},
-          function(x){return x[2]!==n[2]&&!qZhOverlap(x[1],n[1])});
+          function(x){return !ninaIsWord(x)&&x[2]!==n[2]&&!qZhOverlap(x[1],n[1])});
         return {q:"「"+n[1]+"」的英文是哪一句？",
           opts:qOpts(n[2],ds.map(function(x){return x[2]})),
           explain:explain,src:src};
       });
       add("日常句型",key,function(){
         var ds=qDistract(NINA_UNIQ,3,function(x){return x[1]},
-          function(x){return x[2]!==n[2]&&!qZhOverlap(x[1],n[1])});
+          function(x){return !ninaIsWord(x)&&x[2]!==n[2]&&!qZhOverlap(x[1],n[1])});
         return {q:"「"+n[2]+"」是什麼意思？",
           opts:qOpts(n[1],ds.map(function(x){return x[1]})),
           explain:explain,src:src};
@@ -6236,7 +6257,7 @@ function ninaCard(n){
   return '<article class="combo-card'+(st==="hard"?" hard":"")+'">'+
     '<div class="combo-head"><span class="tense-name">'+esc(n[1])+"</span>"+
     '<span class="tag">'+esc(n[3])+"</span></div>"+
-    '<p class="combo-note">第 '+n[0]+' 支 · 英文怎麼說'+
+    '<p class="combo-note">第 '+ninaClip(n[0])+' 支 · 英文怎麼說'+
     (st==="known"?' <span class="combo-state">· ✓ 記住了</span>':
      st==="hard"?' <span class="combo-state">· ★ 還不熟</span>':"")+"</p>"+
     '<div class="tense-ex"><div class="tense-row"><span class="en">'+
@@ -6547,7 +6568,7 @@ function startFlash(){
   });
   if(cat==="all"||cat==="nina"){
     NINA_UNIQ.forEach(function(n){
-      pool.push({l:["nina",n[3],"系列七日常句型 · 第 "+n[0]+" 支",n[2],n[1],""],
+      pool.push({l:["nina",n[3],"系列七日常句型 · 第 "+ninaClip(n[0])+" 支",n[2],n[1],""],
         id:"nina:"+n[0]});
     });
     pool.push({l:["nina","音標歌","系列七：一首歌教 48 個國際音標，母音 20＋子音 28。",
