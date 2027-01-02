@@ -2384,6 +2384,85 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
   #quizStage .opts .opt{font-size:15px!important;line-height:1.15;padding:1px 8px!important}
 }
 /* 手機橫放 結束 */
+/* 44音翻面 開始 */
+#p44Body>.stage:has(>#p44FlipCard){display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;overflow:hidden}
+#p44Body>.stage:has(>#p44FlipCard)>*{min-width:0;grid-column:1/-1}
+#p44Body>.stage:has(>#p44FlipCard)>.p44-flip{grid-row:3;width:100%!important;height:auto!important;min-height:0;max-width:860px;margin:8px auto 0!important}
+#p44Body>.stage:has(>#p44FlipCard) .p44-flip-in{height:100%;min-height:0!important}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face{container:p44face/size;padding:0!important;gap:0!important;overflow:hidden;justify-content:space-evenly}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face>*{max-width:92cqw}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face>span{line-height:1.35}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.front>span:not(.p44-soundwrap){font-size:clamp(13px,min(7cqh,4.6cqw),24px)!important}
+#p44Body>.stage:has(>#p44FlipCard) .p44-soundwrap{display:flex;justify-content:center;max-width:92cqw}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.front .symimg:is(img),#p44Body>.stage:has(>#p44FlipCard) .p44-face.front .symimg.tall:is(img){width:auto;height:56cqh;max-width:80cqw;max-height:56cqh;object-fit:contain;aspect-ratio:auto}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.front .p44-pair.symimg{width:auto!important;height:56cqh;max-width:86cqw;display:flex;align-items:center;justify-content:center;gap:8px}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.front .p44-pair img{width:auto!important;height:100%!important;max-width:48%!important;object-fit:contain}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow{height:25cqh;align-items:center;padding:0 8px;gap:12px;flex:0 0 auto}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow img,#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow img.tall{width:auto!important;height:100%!important;max-width:38cqw;object-fit:contain}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow .p44-pair{width:auto!important;height:100%;max-width:70cqw;display:flex;align-items:center;justify-content:center;gap:6px}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .word{font-size:clamp(22px,min(16cqh,13cqw),76px)!important;line-height:1.15}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .word+span{font-size:clamp(15px,min(8.5cqh,6.5cqw),34px)!important;line-height:1.25}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .p44-spell{font-size:clamp(14px,min(7.5cqh,5cqw),28px)!important;padding:1px 12px;line-height:1.4}
+#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .p44-spell~span{font-size:clamp(12.5px,min(5.4cqh,3.9cqw),19px)!important;line-height:1.35}
+@container p44face (max-height:250px){.p44-face.back .p44-spell~span:last-child{display:none}}
+/* 很矮的卡：符號放左上，單字、中文、拼法在它右邊，說明在下面 */
+@container p44face (max-height:190px){
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow{position:absolute;left:3cqw;top:6cqh;height:42cqh;width:32cqw;padding:0;gap:4px}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow img,#p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow img.tall{max-width:15cqw}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow img:only-child{max-width:30cqw}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .symrow .p44-pair{max-width:32cqw}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back>:is(.word,.word+span,.p44-spell){margin-left:34cqw;max-width:62cqw}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .p44-spell{font-size:13px!important;padding:0 8px;text-wrap:balance;word-break:keep-all}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .p44-spell~span{max-width:95cqw;font-size:12.5px!important;line-height:1.25}
+}
+#p44Body>.stage:has(>#p44FlipCard)>.center.mt{grid-row:5;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,14px)!important;margin-top:8px!important}
+#p44Body>.stage:has(>#p44FlipCard)>.center.mt .btn{min-width:0;min-height:clamp(42px,7dvh,64px);padding:2px 4px;white-space:nowrap;font-size:clamp(12px,min(3.5vw,3dvh),22px)}
+#p44Body>.stage:has(>#p44FlipCard)>#p44FlipVideo:not([hidden]){grid-row:4;min-height:0}
+#p44Body>.stage:has(>#p44FlipCard) #p44FlipVideo .video-embed:not(:fullscreen):not(.video-expanded){margin:8px auto 0;width:min(100%,46dvh)}
+#p44Body>.stage:has(>#p44FlipCard) .video-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(orientation:portrait) and (max-height:760px){
+  /* 矮手機翻到背面：先收起分類，讓卡片、影片、按鈕同時看得到 */
+  #view-cards44:has(.p44-flip.flipped)>:is(.p44-tabs,.p44-filter){display:none!important}
+  #p44Body>.stage:has(>#p44FlipCard) #p44FlipVideo .video-embed:not(:fullscreen):not(.video-expanded){width:min(100%,44dvh)}
+}
+@media(orientation:portrait) and (max-height:600px){
+  #p44Body>.stage:has(>#p44FlipCard) #p44FlipVideo .video-embed:not(:fullscreen):not(.video-expanded){width:min(100%,max(210px,34dvh))}
+  #p44Body>.stage:has(>#p44FlipCard)>.p44-flip{margin-top:5px!important}
+  #p44Body>.stage:has(>#p44FlipCard) .p44-face.back .p44-spell~span{line-height:1.25}
+}
+@media(orientation:landscape){
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.video-embed:not(.noembed)){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.video-embed:not(.noembed))>.p44-flip{grid-column:1}
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.video-embed:not(.noembed))>#p44FlipVideo{grid-column:2;grid-row:3;container-type:size;margin-top:8px}
+  #p44Body>.stage:has(>#p44FlipCard) #p44FlipVideo .video-embed:not(:fullscreen):not(.video-expanded):not(.noembed){margin:0 auto;width:min(100cqw,calc((100cqh - 46px)*1.7778))}
+}
+@media(orientation:landscape) and (max-height:480px){
+  #view-cards44:has(#p44FlipCard)>h2{display:none}
+  .view.on#view-cards44:has(#p44FlipCard){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;padding-top:6px}
+  #view-cards44:has(#p44FlipCard)>*{min-width:0}
+  #view-cards44:has(#p44FlipCard)>:is(.p44-tabs,.p44-filter){margin:0!important;display:flex!important;flex-wrap:nowrap;gap:4px!important}
+  #view-cards44:has(#p44FlipCard)>:is(.p44-tabs,.p44-filter) button{flex:1 1 auto!important;min-height:36px!important;padding:2px 5px!important;font-size:12.5px!important;white-space:nowrap}
+  #view-cards44:has(#p44FlipCard)>#p44Body{grid-column:1/-1;grid-row:2;min-height:0;height:100%}
+  #p44Body>.stage:has(>#p44FlipCard){padding:6px 14px!important;margin-top:0!important;height:100%}
+  #p44Body>.stage:has(>#p44FlipCard)>.p44-flip,#p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.video-embed:not(.noembed))>#p44FlipVideo{margin-top:4px!important}
+  /* 只有連結、沒有內嵌影片：連結放右側窄欄 */
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.noembed){grid-template-columns:minmax(0,1fr) 150px;column-gap:12px}
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.noembed)>.p44-flip{grid-column:1;max-width:none}
+  #p44Body>.stage:has(>#p44FlipCard):has(>#p44FlipVideo:not([hidden])>.noembed)>#p44FlipVideo{grid-column:2;grid-row:3;margin-top:4px}
+  #view-cards44:has(#p44FlipCard.flipped)>:is(.p44-tabs,.p44-filter){display:none!important}
+  #p44Body>.stage:has(>#p44FlipCard) .video-bar{padding-left:8px}
+  #p44Body>.stage:has(>#p44FlipCard)>.center.mt{margin-top:6px!important}
+  #p44Body>.stage:has(>#p44FlipCard)>.center.mt .btn{min-height:38px;font-size:15px}
+}
+@media(orientation:landscape) and (max-height:480px) and (max-width:720px){
+  #view-cards44:has(#p44FlipCard)>:is(.p44-tabs,.p44-filter){gap:3px!important}
+  #view-cards44:has(#p44FlipCard)>:is(.p44-tabs,.p44-filter) button{font-size:11.5px!important;padding:2px!important;border-width:2px}
+  #view-cards44:has(#p44FlipCard){padding-left:0;padding-right:0}
+}
+/* 影片放大（沒有全螢幕功能的手機）：解除外框限制才能蓋滿畫面 */
+#p44Body>.stage:has(>#p44FlipCard):has(.video-expanded){overflow:visible}
+#p44Body>.stage:has(>#p44FlipCard):has(.video-expanded)>#p44FlipVideo#p44FlipVideo#p44FlipVideo{container-type:normal;contain:none}
+/* 44音翻面 結束 */
 /* 回報鈕 開始 */
 .rp-row{display:flex;align-items:center;gap:10px}.rp-row .bar{flex:1 1 auto;min-width:0}
 .rp-b{position:relative;min-height:0;min-width:0;height:auto;width:auto;box-shadow:none;flex:none;font:inherit;font-size:13px;font-weight:900;line-height:1;letter-spacing:0;white-space:nowrap;background:var(--surface,#fff);color:var(--ink,#111);border:2px solid var(--line,#111);border-radius:999px;padding:5px 10px;cursor:pointer}
