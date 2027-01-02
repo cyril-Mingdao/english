@@ -2325,6 +2325,26 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
   #homeLearn .sp-start{grid-column:1/-1}
 }
 /* 首頁左右配置 結束 */
+/* 回報鈕 開始 */
+.rp-row{display:flex;align-items:center;gap:10px}.rp-row .bar{flex:1 1 auto;min-width:0}
+.rp-b{position:relative;min-height:0;min-width:0;height:auto;width:auto;box-shadow:none;flex:none;font:inherit;font-size:13px;font-weight:900;line-height:1;letter-spacing:0;white-space:nowrap;background:var(--surface,#fff);color:var(--ink,#111);border:2px solid var(--line,#111);border-radius:999px;padding:5px 10px;cursor:pointer}
+.rp-row .rp-b{font-size:12.5px;padding:3px 10px;margin:-9px 0}.sp-top .rp-b{margin:-4px 0}
+.rp-b::after{content:"";position:absolute;inset:-9px -5px}
+.rp-b.rp-l{align-self:flex-end;display:block;margin:8px 0 0 auto;border-width:0;background:none;color:var(--muted,#55554e);text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+.pen-kicker .rp-b{margin-left:8px;vertical-align:1px}.ft-note .rp-b{margin-left:6px}
+.rp{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}.rp[hidden]{display:none}
+.rp-c{box-sizing:border-box;width:min(460px,100%);max-height:100%;overflow:auto;background:#fff;color:#111;border:4px solid #111;border-radius:16px;padding:14px 16px 16px}
+.rp-c button{font:inherit;cursor:pointer;border:2.5px solid #111;border-radius:12px}
+.rp-h{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900}
+.rp-c .rp-x{min-height:0;min-width:0;flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:#111;color:#fff;font-size:18px}
+.rp-at{margin:6px 0 12px;font-size:16px;font-weight:700;color:#4a4a44;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rp-c .rp-g button{min-height:52px;font-size:18px;font-weight:900;background:#FFD400;color:#111;white-space:nowrap;padding:4px 4px}
+.rp-f{display:flex;gap:8px;margin-top:12px}.rp-f input{flex:1 1 0;min-width:0;height:46px;box-sizing:border-box;border:2.5px solid #111;border-radius:10px;padding:0 10px;font:700 16px/1.2 inherit;font-family:inherit;background:#fff;color:#111}.rp-c .rp-f button{flex:none;min-height:46px;padding:0 16px;font-size:17px;font-weight:900;white-space:nowrap;background:#111;color:#FFD400}
+.rp.busy .rp-c{opacity:.55;pointer-events:none}
+.rp-n{margin:10px 0 0;font-size:13px;line-height:1.3;font-weight:700;color:#55554e;text-align:center}
+.rp-t{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:330;background:#111;color:#FFD400;border:2px solid #FFD400;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:900;white-space:nowrap;pointer-events:none}.rp-t[hidden]{display:none}
+@media(max-height:430px){.rp-c{padding:8px 14px 10px}.rp-at{margin:2px 0 8px;-webkit-line-clamp:2}.rp-g{grid-template-columns:repeat(4,1fr);gap:8px}.rp-c .rp-g button{min-height:46px;font-size:16px}.rp-c{width:min(640px,100%)}.rp-f{margin-top:8px}.rp-n{margin-top:6px}}
+/* 回報鈕 結束 */
 </style>
 </head>
 <body>
@@ -2386,7 +2406,7 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
     <div class="ft-bottom">
       <span class="visit-badge" id="visitBadge">觸擊人次 <b>…</b></span>
       <!-- 網頁更新時間：每次更新網站，同步改為當次的 YYY/MM/DD/HH時（民國年） -->
-      <span class="visit-badge ft-updated">網頁更新：116/01/01/11時</span>
+      <span class="visit-badge ft-updated">網頁更新：116/01/02/09時</span>
       <p class="ft-copy">© 2026 詹宗龍（臺中明道中學）</p>
     </div>
   </footer>
@@ -11300,6 +11320,80 @@ go("home");
     if(e.key==="Escape")close();
   });
 })();
+</script>
+<script>
+/* 回報鈕 開始 */
+(function(){
+  var RP_URL="https://script.google.com/macros/s/AKfycbzmFY4Tqu99S1FbRDbdm0Wrum7mnw0gyuC9WE0ZWZIHl1MykrPNqXZwFx-XZ3sy1pCKfw/exec";
+  if(!/^https:/.test(RP_URL))return; /* 收件網址還沒填就不出現 */
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(t==="button")e.type="button";return e}
+  var KEY="eng-report-1",DAY=20,at=null,from=null,busy=false,dev="",tm=0;
+  var Q=["題目有錯","答案不對","發音不對","影片不能看"],C=["內容有錯","翻譯不對","發音不對","影片不能看"],
+      P=["中文不對","拆音節不對","發音不對","符號不對"],W=["畫面跑掉","按鈕沒反應","內容有錯","影片不能看"];
+  var tip=el("div","rp-t");tip.hidden=true;tip.setAttribute("role","status");document.body.append(tip);
+  function say(m){tip.textContent=m;tip.hidden=false;clearTimeout(tm);tm=setTimeout(function(){tip.hidden=true},2600)}
+  /* 匿名裝置代碼：亂數，不含任何個人資料；只用來分辨是不是同一台裝置 */
+  function DEV(){if(dev)return dev;try{dev=localStorage.getItem("eng-report-dev")||""}catch(e){}
+    if(!/^d[a-z0-9]{7}$/.test(dev)){dev="d"+Array.from(crypto.getRandomValues(new Uint8Array(7)),function(x){return "abcdefghijkmnpqrstuvwxyz23456789"[x&31]}).join("");try{localStorage.setItem("eng-report-dev",dev)}catch(e){}}
+    return dev}
+  function today(){var d=new Date().toLocaleDateString("sv");try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.d===d)return o}catch(e){}return {d:d,n:0,k:[]}}
+  function hash(s){var a=5381,b=52711;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return "e"+("000000"+a.toString(36)).slice(-7)+("000000"+b.toString(36)).slice(-7)}
+  function txt(e){return e?(e.innerText||e.textContent||"").replace(/\s+/g," ").trim():""}
+  /* 從畫面取文字；不含按鈕列、影片、分數 */
+  function body(e){var c=e.cloneNode(true);c.querySelectorAll(".rp-b,.rp-row,.meta,.bar,.video-embed,.video-fallback,.combo-actions,.p44-actions,.row,.tools,.sp-controls,.sp-steps,.sp-level,.sp-status-main,.sp-kind,.center.mt,audio,iframe").forEach(function(x){x.remove()});
+    return Array.from(c.querySelectorAll("button,b,span,p,div,h3")).reduce(function(s,x){x.append(" ");return s},c).textContent.replace(/\s+/g," ").trim()}
+  function pick(e,L){for(var i=0;i<L.length;i++){var x=e.querySelector(L[i]),t=txt(x);if(t)return t}return ""}
+  function viewName(){var b=document.querySelector("#nav button.on"),h=document.querySelector(".view.on h2");return (txt(h)||txt(b)||"首頁").slice(0,40)}
+  function where(b){
+    var pen=b.closest("#penSheet"),card=b.closest("article"),o;
+    if(b.closest("footer"))return {page:"整個網站",item:"網站其他問題",body:"",why:W};
+    if(pen)return {page:"點讀筆",item:pick(pen,[".pen-big"]),body:[pick(pen,[".pen-zh"]),pick(pen,[".pen-split"]),pick(pen,[".pen-ipa"])].join("｜"),why:P};
+    if(card)return {page:viewName(),item:pick(card,[".combo-spell",".tense-name","h3",".p44-ipa"]).replace(txt(card.querySelector("h3 .tag")),"").replace("🔊","").trim()||body(card).slice(0,60),body:body(card),why:C};
+    var s=b.closest(".sp-wrap,.stage")||document.querySelector(".view.on"),kind=pick(s,[".sp-kind",".meta span"]).replace(/第\s*\d+\s*\/\s*\d+\s*[題張]|Lv\.\d+|錯\s*\d+\s*次/g,"").replace(/[\s·]*·[\s·]*/g," · ").replace(/^[\s·]+|[\s·]+$/g,"");
+    o={page:(viewName()+(kind?"："+kind:"")).slice(0,80),item:pick(s,[".sp-sent",".quiz-q",".bigword",".face.front .en",".sp-q",".prompt"]),body:body(s.querySelector(".sp-card")||s),why:Q};
+    /* 跟讀句畫面上有挖空，改取完整句子 */
+    try{var q=b.closest(".sp-wrap")&&learnState&&learnState.qs[learnState.i];if(q&&q.type==="speak"){var l=speakLesson(q.idx);o.item=l[3];o.body=l[4]+"｜"+l[1]}}catch(e){}
+    o.pick=pick(s,[".opt.wrong",".wrong:not(.feedback)"]);o.ans=pick(s,[".opt.right"]);
+    var ipa=/牌卡/.test(o.page)&&o.body.match(/\/[^\/\s]{1,8}\//);if(ipa)o.item=ipa[0];
+    if(!o.item)o.item=o.body.slice(0,60)||"這一頁";
+    return o}
+  var bx=el("div","rp");bx.hidden=true;bx.setAttribute("role","dialog");bx.setAttribute("aria-modal","true");bx.setAttribute("aria-label","回報問題");document.body.append(bx);
+  function close(){bx.hidden=true;at=null;if(from&&from.isConnected)from.focus({preventScroll:true})}
+  function send(why,note){
+    if(busy||!at)return;var o=today(),k=at.id+"|"+why;
+    if(why!=="其他"&&o.k.indexOf(k)>-1){close();say("今天回報過了，感謝你");return}
+    if(o.n>=DAY){close();say("今天回報夠多了");return}
+    busy=true;bx.classList.add("busy");var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);
+    var ver=txt(document.querySelector(".ft-updated"))||(document.querySelector(".ft-updated")||{}).textContent||"";
+    fetch(RP_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:at.id,page:at.page,item:at.item,body:at.body,pick:at.pick,ans:at.ans,ver:ver.replace(/^網頁更新：/,"").slice(0,20),why:why,note:note||"",dev:DEV()})})
+    .then(function(r){return r.json()}).then(function(j){
+      var m={paused:"目前暫停回報",busy:"今天收滿了",item:"這一項收滿了",other:"今天收滿了",dev:"今天回報夠多了",blocked:"這台不能回報",full:"目前收滿了"}[j.error];
+      if(!j.ok){if(!m)throw 0;close();say(m);return}
+      o.n++;o.k.push(k);try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}close();say("收到了，感謝你！")})
+    .catch(function(){say("沒有送出，請再按一次")})
+    .then(function(){clearTimeout(t);busy=false;bx.classList.remove("busy")})}
+  function open(b){
+    from=b;at=where(b);at.item=at.item.slice(0,160);at.body=at.body.slice(0,300);at.pick=(at.pick||"").slice(0,80);at.ans=(at.ans||"").slice(0,80);at.id=hash(at.page.replace(/\d+/g,"")+"|"+at.item);
+    bx.textContent="";var c=el("div","rp-c"),h=el("div","rp-h"),x=el("button","rp-x","✕"),g=el("div","rp-g"),f=el("form","rp-f"),i=el("input"),s=el("button","","送出");
+    x.setAttribute("aria-label","關閉");x.onclick=close;h.append(el("b","","哪裡有問題？"),x);
+    at.why.forEach(function(w){var q=el("button","",w);q.onclick=function(){send(w,i.value.trim())};g.append(q)});
+    i.type="text";i.maxLength=100;i.placeholder="其他問題";i.setAttribute("aria-label","其他問題，請不要寫姓名");s.type="submit";f.append(i,s);
+    f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v){say("先寫哪裡有問題");return}send("其他",v)};
+    c.append(h,el("p","rp-at",at.item),g,f,el("p","rp-n","請別寫姓名，會記錄匿名裝置代碼"));bx.append(c);bx.hidden=false;g.firstChild.focus({preventScroll:true})}
+  bx.addEventListener("click",function(e){if(e.target===bx)close()});
+  window.addEventListener("popstate",function(){if(!bx.hidden)close()});
+  window.addEventListener("keydown",function(e){if(bx.hidden)return;e.stopPropagation();if(e.key==="Escape"){e.preventDefault();close()}},true);
+  function btn(t,cls){var b=el("button","rp-b"+(cls?" "+cls:""),t);b.setAttribute("aria-haspopup","dialog");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();open(b)});return b}
+  /* 頁面重畫後自動補上按鈕；不必改各頁原本的程式 */
+  function add(){
+    document.querySelectorAll(".sp-top:not(:has(.rp-b))").forEach(function(e){e.append(btn("回報"))});
+    document.querySelectorAll(".stage>.bar").forEach(function(e){if(!e.parentNode.querySelector(".meta"))return;var r=el("div","rp-row");e.before(r);r.append(e,btn("回報"))});
+    document.querySelectorAll(".view article:not(:has(.rp-b))").forEach(function(e){e.append(btn("回報問題","rp-l"))});
+    document.querySelectorAll(".pen-kicker:not(:has(.rp-b))").forEach(function(e){e.append(btn("回報"))});
+    document.querySelectorAll("footer .ft-note:not(:has(.rp-b))").forEach(function(e){e.append(" ",btn("回報網站問題"))})}
+  var w=0;new MutationObserver(function(){if(!w)w=requestAnimationFrame(function(){w=0;add()})}).observe(document.body,{childList:true,subtree:true});add();
+})();
+/* 回報鈕 結束 */
 </script>
 </body>
 </html>
