@@ -2325,6 +2325,65 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
   #homeLearn .sp-start{grid-column:1/-1}
 }
 /* 首頁左右配置 結束 */
+/* 管理設定卡片 */
+.mg-card{display:flex;align-items:center;gap:14px;margin-top:22px;padding:14px 18px;background:#fff;color:#111;border:3px solid #111;border-radius:20px;box-shadow:5px 5px 0 #111;text-decoration:none;white-space:nowrap}
+.mg-card svg{width:46px;height:46px;padding:9px;background:var(--yellow);border:2.5px solid #111;border-radius:12px;flex:none;box-sizing:border-box}
+.mg-card b{font-size:21px;flex:1}.mg-card span{background:#111;color:#fff;border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700}
+.mg-card:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+/* 手機橫放 開始 */
+@media(orientation:landscape) and (max-height:480px){
+  #view-split>h2,#view-quiz>h2,#view-split>.lede,#view-quiz>.lede{display:none}
+  #view-split,#view-quiz{padding-top:8px}
+  #splitStage,#quizStage{padding:8px 16px}
+  #splitStage .bigword{font-size:clamp(30px,11dvh,46px);margin:0;line-height:1.25}
+  #splitStage .prompt{font-size:16px;margin:0 0 6px!important}
+  #quizStage .quiz-q{font-size:clamp(18px,5.4dvh,24px);line-height:1.35;margin:4px 0 6px}
+  #splitStage .opts.opts{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)!important;gap:8px}
+  #quizStage .opts.opts{grid-auto-rows:minmax(min-content,1fr)!important;min-height:0!important;gap:6px 8px;overflow-y:auto}
+  #quizStage .opts .opt{font-size:clamp(16px,4.6dvh,21px)!important}
+  #quizStage:not(:has(>.feedback.show))>.center.mt:has(>.btn:disabled:only-child){display:none}
+  #splitStage .opts .opt,#quizStage .opts .opt{grid-column:auto!important;min-height:0!important;padding:2px 10px!important;line-height:1.25}
+  #splitStage .opts .opt{font-size:20px!important;word-break:keep-all}
+  #splitStage>.center.mt,#quizStage>.center.mt{margin-top:8px;gap:10px;flex-wrap:nowrap}
+  #splitStage>.center.mt .btn,#quizStage>.center.mt .btn{min-height:40px;padding:2px 12px;font-size:16px}
+  /* 作答後：左欄題目與選項，右欄解說與按鈕 */
+  #splitStage:has(>.feedback.show):has(>.opts),#quizStage:has(>.feedback.show):has(>.opts){display:grid;overflow:hidden;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:12px;align-content:stretch}
+  #splitStage:has(>.feedback.show):has(>.opts)>*,#quizStage:has(>.feedback.show):has(>.opts)>*{grid-column:1/-1;min-width:0}
+  #splitStage:has(>.feedback.show)>.prompt{display:none}
+  #splitStage:has(>.feedback.show)>.bigword,#quizStage:has(>.feedback.show)>.quiz-q{grid-column:1!important;grid-row:3}
+  #quizStage:has(>.feedback.show)>.quiz-q{font-size:17px!important}
+  #splitStage:has(>.feedback.show)>.opts.opts,#quizStage:has(>.feedback.show)>.opts.opts{grid-column:1!important;grid-row:4/6;grid-template-columns:minmax(0,1fr);gap:6px;min-height:0!important;overflow:visible}
+  #splitStage:has(>.feedback.show)>.opts .opt{font-size:18px!important}
+  #quizStage:has(>.feedback.show)>.opts .opt{font-size:15.5px!important}
+  #splitStage>.feedback.show,#quizStage>.feedback.show{grid-column:2!important;grid-row:3/5;margin:4px 0 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain;padding:8px 12px;font-size:16px;line-height:1.5;align-self:stretch}
+  /* 長句選項：作答後只留選的與正確的 */
+  #quizStage:has(>.feedback.show)>.opts-long .opt:not(.right):not(.wrong){display:none}
+  #splitStage .feedback .split{font-size:21px}
+  #splitStage .feedback .fb-actions{display:none}
+  #splitStage:has(>.feedback.show)>.center.mt,#quizStage:has(>.feedback.show)>.center.mt{grid-column:2!important;grid-row:5}
+  #splitStage .feedback .video-embed:not(:fullscreen):not(.video-expanded),#quizStage .feedback .video-embed:not(:fullscreen):not(.video-expanded){width:min(100%,max(190px,calc((100dvh - 232px)*1.7778)))}
+  #splitStage .feedback .video-embed.vertical:not(:fullscreen):not(.video-expanded),#quizStage .feedback .video-embed.vertical:not(:fullscreen):not(.video-expanded){width:170px}
+}
+@media(orientation:landscape) and (max-height:350px){
+  #quizStage .quiz-q,#quizStage:has(>.feedback.show)>.quiz-q{font-size:16px!important;line-height:1.25;margin:2px 0 4px}
+  #quizStage .opts.opts{gap:4px 6px}
+  #quizStage .opts .opt{font-size:15px!important;line-height:1.15;padding:1px 8px!important}
+}
+@media(orientation:landscape) and (max-height:480px) and (max-width:640px){
+  /* 小手機橫放：選單排一列，高度讓給題目 */
+  body[data-view="split"] .nav-bar,body[data-view="quiz"] .nav-bar{grid-template-columns:repeat(12,minmax(0,1fr))}
+  body[data-view="split"] .nav-bar button,body[data-view="quiz"] .nav-bar button{font-size:15px}
+  #splitStage .bigword{font-size:28px}
+  #splitStage .opts .opt{font-size:17px!important}
+  #splitStage .prompt{font-size:14.5px;margin-bottom:4px!important}
+  #view-quiz,#view-split{padding-top:2px}
+  #quizStage{padding:4px 12px}
+  #quizStage .quiz-q,#quizStage:has(>.feedback.show)>.quiz-q{font-size:16px!important;line-height:1.25;margin:2px 0 4px}
+  #quizStage .opts.opts{gap:4px 6px}
+  #quizStage .opts .opt{font-size:15px!important;line-height:1.15;padding:1px 8px!important}
+}
+/* 手機橫放 結束 */
 /* 回報鈕 開始 */
 .rp-row{display:flex;align-items:center;gap:10px}.rp-row .bar{flex:1 1 auto;min-width:0}
 .rp-b{position:relative;min-height:0;min-width:0;height:auto;width:auto;box-shadow:none;flex:none;font:inherit;font-size:13px;font-weight:900;line-height:1;letter-spacing:0;white-space:nowrap;background:var(--surface,#fff);color:var(--ink,#111);border:2px solid var(--line,#111);border-radius:999px;padding:5px 10px;cursor:pointer}
@@ -2387,6 +2446,11 @@ body.learn-focus .sp-card:has(.sp-feedback.show .video-embed){
 
   <div id="homeStats"></div>
 
+  <!-- 管理設定：加密專區（manage.html，要輸入密碼才能進入） -->
+  <a class="mg-card" href="manage.html" aria-label="管理設定，需要密碼">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg>
+    <b>管理設定</b><span>輸入密碼</span>
+  </a>
   <footer>
     <p class="ft-title">內容來源</p>
     <p class="ft-note">標「依標題整理」者，實際講法請以原影片為準。</p>
